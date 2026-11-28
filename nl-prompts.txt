@@ -1,0 +1,298 @@
+# Nederlandse prompts voor Asterisk
+# Formaat:  pad: tekst      (pad relatief aan sounds/nl/, zonder extensie)
+# Regels die met # beginnen worden overgeslagen.
+# Niet-spraak (beep, silence/*, tonen) wordt bewust NIET gegenereerd.
+
+# =====================================================================
+#  Eigen IVR-prompts
+# =====================================================================
+custom/welkom: Welkom bij de familie [achternaam].
+custom/hoofdmenu: Kies 1 voor Michiel, 2 voor Berbel, 3 voor Irven, 4 voor Maud, of 5 voor kantoor. Druk op 9 om dit menu te herhalen.
+custom/u-wordt-doorverbonden: Een moment alstublieft, u wordt doorverbonden.
+custom/kantoor-gesloten: Het kantoor is op werkdagen bereikbaar van half negen tot vijf uur. Laat na de pieptoon een bericht achter.
+custom/avond: Na acht uur 's avonds verbinden we u door met de huiskamer.
+
+# =====================================================================
+#  Algemeen
+# =====================================================================
+option-is-invalid: Dat is geen geldige keuze.
+invalid: Ongeldige invoer.
+goodbye: Tot ziens.
+hello: Hallo.
+please-try-again: Probeer het opnieuw.
+pls-try-again: Probeer het opnieuw.
+please-try-later: Probeer het later nog eens.
+sorry: Het spijt me.
+thank-you-for-calling: Bedankt voor het bellen.
+thank-you-cooperation: Bedankt voor uw medewerking.
+transfer: Een moment, u wordt doorverbonden.
+pbx-transfer: Doorverbinden.
+pbx-invalid: Dit toestelnummer bestaat niet. Probeer het opnieuw.
+pbx-invalidpark: Er staat geen gesprek geparkeerd op dit nummer.
+pls-hold-while-try: Een moment geduld, we proberen u door te verbinden.
+please-hold: Een moment geduld alstublieft.
+one-moment-please: Een ogenblik alstublieft.
+nbdy-avail-to-take-call: Er is op dit moment niemand beschikbaar om uw gesprek aan te nemen.
+the-party-you-are-calling: Het toestel dat u belt
+is-curntly-busy: is op dit moment in gesprek.
+is-curntly-unavail: is op dit moment niet bereikbaar.
+ss-noservice: Het nummer dat u belt is niet in gebruik.
+cannot-complete-as-dialed: Uw gesprek kan niet worden verbonden zoals gekozen. Controleer het nummer en probeer het opnieuw.
+all-circuits-busy-now: Alle lijnen zijn op dit moment bezet.
+call-forwarding: Doorschakelen.
+privacy-incorrect: Sorry, dat nummer is onjuist.
+privacy-unident: Uw nummer wordt niet weergegeven.
+privacy-prompt: Spreek na de pieptoon uw naam in.
+auth-thankyou: Dank u.
+auth-incorrect: Onjuiste toegangscode.
+agent-pass: Voer uw wachtwoord in, gevolgd door het hekje.
+agent-user: Voer uw agentnummer in, gevolgd door het hekje.
+agent-loginok: U bent aangemeld.
+agent-loggedoff: U bent afgemeld.
+agent-incorrect: Onjuist. Probeer het opnieuw.
+queue-thankyou: Bedankt voor uw geduld.
+queue-callswaiting: wachtende gesprekken.
+queue-holdtime: De verwachte wachttijd is
+queue-minutes: minuten.
+queue-seconds: seconden.
+queue-thereare: Er zijn
+queue-youarenext: U bent de volgende in de wachtrij.
+queue-less-than: minder dan
+queue-periodic-announce: Al onze medewerkers zijn in gesprek. Blijf aan de lijn, u wordt zo snel mogelijk geholpen.
+dir-intro: Kies de eerste drie letters van de achternaam van de persoon die u wilt bereiken.
+dir-instr: Druk op 1 als dit de juiste persoon is, of op het sterretje voor de volgende.
+dir-nomatch: Er is geen overeenkomst gevonden.
+dir-nomore: Er zijn geen namen meer.
+
+# =====================================================================
+#  ConfBridge / vergaderen
+# =====================================================================
+conf-onlyperson: U bent op dit moment de enige deelnemer.
+conf-thereare: Er zijn op dit moment
+conf-otherinparty: andere deelnemers in dit gesprek.
+conf-hasjoin: is toegetreden.
+conf-hasleft: heeft het gesprek verlaten.
+conf-getpin: Voer de pincode van het vergadergesprek in.
+conf-invalidpin: Die pincode is ongeldig.
+conf-locked: Dit vergadergesprek is vergrendeld.
+conf-lockednow: Het vergadergesprek is nu vergrendeld.
+conf-unlockednow: Het vergadergesprek is nu ontgrendeld.
+conf-muted: U bent nu gedempt.
+conf-unmuted: U bent niet meer gedempt.
+conf-kicked: U bent uit het vergadergesprek verwijderd.
+conf-waitforleader: Het gesprek begint zodra de voorzitter deelneemt.
+conf-leaderhasleft: De voorzitter heeft het gesprek verlaten.
+conf-enteringno: U neemt deel aan vergadergesprek nummer
+conf-placeintoconf: U wordt nu toegevoegd aan het vergadergesprek.
+conf-userswilljoin: deelnemers zullen toetreden.
+conf-usermenu: Druk op 1 om uw microfoon te dempen of te activeren.
+conf-adminmenu: Druk op 1 om te dempen, op 2 om het gesprek te vergrendelen.
+
+# =====================================================================
+#  Voicemail
+# =====================================================================
+vm-login: Voicemail. Voer uw mailboxnummer in, gevolgd door het hekje.
+vm-password: Voer uw wachtwoord in, gevolgd door het hekje.
+vm-incorrect: Onjuist wachtwoord.
+vm-incorrect-mailbox: Onjuist mailboxnummer.
+vm-goodbye: Tot ziens.
+vm-youhave: U heeft
+vm-no: geen
+vm-and: en
+vm-message: bericht
+vm-messages: berichten
+vm-INBOX: nieuwe
+vm-Old: oude
+vm-Work: werk
+vm-Family: familie
+vm-Friends: vrienden
+vm-Cust: aangepaste
+vm-Urgent: dringende
+vm-first: eerste
+vm-last: laatste
+vm-next: volgende
+vm-prev: vorige
+vm-onefor: Druk op 1 voor
+vm-for: voor
+vm-press: Druk op
+vm-then-pound: gevolgd door het hekje.
+vm-options: Druk op 1 om uw onbeantwoord-begroeting op te nemen, 2 voor uw bezet-begroeting, 3 om uw naam op te nemen, 4 voor een tijdelijke begroeting, 5 om uw wachtwoord te wijzigen, of het sterretje om terug te gaan naar het hoofdmenu.
+vm-msginstruct: Druk op 1 om het bericht te herhalen, 3 voor geavanceerde opties, 4 voor het vorige bericht, 5 om het te herhalen, 6 voor het volgende bericht, 7 om te verwijderen, 8 om door te sturen, 9 om op te slaan.
+vm-instructions: Druk op 1 om naar uw berichten te luisteren, 2 om van map te wisselen, 0 voor mailboxopties, of het sterretje voor hulp.
+vm-advopts: Druk op 3 om te antwoorden, 4 om terug te bellen, 5 om een uitgaand gesprek te voeren.
+vm-starmain: Druk op het sterretje om terug te gaan naar het hoofdmenu.
+vm-helpexit: Druk op het sterretje voor hulp, of op het hekje om af te sluiten.
+vm-opts: Druk op 0 voor mailboxopties.
+vm-repeat: Druk op 5 om het bericht te herhalen.
+vm-delete: Druk op 7 om dit bericht te verwijderen.
+vm-deleted: verwijderd.
+vm-undeleted: niet meer verwijderd.
+vm-saved: opgeslagen.
+vm-savedto: opgeslagen in
+vm-savefolder: Kies een map om het bericht in op te slaan.
+vm-changeto: Kies de map waar u naartoe wilt.
+vm-forward: Kies het toestelnummer waar u het bericht naartoe wilt sturen, gevolgd door het hekje.
+vm-toforward: Druk op 8 om dit bericht door te sturen.
+vm-msgsaved: Uw bericht is opgeslagen.
+vm-nomore: Er zijn geen berichten meer.
+vm-nobox: U kunt geen bericht achterlaten, omdat deze mailbox niet bestaat.
+vm-received: ontvangen
+vm-from: van
+vm-from-phonenumber: van telefoonnummer
+vm-from-extension: van toestel
+vm-unknown-caller: van een onbekende beller
+vm-intro: Spreek uw bericht in na de pieptoon. Hang op of druk op het hekje als u klaar bent.
+vm-theperson: Het toestel
+vm-isunavail: is op dit moment niet bereikbaar.
+vm-isonphone: is op dit moment in gesprek.
+vm-extension: toestel
+vm-leavemsg: Spreek na de pieptoon uw bericht in.
+vm-rec-name: Spreek na de pieptoon uw naam in.
+vm-rec-unv: Spreek na de pieptoon uw onbeantwoord-begroeting in.
+vm-rec-busy: Spreek na de pieptoon uw bezet-begroeting in.
+vm-rec-temp: Spreek na de pieptoon uw tijdelijke begroeting in.
+vm-review: Druk op 1 om dit bericht te accepteren, 2 om het te beluisteren, of 3 om het opnieuw op te nemen.
+vm-tooshort: Uw bericht is te kort.
+vm-sorry: Sorry, ik begreep uw keuze niet.
+vm-mailboxfull: Deze mailbox is vol.
+vm-tempgreeting: Druk op 1 om uw tijdelijke begroeting op te nemen.
+vm-tempgreeting2: Druk op 1 om uw tijdelijke begroeting op te nemen, of op 2 om deze te verwijderen.
+vm-tempremoved: Uw tijdelijke begroeting is verwijderd.
+vm-newpassword: Voer uw nieuwe wachtwoord in, gevolgd door het hekje.
+vm-reenterpassword: Voer uw nieuwe wachtwoord nogmaals in, gevolgd door het hekje.
+vm-mismatch: De wachtwoorden komen niet overeen.
+vm-passchanged: Uw wachtwoord is gewijzigd.
+vm-newuser: Welkom bij uw voicemail. U moet uw mailbox eerst instellen.
+vm-tocancel: Druk op het sterretje om te annuleren.
+vm-star-cancel: Druk op het sterretje om te annuleren.
+vm-tocallback: Druk op 2 om terug te bellen.
+vm-tocallnum: Druk op 1 om dit nummer te bellen.
+vm-calldiffnum: Druk op 2 om een ander nummer te bellen.
+vm-enter-num-to-call: Voer het nummer in dat u wilt bellen, gevolgd door het hekje.
+vm-num-i-have: Het nummer dat ik heb is
+vm-dialout: Een moment, u wordt verbonden.
+vm-whichbox: Naar welke mailbox wilt u dit bericht sturen?
+vm-reachoper: Druk op 0 om de receptie te bereiken.
+vm-saveoper: Druk op 1 om uw bericht op te slaan.
+
+# =====================================================================
+#  Cijfers en getallen (gebruikt door SayNumber/SayDigits met taal nl)
+# =====================================================================
+digits/0: nul
+digits/1: één
+digits/2: twee
+digits/3: drie
+digits/4: vier
+digits/5: vijf
+digits/6: zes
+digits/7: zeven
+digits/8: acht
+digits/9: negen
+digits/10: tien
+digits/11: elf
+digits/12: twaalf
+digits/13: dertien
+digits/14: veertien
+digits/15: vijftien
+digits/16: zestien
+digits/17: zeventien
+digits/18: achttien
+digits/19: negentien
+digits/20: twintig
+digits/30: dertig
+digits/40: veertig
+digits/50: vijftig
+digits/60: zestig
+digits/70: zeventig
+digits/80: tachtig
+digits/90: negentig
+digits/hundred: honderd
+digits/thousand: duizend
+digits/million: miljoen
+digits/nl-en: en
+digits/minus: min
+digits/star: sterretje
+digits/pound: hekje
+digits/at: om
+digits/oclock: uur
+digits/today: vandaag
+digits/yesterday: gisteren
+digits/tomorrow: morgen
+digits/a-m: 's ochtends
+digits/p-m: 's middags
+digits/day-0: zondag
+digits/day-1: maandag
+digits/day-2: dinsdag
+digits/day-3: woensdag
+digits/day-4: donderdag
+digits/day-5: vrijdag
+digits/day-6: zaterdag
+digits/mon-0: januari
+digits/mon-1: februari
+digits/mon-2: maart
+digits/mon-3: april
+digits/mon-4: mei
+digits/mon-5: juni
+digits/mon-6: juli
+digits/mon-7: augustus
+digits/mon-8: september
+digits/mon-9: oktober
+digits/mon-10: november
+digits/mon-11: december
+digits/h-1: eerste
+digits/h-2: tweede
+digits/h-3: derde
+digits/h-4: vierde
+digits/h-5: vijfde
+digits/h-6: zesde
+digits/h-7: zevende
+digits/h-8: achtste
+digits/h-9: negende
+digits/h-10: tiende
+digits/h-11: elfde
+digits/h-12: twaalfde
+digits/h-13: dertiende
+digits/h-14: veertiende
+digits/h-15: vijftiende
+digits/h-16: zestiende
+digits/h-17: zeventiende
+digits/h-18: achttiende
+digits/h-19: negentiende
+digits/h-20: twintigste
+digits/h-30: dertigste
+
+# =====================================================================
+#  Letters (SayAlpha)
+# =====================================================================
+letters/a: a
+letters/b: bee
+letters/c: cee
+letters/d: dee
+letters/e: ee
+letters/f: ef
+letters/g: gee
+letters/h: haa
+letters/i: ie
+letters/j: jee
+letters/k: kaa
+letters/l: el
+letters/m: em
+letters/n: en
+letters/o: oo
+letters/p: pee
+letters/q: kuu
+letters/r: er
+letters/s: es
+letters/t: tee
+letters/u: uu
+letters/v: vee
+letters/w: wee
+letters/x: iks
+letters/y: ij
+letters/z: zet
+letters/at: apenstaartje
+letters/dot: punt
+letters/dash: streepje
+letters/slash: schuine streep
+letters/space: spatie
+letters/zed: zet
