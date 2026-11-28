@@ -1,0 +1,1648 @@
+10: 10 sec silence
+1: 1 sec silence
+1-for-am-2-for-pm: Press 1 for A.M, or 2 for P.M.
+1-yes-2-no: Press 1 for yes, or 2 for no.
+2: 2 sec silence
+3: 3 sec silence
+4: 4 sec silence
+5: 5 sec silence
+6: 6 sec silence
+7: 7 sec silence
+8: 8 sec silence
+9: 9 sec silence
+abandon-all-hope: Abandon all hope, ye who dial here.
+abandons: abandons
+ac: AC
+academic-support: Academic Support
+access-code: Access code:
+access-denied: access denied
+access-granted: access granted
+accessible-through-system: accessible through this system
+account-balance-is: Account balance is
+accounting: Accounting
+account_number: Your account number
+accounts-payable: Accounts Payable
+accounts-receivable: Accounts Receivable
+a-charge-for-this-svc: A charge for this service
+a-collect-charge: A collect charge
+a-collect-charge-of: A collect charge of
+a-connect-charge: A connect charge
+a-connect-charge-of: A connect charge of
+activated: Activated.
+added: Added.
+added-to: added to
+address: address
+administration: Administration
+advised-to-seek-shelter: are advised to seek shelter immediately
+afternoon: afternoon
+after_tone: After the tone
+agent-alreadyon: That agent is already logged on.  Please enter your agent number followed by the pound key.
+agent-newlocation: Please enter a new extension, followed by pound.
+air-conditioner: air conditioner
+airport: airport
+alabama: Alabama
+alarm: alarm
+alaska: Alaska
+albuquerque: Albuquerque
+alert: alert
+all-outgoing-lines-unavailable: All outgoing lines are currently unavailable
+all-reps-busy: All of our representatives are currently busy.
+all-your-base: All your base are belong to us.
+altitude: altitude
+amp: Amp
+ampersand: ampersand
+amps: Amps
+and: and
+and-area-code: and the area code...
+andnowstandby: Please stand by for 10 minutes of your life you'll never get back
+and-or: and/or
+and-prs-pound-whn-finished: And press pound when finished
+an-error-has-occured: An error has occurred. (Symlink to 'an-error-has-occurred')
+an-error-has-occurred: An error has occurred.
+another-time: another time
+approaching: approaching
+approximately: approximately
+are-you-still-there2: Are you still there?(Funny)
+are-you-still-there: Are you still there?(Disbelief)
+arizona: Arizona
+arkansas: Arkansas
+arlington: Arlington
+around: around
+ascending-2tone: [ascending tones]
+astcc-account-balance-is: Your account balance is...
+astcc-account-number-invalid: Your account number is invalid
+astcc-balance-of-account-is: The balance of your account is...
+astcc-card-number-invalid: The card number you have entered is invalid.
+astcc-digit-account-number: -digit account number
+astcc-followed-by-the-hash-key: followed by the hash key.
+astcc-followed-by-the-pound-key: followed by pound.
+astcc-followed-by-the-pound-key: Followed by the pound key.
+astcc-login12pound: Please enter your 12-digit account number, skipping any punctuation, followed by the pound key.
+astcc-please-enter-your: Please enter your...
+astcc-skipping-any-punctuation: skipping any punctuation
+asterisk-friend: Asterisk is your friend.
+at-any-time: at any time
+at-customers-request: at the customers request
+at-following-number: At the following number
+athletics: Athletics
+atlanta: Atlanta
+atlantic: atlantic
+at-sign: at sign
+attention-required: Your attention is required
+attic: attic
+at_tone: At the tone
+auditing: Auditing
+austin: Austin
+available: Available
+available-options: available options
+avg-speed-answer: average speed of answer
+away-naughty-boy: He's currently away from his phone, the naughty boy.
+away-naughty-girl: She's currently away from her phone, the naughty girl.
+awkward: Awkward (sung)
+baby-sleeping-mode: baby sleeping mode
+back: back
+backslash: backslash
+bad: bad
+baltimore: Baltimore
+bar: bar
+barn: Barn
+barns: Barns
+barometer: barometer
+barometric: barometric
+basement: basement
+basic-pbx-ivr-main: Thank you for calling Super Awesome Company, Waldo's premier provider of perfect products. If you know your party's extension, you may dial it at any time. To establish a sales partnership, press one. To speak with a customer advocate, press two. For accounting and other receivables, press three. For a company directory, press four. For an operator, press zero.
+bathroom: bathroom
+bearing: Bearing
+beaufort: beaufort
+because-paranoid: because we're paranoid
+bedroom: bedroom
+beeperr: [this is an error beep tone]
+before-the-number: before the number.
+believe-its-free: Can you believe this phone system is free?
+billing-and-collections: Billing and collections
+billing: Billing
+billionth: billionth
+binary: Thank you for calling. We are unavailable to take your call at this time so have forwarded your call to a Babbage difference engine for parsing and transcription. To avoid errors please leave a message in words of one syllable or less and avoid run-on sentences. You may also leave a message in binary using the words one and zero or oh. Thank you.
+bits: bits
+blue-eyed-polar-bear: Try to spend your time on hold not thinking about a blue-eyed polar bear.
+bombsquad: Thank you for calling. Your anonymous tip has been recorded and the bomb disposal team has been dispatched to your location. No further action is required unless you require a clean pair of shorts. We cannot help you there.
+bookstore: Bookstore
+boston: Boston
+box: Box
+brian: Brian
+bright: bright
+business-development: Business Development
+busy-hangovers: We're all busy with our hangovers.
+busy-pls-hold: All our lines are currently busy.  Please hold and someone will be with you shortly.
+but: but (not emphasized, like "all but me")
+by: by
+bytes: Bytes
+cafeteria: Cafeteria
+california: California
+call: Call
+callerid: caller id
+call-forward: Call Forward
+call-fwd-cancelled: call forward cancelled
+call-fwd-no-ans: Call-Forward on No Answer.
+call-fwd-on-busy: Call-Forward on Busy.
+call-fwd-parallel: Call-Forward Parallel
+call-fwd-unconditional: Call-Forward Unconditional.
+calling: Calling.
+call-preempted: This call has be preempted
+call-quality-menu: Please rate the quality of the call you just made.  Use the keys one through four to rate the voice quality of the call, with one being the best quality, and four meaning that it was very difficult to understand the other party.  Press five if the call was prematurely disconnected.  Press six if the call was never completed.  Press seven if one direction of the call could not be heard.  Press eight if there were other difficulties.
+call-requres: The call you have made requires a...
+calls: calls
+calls-taken-by: calls are being taken by
+calls-waiting-for-rep: calls waiting to speak with a representative
+call-terminated: call terminated
+call-waiting: Call waiting.
+campground-office: Campground office
+cancelled: Cancelled.
+cannot-complete-network-error: Your call cannot be completed due to network error.
+cannot-complete-otherend-error: Your call cannot be completed due to an error at the receiving telephone company.
+cannot-complete-temp-error: Your call cannot be completed due to a temporary error
+card-balance-is: card balance is
+card-is-invalid: card is invalid
+card-number: card number
+carport: carport
+carried-away-by-monkeys: Nobody is available to take your call at the moment.  They have been carried away by monkeys.
+cause-code: Cause Code
+cc-amex: American Express
+cc-discover: Discover
+cc-mastercard: Mastercard
+cc-visa: Visa
+ceiling: ceiling
+celsius: celsius
+cent: Cent
+central: central
+cents: cents
+cents: Cents
+cents-per-minute: Cents per minute
+ceo-office: CEO's office
+challenge_try_again: That's ok. I like a challenge.  Let's try one more time.
+chance-of: chance of
+changing: changing
+channel: channel
+channel: Channel
+channel-insecure-warn: This voice path is insecure - do not discuss classified information or use project codewords.
+channel-secure: This voice path is secure.
+charlotte: Charlotte
+chat-room: chat room
+check-number-dial-again: Please check the number and dial again.
+chemistry: Chemistry
+chicago: Chicago
+chris: Chris
+claims: Claims
+clear: clear
+clearing: clearing
+cleveland: Cleveland
+clli: CLLI
+closed: closed
+close-parenthesis: close parenthesis
+closet: closet
+clouds: clouds
+cloudy: cloudy
+coffee-pot: coffee pot
+collections: Collections
+colorado: Colorado
+colorado-springs: Colorado Springs
+columbus: Columbus
+comedyclub: Thank you for calling to inquire about our comedy club. It is available for loan to discourage further dissemination of bad puns. Please leave contact information after the tone.
+comma: comma
+communications: Communications
+company-dir-411: To access our company directory, dial 411 or dial zero to leave a message in our general mailbox.
+complaint: Complaint
+compliance: Compliance
+computer-friend1: The computer is your friend.
+computer-friend2: The computer is your friend.
+conditions: conditions
+conf-1-to-list-users: Press 1 to list users currently in the conference.
+conf-2-to-kick-nonadmin: 2 to kick all non-administrator users.
+conf-3-mute-or-unmute-nonadmin: 3 to mute or unmute all non-administrator users.
+conf-4-to-record-conf: 4 to record this conference.
+conf-8-for-more-options: or 8 for more options
+conf-8-to-exit-return-to-conf: or 8 to exit this menu and return to the conference.
+conf-adminmenu-162: Please press 1 to mute or unmute yourself, 2 to lock or unlock the conference, 3 to eject the last user, 4 or 6 to decrease or increase the conference volume, 5 to extend the conference, 7 or 9 to decrease or increase your volume, or 8 to exit.
+conf-adminmenu-18: Please press 1 to mute or unmute yourself, 2 to lock or unlock the conference, 3 to eject the last user, 4 or 6 to decrease or increase the conference volume, 5 to extend the conference, 7 or 9 to decrease or increase your volume, or 8 for more options.
+conf-adminmenu-menu8: Press 1 to list users currently in the conference, 2 to kick all non-administrator users, 3 to mute or umute all non-administrator users, 4 to record this conference, or 8 to exit this menu and return to the conference.
+conf-banned: You have been banned from this conference.
+confbridge-begin-glorious-a: the conference will begin when our glorious leader arrives
+confbridge-begin-glorious-b: the conference will begin when our glorious leader arrives
+confbridge-begin-glorious-c: the conference will begin when our glorious leader arrives
+confbridge-begin-leader: the conference will begin when the leader arrives
+confbridge-binaural-off: 3D audio disabled
+confbridge-binaural-on: 3D audio enabled
+confbridge-conf-begin: the conference will now begin
+confbridge-conf-end: the conference has ended
+confbridge-dec-list-vol-in: To decrease the audio volume from other participants...
+confbridge-dec-list-vol-out: ...to decrease the audio volume from other participants.
+confbridge-dec-talk-vol-in: To decrease your speaking volume to other participants...
+confbridge-dec-talk-vol-out: ...to decrease your speaking volume to other participants.
+confbridge-has-joined: ...has joined the conference.
+confbridge-has-left: ...has left the conference.
+confbridge-inc-list-vol-in: To increase the audio volume from other participants...
+confbridge-inc-list-vol-out: ...to increase the audio volume from other participants.
+confbridge-inc-talk-vol-in: To increase your speaking volume to other participants...
+confbridge-inc-talk-vol-out: ...to increase your speaking volume to other participants.
+confbridge-invalid: You have entered an invalid option.
+confbridge-join: <beep ascending>
+confbridge-leave: <beep decending>
+confbridge-leave-in: To leave the conference...
+confbridge-leave-out: ...to leave the conference.
+confbridge-locked: The conference is now locked.
+confbridge-lock-extended: ...to lock, or unlock the conference. When a conference is locked only conference administrators can join.
+confbridge-lock-in: To lock, or unlock the conference...
+confbridge-lock-no-join: The conference is currently locked and cannot be joined.
+confbridge-lock-out: ...to lock, or unlock the conference.
+confbridge-menu-exit-in: To exit the menu...
+confbridge-menu-exit-out: ...to exit the menu.
+confbridge-muted: You are now muted.
+confbridge-mute-extended: ...to mute, or unmute yourself. When you are muted you can not send audio to other participants. However you will still hear audio from other unmuted participants.
+confbridge-mute-in: To mute or unmute yourself...
+confbridge-mute-out: ...to mute or unmute yourself.
+confbridge-only-one: There is currently one other participant in the conference.
+confbridge-only-participant: You are currently the only participant in the conference.
+confbridge-participants: ...participants in the conference.
+confbridge-pin-bad: You have entered too many invalid personal identification numbers.
+confbridge-pin: Please enter your personal identification number followed by the pound, or hash key.
+confbridge-removed: You have been removed from the conference.
+confbridge-remove-last-in: To remove the participant who most recently joined the conference...
+confbridge-remove-last-out: ...to remove the participant who most recently joined the conference.
+confbridge-rest-list-vol-in: To reset the audio volume of the conference to the default level...
+confbridge-rest-list-vol-out: ...to reset the audio volume of the conference to the default level.
+confbridge-rest-talk-vol-in: To reset your speaking volume to the default level...
+confbridge-rest-talk-vol-out: ...to reset your speaking volume to the default level.
+confbridge-there-are: There are currently...
+confbridge-unlocked: The conference is now unlocked.
+confbridge-unmuted: You are no longer muted.
+conference-call: conference call
+conference: Conference
+conference-reservations: Conference Reservations
+conf-errormenu: Invalid Choice
+conf-extended: The conference has been extended.
+conf-full: That conference is full.
+conf-getchannel: Please enter the channel number followed by the pound key.
+conf-getconfno: Please enter your conference number followed by the pound key.
+conf-hasentered: has entered the conference
+conf-invalid: That is not a valid conference number.  Please try again.
+confirm-number-is: Your confirmation number is
+conf-noempty: No empty conferences currently exist.
+conf-nonextended: The conference cannot be extended.
+conf-now-muted: The conference is now muted.
+conf-now-recording: The conference is now being recorded.
+conf-now-unmuted: The conference is now unmuted.
+conf-onlyone: There is currently one other participant in the conference.
+conf-onlypersonleft: You are now the only person left in this conference.
+conf-peopleinconf: people in this conference
+conf-roll-callcomplete: Playback of the list of people attending is complete.
+conf-sysopreqcancelled: System operator request cancelled.
+conf-sysopreq: System operator requested.
+conf-sysop: The sysop
+conf-usermenu-162: Please press 1 to mute or unmute yourself, 4 or 6 to decrease or increase the conference volume, 5 to extend the conference, 7 or 9 to decrease or increase your volume, or 8 to exit this menu and return to the conference.
+conf-userwilljoin: user will join the conference.
+conf-youareinconfnum: You are in conference number...
+connected: Connected
+connecticut: Connecticut
+connecting: Connecting
+connection-failed: Connection failed.
+connection-timed-out: Connection timed out.
+continue-english-press: To continue in english, press
+continue-in-english: to continue in english,...
+cool: cool
+cooling: cooling
+copy-center: Copy center
+could-lose-a-few-pounds: you could lose a few pounds
+counseling-services: Counseling services
+count: count
+countdown: Thank you for calling. Self destruct has been initiated will occur in thirty seconds. If you believe you have reached this destination in error please enter the twelve digit abort code now or hang up and seek shelter immediately.
+crash: crash
+crashing_conf: Are you crashing this conference?
+current_account_balance: Your current account balance is
+currently: currently
+current-time-is: The current time is
+customer-accounts: customer accounts
+customer-relations: customer relations
+customer-service: customer service
+cyclone: cyclone
+dallas: Dallas
+date: date
+day: day
+daylight: daylight
+days: days
+dc: DC
+de-activated: De-activated.
+deadbeat: Deadbeat!
+decibel: decibel
+decibels: decibels
+deck: deck
+decode: decode
+default-attendant: default attendant
+degree: degree
+degrees: degrees
+delaware: Delaware
+demo-abouttotry: I am about to attempt an Inter-Asterisk Exchange connection to a demonstration server located at Digium.  In order for this to work you must already be connected to the Internet.  Please wait a moment while I attempt to make the connection.
+demo-congrats: Congratulations.  You have successfully installed and executed the Asterisk open source PBX.  You have also installed a set of sample sounds and configuration files that should help you to get started.  Like a normal PBX you will navigate this demonstration by dialing digits.  If you are using a console channel driver instead of a real phone you can use the dial, answer, and hang up commands to simulate the actions of a standard telephone.
+demo-echodone: The echo test has been completed.
+demo-echotest: You are about to enter an echo test.  In this mode everything you say will be repeated back to you just as soon as it is received.  The purpose of this test is to give you an audible sense of the latency between you and the machine that is running the echo test application.  You may end the test by hanging up or by pressing the pound key.
+demo-enterkeywords: Please enter one or more keywords separated by * and then press the pound key.
+demo-instruct: If you would like to learn more technical information about Asterisk dial 2 now.  If you'd like to test out the voice over IP capabilities of Asterisk you can dial 500 to attempt an Inter-Asterisk Exchange or IAX connection to a demonstration server at Digium.  In order for this test to work you will need to be connected to the Internet and have at least a 28.8 kilobit modem.  To execute an echo test dial 600.  This test is most useful when you have connected to this Asterisk server from a remote location.  The sample configuration also has a single user with extension 1234 and password 4242.  That user is configured to ring the console when their extension is dialed.  If you dial 1234 you can try to ring the console.  If the console is busy or unavailable you will be given the option to leave voicemail.  To check voice mail for the user dial extension 8500 to enter the voicemail system.  Finally,  you can press the pound key to disconnect from the PBX.
+demo-moreinfo: Asterisk is an Open Source full-featured PBX and IVR platform that runs on the linux operating system.  For more information, visit www.asterisk.org.
+demo-nogo: I am afraid I was unable to create a connection to the Digium demonstration Asterisk server.  You may find some helpful debugging information on the Asterisk console.
+demo-nomatch: I'm sorry there are no matches for those keywords
+demo-thanks: Goodbye.  Thank you for trying out the Asterisk Open Source PBX.
+den: den
+denial-of-service: Denial of service
+denver: Denver
+department-administrator: Department administrator
+department: department
+deposit: deposite
+descending-2tone: [descending tones]
+design: design
+detroit: Detroit
+development: development
+dew-point: dew point
+dial-here-often: So, do you dial here often?
+dictate/both_help: press * to toggle pause, press # to enter a new dictation filename
+dictate/enter_filename: Enter a numeric dictation filename followed by # or just # to exit
+dictate/forhelp: press 0 for help
+dictate/paused: paused
+dictate/pause: pause
+dictate/playback_mode: playback mode
+dictate/playback: playback
+dictate/play_help: press 1 to switch to record mode, press 2 to toggle fast playback, press 7 to jump backwards, press 8 to jump forwards
+dictate/record_help: press 1 to switch to playback mode, press 8 to truncate the file and start over
+dictate/record_mode: record mode
+dictate/record: record
+dictate/truncating_audio: truncating audio
+digit: digit
+digits/billion: billion
+digits: digits
+digits/dollars: dollars
+digits/h-40: fourtieth
+digits/h-50: fiftieth
+digits/h-60: sixtieth
+digits/h-70: seventieth
+digits/h-80: eightieth
+digits/h-90: ninetieth
+digits/h-billion: billionth
+digits/h-hundred: hundredth
+digits/h-million: millionth
+digits/h-thousand: thousandth
+digits/oh: oh
+dim: dim
+dining-room: dining room
+directory-assistance: directory assistance
+directory: directory
+dir-firstlast: ... letters of your party's first or last name.
+dir-first: letters of your party's first name.
+dir-intro-fn: Welcome to the directory.  Please enter the first three letters of your party's first name using your touch tone keypad.  Use the 7 key for Q and the 9 key for Z.
+dir-last: ... letters of your party's last name.
+dir-multi1: Press ...
+dir-multi2: ... for ...
+dir-multi3: ... extension ...
+dir-multi9: Press 9 for more entries.
+dir-pls-enter: Please enter the first ...
+dir-usingkeypad: ... using your touchtone keypad.  Use the 7 key for Q, and the 9 key for Z.
+dir-welcome: Welcome to the directory
+disabled: Disabled.
+disconnected: Disconnected
+discon-or-out-of-service: The number you have dialed has been disconnected or is no longer in service.  Please check the number, and try your call again.
+disk: Disk
+distribution: Distrobution
+divided-by: divided by
+dns: DNS
+doing-enum-lookup: Doing an e-num lookup
+donotcall1: This number is listed on the Do Not Call list.  Your number has been logged.  If you feel you have reached this number by mistake you may push one now to record a message.  Feel free to leave your own home number so that we may return your call to your home at a time of our choosing.
+donotcall2: Please add this number to your do-not-call list.
+do-not-disturb: Do not disturb.
+dont-know-who-sent: I'm afraid I don't know who sent this message
+door: door
+doors: doors
+doppler-radar: doppler radar
+down: down
+down: Down
+driveway: driveway
+driving-directions: for driving directions to our location, press
+dryer: dryer
+duplex: duplex
+duplication: dupliction
+early: early
+east: east
+easterly: easterly
+eastern: eastern
+echo-test: You will now hear your own voice in an echo test.
+ed: Ed
+eighteenth: eighteenth
+eighth: eighth
+eightieth: eightieth
+eletelephony: "Once there was an elephant,
+eleventh: eleventh
+el-paso: El Paso
+email: Email
+emergency: Emergency
+enabled: Enabled.
+encode: Encode
+engineering: Engineering
+enter_account: Please enter your account number.
+enter-a-time: Enter a time using 4 digits.  Start with a zero for hours less than ten. 
+enter-conf-call-number: Please enter the conference call number for the conference you wish to join.
+enter-conf-pin-number: Please enter the conference pin number.
+enter-ext-of-person: enter the extension of the person you are trying to reach
+entering-conf-number: You are entering conference number
+enter-num-blacklist: Please enter the number to be blacklisted.
+enter-password: Please enter your password, followed by the pound key.
+enter-phone-number10: Please enter your ten-digit telephone number, area code first.
+entr-num-rmv-blklist: Please enter the number to be removed from the blacklist.
+ent-target-attendant: please enter the number of the extension to use for your target attendant
+enum-lookup-failed: e-num lookup failed
+enum-lookup-successful: e-num lookup successful
+error: Error
+error-number: error number
+error-number: Error number
+est-hold-time-is: the estimated hold time is currently
+euro: euro
+european: european
+euros: euros
+evening: evening
+explanation: explanation
+extension: Extension.
+extensions: extensions
+ext-or-zero: Please dial the extension of the person you're trying to reach, or 0 for an operator.
+facilities: Facilites
+fahrenheit: fahrenheit
+falling: falling
+fan: fan
+farad: farad
+farads: farads
+fast: fast
+feature-not-avail-line: That feature is not available on this line.
+feeling_lucky_punk: "You've got to ask yourself one question:  'Do I feel lucky?'... Well, do you, punk?"
+feet: feet
+feet: Feet
+female: Female
+fifteenth: fifteenth
+fifth: fifth
+fiftieth: fiftieth
+finals: Finals
+finance: Finance
+first: first
+first-floor: first floor
+first-in-line: your call is now first in line, and will be answered by the first available representative
+flagged-for-lea: has been flagged for retrvial by law enforcement officials
+flooding: flooding
+floor: floor
+floors: floors
+florida: Florida
+fog: fog
+foggy: foggy
+followed-by: followed by
+followed_hash: . . . followed by the hash key.
+followed_pound: . . . followed by the pound key.
+followme/call-from: incoming call from
+followme/no-recording: you have an incoming call
+followme/options: press 1 to accept this call, or 2 to reject it
+followme/pls-hold-while-try: please hold while I try to locate the person you are calling
+followme/sorry: I'm sorry, but I was unable to locate the person you are calling
+followme/status: the person you are calling is not at their desk; I will try to locate them for you
+food-service: Food service
+food-services: Food servies
+foot: foot
+for-accounting: For accounting
+for-a-daily-wakeup-call: For a daily wakeup call
+for-a-list-of: For a list of 
+for-billing: For billing
+for-english-press: For english, press
+for-extended-status-report: For an extended status report
+for: for
+for: For.
+forget_about_it: Fuggetaboutit. {read in the style of Tony Soprano}
+for-investor-relations: for investor relations, press 
+for-louie-louie: for the lyrics to louie, louie, press 
+for-no-press: for no, press
+for-qc-and-training-purposes: For quality control and training purposes
+for-quality-purposes: for quality assurance purposes
+for-quick-status-report: For a quick status report
+for-sales: For sales
+for-service: For service
+for-tech-support: For technical support
+for-tech-support: For tech suppory
+for-the-first: For the first
+for-the-weather: For the weather
+fortieth: fortieth
+fort-worth: Fort Worth
+for-wakeup-call: For a wakeup call...
+for-wx-report: For a weather report
+for-yes-press: for yes, press
+fountain: fountain
+fourteenth: fourteenth
+fourth: fourth
+foyer: foyer
+freeze: freeze
+freezing: freezing
+frequency: Frequency
+fresno: Fresno
+from: from (empasized)
+from-unknown-caller: From an unknown caller.
+front: front
+ftp: FTP
+furnace: furnace
+gale: gale
+gambling-drunk: We're off gambling and getting drunk.
+game-room: game room
+garage: garage
+georgia: Georgia
+get_bleep_outta: That's great! Now get the f*%# out of here!
+get_information_first: Can I get some information from you first?
+get_information: I just need to get a little information from you.
+get-in-line-sales-guy: Thank you for calling. We answer calls by appointment only. Our first available appointment is approximately 90 days from today. To schedule an appointment, press 1 and leave the date and time of your requested appointment and a home phone number. We will contact you early next weekend if it is available. To repeat this message, press 2.
+gigabits: Gigabits
+gigabytes: Gigabyes
+gigahertz: Gigahertz
+giggle1: giggle
+gmt: greenwich mean time
+go-away1: Go away!
+go-away2: Go away (playful)
+good-afternoon: Good afternoon
+goodbye_for_the_best: Goodbye. No, really, it's probably for the best. Goodbye.
+goodbye_love: Goodbye. Thank you for trying out the Asterisk open source PBX. You love it, right?
+good-evening: Good evening
+good: good
+good-morning: Good morning
+got_kidding: OMG - You've got to be kidding.
+grammar: Thank you for calling. Please leave a message after the tone. In order to eliminate phone spam and phishing your message will be reviewed by an English major (or majorette) and if found to contain grammatical, tense or structural errors it will be discarded. Please enunciate clearly to avoid issues related to homonyms. Thank you and have a nice day.
+greater-than: greater than
+great-room: great room
+groovy: groovy
+guest-room: guest room
+gust: gust
+gusting-to: gusting to
+gusts: gusts
+gusty: gusty
+hail: hail
+half: half
+hal_goodbye: this phone call can serve no purpose anymore. Goodbye.
+hall: hal
+hang-on-a-second-angry: I said HANG ON a second!
+hang-on-a-second: Hang on a second...
+hangup-try-again: Please hangup and try your call again.
+happy_saved: I'm happy to tell you, your message has been saved.
+has-arrived-at: has arrived at
+has-been-changed-to: has been changed to
+has-been-cleared: has been cleared
+has-been-disconnected: has been disconnected
+has-been: has been
+has-been-left: has been left
+has-been-set-to: has been set to
+has-expired: has expired
+has: has
+hash: hash
+has-issued-a: has issued a
+has-not-been-seen-for: has not been seen for
+hawaii: Hawaii
+headed-towards: Headed towards
+heading: Heading
+health-center: Health center
+hear-odd-noise: to hear an odd noise, press 
+hear-toilet-flush: to hear a toilet flush, press 
+heat: heat
+heat-index: heat index
+heating: heating
+heat-pump: heat pump
+hectopascal: hecto-pascal
+hello-world: Hello world.
+helpdesk: Helpdesk
+hertz: Hertz
+high: high
+highway: Highway
+hit: hit
+hold-or-dial-0: Please continue to hold or dial zero to leave a message in our general mailbox.
+home: home
+honolulu: Honolulu
+hot-tub: hot tub
+hours: hours
+house: house
+housekeeping: Housekeeping
+houston: Houston
+http: HTTP
+human-resources: Human Resources
+humidity: humidity
+hundredth: hundredth
+hurricane: hurricane
+hz: Hertz (again?)
+ice: ice
+icmp: ICMP
+icy: icy
+idaho: Idaho
+i-dont-understand2: I... don't understand. (confused?)
+i-dont-understand3: (faint laugh)I don't understand.
+i-dont-understand4: I... don't... understand. (William Shatner-like)
+i-dont-understand5: Um, I don't understand. (spoken quickly)
+i-dont-understand: I don't understand. (emotionless)
+if-correct-press: If this is correct, press...
+if-grtg-played-indefinately: if this greeting should be played indefinately
+if-grtg-should-expire-at: if this greeting should expire at
+if-maint-contract-or-emergency: If you have a maintenance contract or require emergency assistance.
+if-rotary-phone: If you have a rotary phone, please stay on the line after the menu.
+if-this-is-correct: If this is correct...
+if-this-is-correct-press: if this is correct, press
+if-this-is-not-correct: If this is not correct...
+if-u-know-ext-dial: If you know the extension of the party you wish to reach, dial it now. 
+if-unsuccessful-speak-to: In case I am unsuccessful, you should speak to...
+if-youd-like-to-make-a-call: If you'd like to make a call...
+if-you-know-the: if you know the
+if-you-need-help: if you need help
+i-grow-bored: I grow bored of this conversation.
+illinois: Illinois
+imap: IMAP
+im-sorry: I'm sorry.
+im-sorry-unable-to-connect-to-eng: I am sorry, but I was unable to connect you to our on-call engineer.
+inbound: inbound
+inches: inches
+inch: inch
+indiana: Indian
+indianapolis: Indianapolis
+indicated: indicated
+info-about-last-call: Information about your last call.
+information: information
+information-technology: Information Technology
+infuriate-tech-staff: to infuriate our tech staff with your obvious questions, press [X]
+initiated: Initiated
+initiating: Initiating
+in-service: In service
+inside-sales: Inside Sales
+internal-audit: Internal Audit
+international-call: international call
+international-call: International call
+interstate: Interstate
+in-the: in the
+in-the-line: in the line
+in-the-queue: in the queue
+intruder: intruder
+invalid-date: invalid date
+invalid-featurecode: I'm sorry.  That feature code is not supported.  Please try again.
+investor-relations: Investor Relations
+in-your-city: in your city
+in-your-zip-code: in your zip code
+iowa: Iowa
+is-at: is at
+is-currently: is currently
+is-in-use: Is in use.
+is: is
+is: Is.
+is-not-in-the: is not in the...
+is-not-set: is not set
+is-now-being-recorded: is now being recorded
+is-set-to: Is set to.
+it-now: it now
+it-services: IT Services
+jacksonville: Jacksonville
+janitorial: Janitorial
+jason: Jason 
+jedi-extension-trick: This is not the extension you are looking for.
+john: John
+just-kidding-not-upset2: Just kidding; didn't mean to get you all upset.
+just-kidding-not-upset: Just kidding; didn't mean to get you all upset.
+kansas-city: Kansas City
+kansas: Kansas
+kelvin: kelvin
+kentucky: Kentucky
+keywords_cross_fingers: Please enter one or more keywords separated by star, cross your fingers, and then press the pound key.
+kilobits: Kilobits
+kilobytes: Kilobytes
+kilohertz: Kilohertz
+kilometer: kilometer
+kilometer: Kilometer
+kilometers-per-hour: kilometers per hour
+kitchen: kitchen
+knock-knock: Knock knock!
+knots: knots
+lamp: lamp
+lamps: lamps
+landscape: landscape
+language: Language
+large: large
+last-error-was: The last error on this line was...
+last-num-to-call: The last number that called your line was...
+las-vegas: Las Vagas
+late: late
+later: later
+laundry: laundry
+lea-may-request-info: Law enforcement officials may request this information
+left-bracket: left bracket
+legal: Legal
+len: Len
+less-than: less than
+letters/ascii123: left brace
+letters/ascii124: pipe
+letters/ascii125: right brace
+letters/ascii126: tilde
+letters/ascii34: quote
+letters/ascii36: dollar sign
+letters/ascii37: percent
+letters/ascii38: ampersand
+letters/ascii39: tick
+letters/ascii40: open parenthesis
+letters/ascii41: close parenthesis
+letters/ascii42: star
+letters/ascii44: comma
+letters/ascii58: colon
+letters/ascii59: semicolon
+letters/ascii60: less than
+letters/ascii62: greater than
+letters/ascii63: question mark
+letters/ascii91: left bracket
+letters/ascii92: backslash
+letters/ascii93: right bracket
+letters/ascii94: caret
+letters/ascii95: underscore
+letters/ascii96: backtick
+letters/asterisk: asterisk
+letters/dollar: dollar [$]
+letters/equals: equals [=]
+letters/exclaimation-point: exclaimation-point [!]
+letters/plus: plus [+]
+library: library
+library: Library
+light: light
+lightning: lightning
+lights: lights
+like_to_tell_valid_ext: I'd like to tell you that's a valid extension but I can't. Try again.
+limit-simul-calls: To protect Internet bandwidth and maintain call quality, this system has a limit on the number of simultanious calls.
+lines-complaining-customers: All lines are full of complaining customers.
+linux: Linux
+list: list
+living-room: living room
+load-average: Load average
+local-authorities: local authorities
+location: Location.
+locked: locked
+locking: locking
+login-fail: Login fail
+long-beach: Long Beach
+los-angeles: Los Angeles
+loss: Loss
+loss-prevention: Loss Prevention
+lots-o-monkeys: (sound effects of many angry monkeys)
+louisiana: Louisiana
+lowercase: lowercase
+low: low
+lunch: lunch
+lyrics-louie-louie: [
+machine: Machine
+made-it-up: Just because I made it up doesn't mean it isn't true.
+mailbox: mailbox
+mail: Mail
+mailroom: Mailroom
+maine: Maine
+main-menu: Main Menu
+maintenance: Maintenance
+male: Male
+management: Management
+manufacturing: Manufacturing
+marketing: Marketing
+marryme: Will you marry me?  Press 1 for yes or 2 for no.
+martini: I'm afraid that I'm unable to create a connection to the Digium Demonstration Asterisk server.  Believe me, I'm frustrated too.  You may find some helpful debugging information on the Asterisk console. I'm going for a martini.
+maryland: Maryland
+massachusetts: Massachusetts
+master: master
+mathematics: Mathematics
+maximum: maximum
+megabits: megabits
+megabytes: megabytes
+megahertz: megahertz
+memory: memory
+memphis: Memphis
+menu: menu
+mesa: Mesa
+message-from: message from
+message-number: Message number
+messages_curious: To look into your messages press 1 now.  Come on, you know you're curious. If you're so done with this you may quit voicemail at any time by pressing the pound key.
+meter: meter
+meters: meters
+miami: Miami
+michigan: Michigan
+midnight: midnight
+midnight-tomorrow-night: midnight tomorrow night
+midnight-tonight: midnight tonight
+mike: Mike
+miles: miles
+miles-per-hour: miles per hour
+millionth: millionth
+milwaukee: Milwaukee
+mind_repeating: Would you mind repeating that?
+minimum: minimum
+minions-not-answering-leave-message: I'm sorry, my minions could not connect your call so please leave a message.
+minneapolis: Minneapolis
+minnesota: Minnesota
+minute: minute
+minutes: minutes
+missed: missed
+mississippi: Mississippi
+missouri: Missouri
+mist: mist
+misty: misty
+mode: mode
+monitored: monitored
+montana: Montana
+month: month
+months: months
+moo1: Moo!
+moo2: mooooo!
+morning: morning
+moron: Moron! (said by an angry Allison)
+mostly: mostly
+motor-pool: Motor Pool
+mountain: mountain
+moving: moving
+ms: milliseconds
+nashville: Nashville
+national-weather-service: National Weather Service
+nautical-miles: nautical miles
+near: near
+nebraska: Nebraska
+negative: negative
+network-operations-center: Network Operations Center
+network-operations: Network Operations
+nevada: Nevada
+new-accounts: New Accounts
+new-hampshire: New Hampshire
+new-jersey: New Jersey
+new-mexico: New Mexico
+new-orleans: New Orleans
+new-york: New York
+night: night
+nineteenth: nineteenth
+ninetieth: ninetieth
+ninth: ninth
+no-112-1: this line does not support one one two services [quickly]
+no-112-2: this line does not support one one two services
+no-911-1: this line does not support nine one one services [quickly]
+no-911-2: this line does not support nine one one services 
+nobody-but-chickens: Nobody here but us chickens!
+node: node
+no-empty-conferences: No empty conferences currently exist.
+no-info-about-number: no further information is available about this number
+no_invite_to_conf: That PIN number is invalid for this conference.  Is there a chance you weren't invited?
+no_longer_conf: . . . is no longer in the conference.
+no-longer-in-service: is no longer in service
+none_of_my_business1: . . . Is unavailable. I have no idea what they're up to. None of my business!
+none_of_my_business2: Nobody is available to take your call at the moment. I have no idea what they're up to. None of my business!
+no_problem_help: No problem. I can help you with that.
+no-reply-no-mailbox: you cannot reply to this message because the sender does not have a mailbox
+no-route-exists-to-dest: No route exists to the dialed destination.
+north-carolina: North Carolina
+north-dakota: North Dakota
+northeast: northeast
+northerly: northerly
+north: north
+northwest: northwest
+not-auth-pstn: You at not authorized to call out using the PSTN
+not-enough-credit: You do not have enough credit to dial this number.
+nothing-recorded: nothing has been recorded
+not_me: It's not me, it's you.  Let's find an agent.
+not-necessary-1: It is not necessary to dial a 1 when dialing this number.
+not-necessary-ac: It is not necessary to dial the area code when dialing this number.
+not-necessary-dial-1-or-ac: It is not necessary to dial a 1 or the area code when dialing this number.
+not_pass: You shall not pass!
+not-rqsted-wakeup: You have not requested a wakeup call.
+not_siri: I think you may have me confused with Siri.
+not-taking-your-call: The party at the number you have dialed has decided not to take calls from your number at this time.
+not-yet-assigned: has not yet been assigned
+not-yet-connected: is not yet connected.
+not_you: It's not you, it's me.  Let's find an agent.
+now: now.
+no_worries_try_again: No worries. Let's try again.
+number-not-answering: The number is not answering.
+number: Number.
+num-not-in-db: Number not found in database.
+num-outside-area: The number you are calling is outside of your local calling area. Please dial...
+num-was-successfully: The number was successfully...
+oakland: Oakland
+octothorpe: octothorpe
+off-duty: Off duty
+office-code: office code
+office-iguanas: The office has been overrun with iguanas.
+office: office
+office: Office
+OfficeSpace: Hello, just a moment.
+off: off
+ogm_home: There is no one to answer your call right now.  Please leave a message and someone will return your call.
+ohio: Ohio
+ohm: Ohm
+ohms: Ohms
+oklahoma-city: Oklahoma City
+oklahoma: Oaklahoma
+omaha: Omaha
+on-busy: on busy
+one-small-step2: That's one small step for Asterisk, one giant leap for mankind.
+one-small-step: That's one small step for Asterisk, one giant leap for mankind.
+on-monthly-tel-stment: on your monthly telephone statement
+on-no-answer: on no answer
+on: on
+on: On.
+oops1: Oops
+oops2: Oops (laughy)
+oops3: Oops (long o)
+open: open
+open-parenthesis: open parenthesis
+operations: Operations
+option-not-implemented: That option is not implemented.
+order-desk: Order Desk
+orders: Orders
+oregon: Oregon
+or: or
+or-press: or press
+other-options-exercise: All other options are left as an exercise for the caller.
+otherwise: Otherwise...
+otherwise-press: otherwise press
+our-business-hours-are: Our business hours are
+outbound: Outbound
+outside-sales: Outside Sales
+outside-transfer: outside transfer
+pacific: pacific
+packet: packet
+panic: panic
+partially: partially
+partly: partly
+pascal2: pascal2
+pascal: pascal
+passwords_not_match: The passwords you entered and re-entered do not match.  I don't know what to tell you.  Please try again?
+patchy: patchy
+patio: patio
+pbx-parkingfailed: Parking attempt failed.
+pence: Pence
+pennies: Pennies
+pennsylvania: Pennsylvania
+penny: Penny
+percent: percent
+perhaps-we-are2: Perhaps we're
+perhaps-we-are: Perhaps we're
+period: period
+personnel: Personnel
+persons-in-path-of: Persons in the immediate path of the
+philadelphia: Philadelphia
+phoenix: Pheonix
+phone: phone
+phonetic/9_p: niner
+phonetic/a_p: alpha
+phonetic/b_p: bravo
+phonetic/c_p: charlie
+phonetic/d_p: delta
+phonetic/e_p: echo
+phonetic/f_p: foxtrot
+phonetic/g_p: golf
+phonetic/h_p: hotel
+phonetic/i_p: india
+phonetic/j_p: juliet
+phonetic/k_p: kilo
+phonetic/l_p: lima
+phonetic/m_p: mike
+phonetic/n_p: november
+phonetic/o_p: oscar
+phonetic/p_p: papa
+phonetic/q_p: quebec
+phonetic/r_p: romeo
+phonetic/s_p: sierra
+phonetic/t_p: tango
+phonetic/u_p: uniform
+phonetic/v_p: victor
+phonetic/w_p: whiskey
+phonetic/x_p: xray
+phonetic/y_p: yankee
+phonetic/z_p: zulu
+physics: Physics
+ping: Ping
+pin-invalid: That pin is invalid for this conference.
+pin-number-accepted: Pin number accepted
+pin_number: your PIN number.
+pipe: pipe
+planning: Planning
+play: play
+play-room: play room
+please-answer-the-following: Please answer the following...
+please-contact-tech-supt: Please contact technical support
+please-enter-first-three-letters: Please enter the first three letters of your party's first or last name.
+please-enter-the: Please enter the
+please-enter-your: Please enter your
+please-hang-up-and-dial-operator: Please hang up and dial the operator.
+please-hang-up-and-try-again: Please hang up and try again.
+please-hold-minion-connect: Please continue to hold while my minions attempt to connect your call.
+please-hold-while-minion: Please hold on while I find a minion to answer your call.
+please-try-again-later: Please try again later.
+please-try-call-later: Please try your call again later.
+please-try: please try
+please-wait-connect-oncall-eng: Please wait, and I will attempt to patch you through to our on-call engineer.
+pls-enter-conf-password: Please enter the conference password
+pls-enter-vm-password: Please enter your voicemail password
+pls-ent-num-transfer: please enter the number to use for call transfer
+pls-entr-num-uwish2-call: please enter the number you wish to call
+pls-hold-process-tx: Please hold while we process your transaction.
+pls-hold-silent30: Please hold (silence for 30 seconds)
+pls-listen-options-changed: Please listen carefully as the menu options have changed.
+pls-lv-msg-will-contact: Please leave a message after the tone and a representative will contact you as soon as possible.
+pls-stay-on-line: Please stay on the line and your call will be answered by the next available representative.
+pls-try-area-code: please try area code
+pls-try-call-later: Please try your call again later.
+pls-try-manually: Please try manually.
+pls-wait-connect-call: Please wait, while I connect your call.
+plugh: Plugh (ploo-g)
+pm-announcement-number: Annoucement number
+pm-invalid-option: That option is invalid. Please try again.
+pm-phrase-management: Phrase management.
+pm-prompt-number: Prompt number...
+pm-to-record-phrase: To record a phrase
+pm-to-review-phrase: To review a phrase
+point: point
+point: Point
+pool: pool
+pop: POP
+porch: porch
+portland: Portland
+portnumber: port number
+port: port
+position: position
+post-entry-pound: digit account number, skipping any punctuation, followed by the pound key.
+pounds: pounds
+power-failure: power failure
+presales-support: Presales support
+presidents-office: Presidents office
+press-0: Press 0
+press-1: Press 1
+press-2: Press 2
+press-3: Press 3
+press-4: Press 4
+press-5: Press 5
+press-6: Press 6
+press-6-to-eject: or press 6 to eject the last user.
+press-7: Press 7
+press-8: Press 8
+press-9: Press 9
+press-button-again: Press that button again!
+press-enter: Press Enter
+press-escape: Press Escape
+press-hash: Press hash
+press-hash: Press Hash
+press-or-say-0: Press or say zero.
+press-or-say-1: Press or say 1
+press-or-say-2: Press or say 2
+press-or-say-3: Press or say 3
+press-or-say-4: press or say 4
+press-or-say-5: Press or say 5
+press-or-say-6: Press or say 6
+press-or-say-7: Press or say 7
+press-or-say-8: Press or say 8
+press-or-say-9: Press or say 9
+press_pound_hash_key: press the pound or hash key.
+press_pound_hash: press pound or hash.
+press-pound: Press pound
+press-pound: Press Pound
+press-pound-save-changes: Press pound to save your changes.
+press-pound-to-login-star-to-hangup: Press pound to login to voicemail, or * to hangup.
+press: Press
+press-return: Press return
+press-star-cancel: Press star to cancel.
+press-star: Press star
+press-the-space-bar: Press the space bar
+press-tilde: Press tilde
+pressure: pressure
+prime_number: To proceed, please enter any 7-digit prime number followed by the pound key.
+printing: Printing
+privacy-blacklisted: Blacklisted
+privacy-blocked: Blocked
+privacy-if-error: If you feel this is in error...
+privacy-if-error-leave-message-or-hangup: If you feel this in error, or unjust, please leave a message after the tone. Otherwise, please hang up now.
+privacy-if-sales-call-contact-in-writing: If this is an unsolicited sales or marketing call, please be advised that we only wish to be contacted in writing.
+privacy-last-caller-was: The last caller was...
+privacy-not: NOT
+privacy-please-dial: Please dial...
+privacy-please-stay-on-line-to-be-connected: Please stay on the line to be connected.
+privacy-restricted-by-req: ...restricted by customer request.
+privacy-screening-unidentified-calls: Due to the huge number of unsolicited calls we recieve, we are now screening all inbound calls where a caller ID is unavailable or withheld.
+privacy-stop-calling-not-welcome2: Please stop calling.  You are not welcome here. (annoyed)
+privacy-stop-calling-not-welcome: Please stop calling.  You are not welcome here.
+privacy-thankyou: Thank you.
+privacy-this-number-is: This number is...
+privacy-to-blacklist-last-caller: The last caller was...
+privacy-to-blacklist-this-number: To blacklist this number...
+privacy-to-hear-our-contact-details: to hear our contact details
+privacy-to-whitelist-last-caller: To whitelist the last caller...
+privacy-to-whitelist-this-number: To whitelist this number...
+privacy-whitelisted: whitelisted
+privacy-you-are-blacklisted: You have been blacklisted on this system.
+privacy-you-are-calling-from: You are calling from...
+privacy-your-callerid-is: Your Caller*ID is...
+priv-callee-options: Dial 1 if you wish this caller to reach you directly now, and in the future.  Dial 2 if you wish to send this caller to voicemail now and forevermore.  Dial 3 to send this caller to the torture menus, now and forevermore.  Dial 4 to send this caller to a polite "don't call" menu, now and forevermore.  Dial 5 to allow this caller to come straight thru to you in the future, but just this once, send them to voicemail.
+priv-callpending: I have a caller waiting, who introduces themselves as:
+priv-introsaved: Thank you. Please hold, while I attempt to connect you with your party!
+priv-recordintro: At the tone, please say your name.
+production: Production
+product: Product
+projects: Projects
+prompt-not-found: The prompt file was not found.
+protocol: protocol
+psi: psi
+public-relations: Public Relations
+purchasing: Purchasing
+purposes: Purposes
+q-dot-931: q.931
+q-dot-9thirty1: q.9-thirty-one
+quality-assurance: Quality Assurance
+quality_control: For quality control purp.. (laughs) for quality control purposes, this call (laughing) may be...
+quality-control: Quality Contol
+quarter: quarter
+queue-minute: minute
+queue-quantity1: Currently, there are more than ...
+queue-quantity2: ... callers waiting to speak with a representative.
+queue-reporthold: Hold time
+quickly: quickly
+quiet-mode: quiet mode
+quote: quote
+race: Race
+rainfall: Rainfall
+rain: rain
+rainy: rainy
+Randulo-allison: Allsion
+range: Range
+reassigned-new-areacode: has been reassigned in another areacode
+rebates: Rebates
+received: received
+receiving: Receiving
+reception: Reception
+recorded: recorded
+registrar: Registrar
+regret_not_saved: "I regret to tell you:  your message has not been saved."
+remote-already-in-this-mode-2: The remote is already in this mode.
+remote-already-in-this-mode: remote is already in this mode.
+remote-base: Remote Base
+removed: Removed.
+repair: Repair
+repeater: Repeater
+repeat-only: Repeat Only
+repeat_pin: I'm going to repeat your PIN number back to you.  I think you said
+research-and-development: Research & Development
+research: Research
+reservations: Reservations
+reset: reset
+restarting: Restarting
+rhode-island: Rhode Island
+right-bracket: right bracket
+rising: rising
+risk-management: Risk Management
+roaming: Roaming
+roof: roof
+room: room
+room-service: Room Service
+rooms: rooms
+route-sip: Your call is being routed over SIP.
+rqsted-wakeup-for: You have requested a wakeup call for...
+sacramento: Sacramento
+said_hold_on: I said hold on!
+saint-louis: St. Louis
+sales-floor: Sales Floor
+saleshell: Please leave a message after the tone, if this is a Sales please call press 5 now
+sales: Sales
+san-antonio: San Antonia
+san-diego: San Diego
+san-francisco: San Francisco
+san-jose: San Jose
+save-announce-press: To save this announcement, press
+says-thats-stupid: says that's a really stupid thing to do.
+say-temp-msg-prs-pound: say your temporary message and then press the pound key
+scattered: scattered
+sciences: Science
+screen-callee-options: You have these options: Dial 1 if you wish to immediately connect to the incoming call.  Dial 2 if you wish to send this caller to voicemail.  Dial 3 to send this caller to the torture menus.  Dial 4 to send this caller to a polite "don't call" menu.
+seattle: Seattle
+second-floor: second floor
+second: second
+seconds: seconds
+secretary: Secretary
+secure: secure
+security: Security
+security-system: security system
+self-destruct-in: This system will self destuct in...
+self-destruct: Self destruct
+sendhelp: Thank you for calling. Your location has been identified and a SWAT team has been dispatched to your location. No further action is required by you. You will be rescued shortly.
+server: Server
+service-not-implemented: That service is not implemented.
+service: Service
+set: set
+seventeenth: seventeenth
+seventh: seventh
+seventieth: seventieth
+severe: severe
+shall-i-try-again: Shall I try again?
+shiny-brass-lamp: There is a shiny brass lamp nearby.
+shipping: Shipping
+shop: Shop
+show-office: Show Office
+side: side
+sighted: sighted
+simplex: Simplex
+simul-call-limit-reached: Simultaneous call limit reached.
+SIP_Test_Failure: Keep at it bozo!
+SIP_Test_Success: Your test has succeeded and the SIP device or standard compliance your are attempting to fix has worked. Please enjoy your work until something else breaks.
+sixteenth: sixteenth
+sixth: sixth
+sixtieth: sixtieth
+sleeting: sleeting
+sleet: sleet
+slowly: slowly
+slow: slow
+snowing: snowing
+snow: snow
+snowy: snowy
+software: software
+solar: solar
+someone-you-trust1: Someone you trust is one of us.
+someone-you-trust2: Someone you trust is one of us.
+someone-you-trust3: Someone you trust is one of us.
+something-terribly-wrong: Something is terribly wrong!
+sorry2: We're sorry, but we are not able to answer your call at this time.
+sorry_caller_number: "I'm sorry to tell you, you are currently caller number: "
+sorry-cant-let-you-do-that2: I'm sorry, I can't let you do that.
+sorry-cant-let-you-do-that3: I'm sorry, I can't let you do that.
+sorry-cant-let-you-do-that: I'm sorry, I can't let you do that.
+sorrydave: I'm sorry Dave, I'm afraid I can't do that.
+sorry_didnt_get: I'm so sorry. I didn't get that.
+sorry_didnt_quite_get: Sorry, I didn't quite get that.
+sorry_login_incorrect: Sorry. Login incorrect. Give it another try.
+sorry-mailbox-full: Sorry, but the user's mailbox can't accept more messages. 
+sorry_missed: I'm sorry, I missed that.
+sorry_no_messages: Sorry, no more messages. Your wish is my command. Totally.
+sorry-youre-having-problems: Sorry you're having problems.
+south-carolina: South Carolina
+south-dakota: South Dakota
+southeast: southeast
+southerly: southerly
+south: south
+southwest: southwest
+spam2: Spam
+spam: Thank you for calling Special Price Analysis and Marketing.  For cheap generic Vallium, Xanex or Viagra press 1.  For Gucci and Rolex replicas please press 2.  To enlarge your penis or breasts, please press 3.  To speak with the Minister of Finance of Nigera about a 50 million dollar account, press 4.
+speak-louder-into-phone: please speak louder, or speak directly into the telephone to ensure a clear recording
+speak-louder: please speak louder to ensure a clear recording
+speak-to-the-operator: speak to the operator
+speed-dial-empty: The speed dial entry you've accessed is empty.
+speed-dial: Speed-dial.
+speed: speed
+splat: Splat
+sprinklers: sprinklers
+spy-agent: Agent
+spy-console: Console
+spy-dahdi: DAHDI
+spy-h323: H.323
+spy-iax2: IAX (note: does not say "2")
+spy-iax: IAX
+spy-jingle: Jingle
+spy-local: Local
+spy-mgcp: MGCP
+spy-misdn: M I S D N
+spy-mobile: Bluetooth Mobile
+spy-nbs: N B S
+spy-sip: SIP
+spy-skinny: Skinny
+spy-unistim: Unistim
+spy-usbradio: USB Radio
+spy-zap: Zap
+ssh: SSH
+staffing: staffing
+staff: staff
+standard: standard
+star-for-menu-again: Press the star key to hear this menu again
+starting-with-either: starting with either
+station: station
+status: status
+steady: steady
+step-in-stream: You step in the stream, but the water has moved on.
+sterling: sterling
+still_on_phone: is still on the phone.  Jeepers. Chatty Cathy!
+still: still
+store-accounting: Store Accounting
+storm: storm
+stove: stove
+sump-pump: sump pump
+sunny: sunny
+sun-room: sun room
+sun: sun
+support: Support
+sure_help: Sure. I can help you with that.
+swap: Swap
+system-crashed: The system has crashed
+systems: systems
+systems: Systems
+system-status-msg: Please listen carefully to the following system status message.
+system: system
+system: System
+talking-to-myself: Am I talking to myself?
+talkin_me: Are you talkin to me?
+target-attendant: target attendant
+T-changed-to: [T] has been changed to [Extension Y]
+tcp: TCP
+technical-support: Technical support
+telemarketercalling: Telemarketing calls have been reported originating from your number.
+telephone-in-your-pocket2: Oooo! Is that a telephone in your pocket, or are you just happy to see me?
+telephone-in-your-pocket: Oooo! Is that a telephone in your pocket, or are you just happy to see me?
+telephone-number: Telephone number.
+telesales: Telesales
+teletubbie-murder: has been brutally murdered and mutilated by the Teletubbies. 
+telnet: Telnet
+temp-disconnected: has been temporarialy disconnected
+temperature: temperature
+temperature: temperature 
+tennessee: Tennessee
+tenth: tenth
+terabits: Terabits
+terabytes: Terabytes
+terminated: terminated
+terminating: terminating
+texas: Texas
+thanks-annoyance: Thank you for calling. Please hold a moment while I locate someone who will put up with your constant complaining and whining.
+thanks-for-calling-today: Thanks for calling today.
+thanks-for-using: Thanks for using
+thank_you_calling: Thank you for calling.
+that-is-not-rec-phn-num: That is not a recognized phone number
+that-number: that number
+that-tickles: Oooh, that tickles!
+that-you-require: that you require
+the-mailbox: The mailbox
+the-monkeys-twice: The monkeys!  THE MONKEYS!
+the-new-number-is: The new number is
+the-next: the next
+then-press-pound: then press pound
+the-number-u-dialed: The number you have dialed
+the-num-i-have-is: the number I have is
+there-are: There are...
+there-is-no-customer-support: These is not customer support.
+thermostat: thermostat
+these-are-currently: these are currently
+the-weather-at: the weather at
+third: third
+thirteenth: thirteenth
+thirtieth: thirtieth
+this-call-may-be-monitored-or-recorded: This call may be monitored or recorded
+this-call-may-be: This call may be
+this-call-will-cost: This call will cost...
+this-call-will-end-in: This call will end in
+this-is-the-voice-mail-system: This is the voicemail system
+this-is-yr-wakeup-call: This is your wakeup call.
+this: this
+thnk-u-for-patience: thank you for your patience
+thousandth: thousandth
+through: Through
+thunderstorm: thunderstorm
+tide: tide
+times: times
+time: time
+time: Time.
+timewarp: Due to the transient appearance of a time warp in the vicinity no one will be here to answer for at least the next century. Please leave a message after the tone and we will respond at least one month prior to your call. Thank you and have a nice day.
+T-is-not-available: [T] is not available 
+to-accept-recording: to accept this recording
+to-be-called-back: To be called back when a representative is available, press-- 
+to-blklist-last-caller: To blacklist the last caller, press...
+to-blklist-last-num: To blacklist the last number, press...
+to-call-num-press: To call this number, press...
+to-call-prson-w-sent-msg: to call the person who sent this message
+to-call-this-number: To call this number.
+to-cancel-this-msg: to cancel this message
+to-cancel-wakeup: To cancel a wakeup call...
+to-change-exp-date: to change the expiration date
+to-change-your-pin-number: To change your pin number
+to-collect-voicemail: to collect voicemail
+to-compose-a-message: to compose a message
+to-confirm-wakeup: To confirm a wakeup call...
+to-control-environ-sys: to control environmental systems
+to-control-lights-appl: to control lights and appliances
+to-dial-by-name-press: to dial by name, press
+to-dial-by-name: To dial by name...
+to-enter-a-diff-number: to enter a different number
+to-enter-a-number: to enter a number
+to-erase-yr-temp-grtg: to erase your temporary greeting
+to-extension: To extension.
+to-hang-up-2: To hang up
+to-hang-up: To hang up (slower)
+to-hear-callerid: To hear the Caller*ID of the last call
+to-hear-menu-again: to hear this menu again
+to-hear-msg-again: to hear this message again.
+to-hear-msg-envelope: to hear the message envelope
+to-hear-net-status: to hear current network status,...
+to-hear-weather-status: to hear weather status,...
+to-hear-your-account-balance: To hear your account balance
+to-join-a-meeting: to join a meeting
+to-leave-message-for: To leave a message for
+to-listen-to-it: To listen to it.
+to-log-in-to-voice-mail: To log into voicemail
+tomorrow-night: tomorrow-night
+tones-that-follow-are-for-the-deaf: The tones that follow are for the deaf.
+tone_time: "At the tone, the time will be: "
+tonight: tonight: 
+too-low: too low
+to-place-outgoing-call: to place an outgoing call
+to-reach-first-rep: To reach the first available representitivie
+to-reach-operator: to reach an operator
+to-reach-operator: To reach the operator
+to-record-call: to record call
+to-rec-yr-temp-grtg: to record your temporary greeting
+to-redial-the-last-number-you-called: To redial the last number you called
+to-report-emergency: To report an emergency...
+to-report-system-network-down: To report a system or network down
+to-rerecord-announce: To rerecord this announcement, press
+to-rerecord-it: To re-record it.
+to-rerecord-yr-message: to re-record your message
+to-rmv-num-blklist: To remove a number from the blacklist, press...
+tornado: tornado
+to-rqst-wakeup-call: To request a wakeup call...
+to-send-a-reply: to send a reply
+to-snooze-for: To snooze for...
+touchtone1: If you're calling from a rotary dial phone, hangup, go to a phone store, and purchase one of those new fangled inventions called a touch tone phone.
+touchtone2: And if you're calling from a rotary dial phone, hello, there's this thing call touch tone sweety you might want to look into.
+touchtone3: If you're calling from a rotary dial phone, hangup, go to a phone store, and purchase one of those 21'st century new fangled inventions called a touch tone phone.
+to-use-def-attendant: to use the default attendant, just press pound
+towards: towards
+tower: tower
+trading-desk: Trading Desk
+traffic: Traffic
+training: Trading
+transfer_to_agent: I think I should transfer you to an agent.  Hold on.
+transportation: Transportation
+travel: Travel
+treasury: Treasury
+tt-allbusy: All representatives of the household are currently assisting other telemarketers.  Please hold and your call will be answered in the order it was received.
+tt-codezone_MIXDOWN: This highway leads to the shadowy tip of reality: you're on a through route to the land of the different, the bizarre, the unexplainable...Go as far as you like on this road. Its limits are only those of mind itself. Ladies and Gentlemen, you're entering the wondrous dimension of imagination. Next stop....The Code Zone.
+tt-codezone: This highway leads to the shadowy tip of reality: you're on a through route to the land of the different, the bizarre, the unexplainable...Go as far as you like on this road. Its limits are only those of mind itself. Ladies and Gentlemen, you're entering the wondrous dimension of imagination. Next stop....The Code Zone.
+tt-hangup: Press 1 to end this call, or any other key to hangup.
+tt-monkeysintro: They have been carried away by monkeys
+tt-monkeys: [sound of monkeys screaming]
+tt-monty-knights: Go and boil your bottoms you silly english kniggggits. I fart in your general direction.  Your mother was a hamster and your father smelt of elderberries. Now go away or I shall taunt you a second time.
+T-to-disable-ancmnt: [T] to disable this announcement
+T-to-enable-ancmnt: [T] to enable this announcement
+T-to-hear-cur-ancmnt: [T] to hear the current announcement
+T-to-leave-msg: [T] to leave a message
+T-to-reach-main-office: [T] to reach the main office
+T-to-rec-ancmnt: [T] to rerecord this announcement
+T-to-rtrn-to-main-menu: [T] to return to the main menu
+tt-somethingwrong: Something is terribly wrong
+tt-weasels: Weasels have eaten our phone system
+tucson: Tuscon
+tulsa: Tulsa
+turning-to: turning to
+turn-off-recording: to turn off call recording
+twelveth: twelveth
+twentieth: twentieth
+twisty-maze: You are in a maze of twisty little menus, all alike.
+tx-has-been-approved: Your transaction has been approved.
+typhoon: typhoon
+udp: UDP
+uh-oh1: Uh oh!  [in a cutesy, Teletubbie's like voice] 
+uh-oh2: Uh oh!  [in a cutesy, Teletubbie's like voice] 
+uk: UK
+unavailable: Unavailable
+unconditional: unconditional
+unicorn_blood: Asterisk is an open source full featured PBX and IVR platform that runs on the Linux operating system and a little bit of unicorn blood.  For more information visit Asterisk.org.
+unicorn_blood_MIXDOWN: Asterisk is an open source full featured PBX and IVR platform that runs on the Linux operating system and a little bit of unicorn blood.  For more information visit Asterisk.org.
+unidentified-no-callback: Un-indentified or witheld and therefore cannot be called back.
+units: units
+unix: Unix
+unlocked: unlocked
+unlocking: unlocking
+unwelcomecall: Your call is not welcome.
+uppercase: uppercase
+uptime: uptime
+up: up
+users: users
+user: user
+utah: Utah
+variable: variable
+vermont: Vermont
+virginia-beach: Virginia Beach
+virginia: Virgina
+visibility: Visibility
+visit-asterisk-website: Visit the asterisk website at w w w dot asterisk dot org
+vm-Cust1: folder 5
+vm-Cust2: folder 6
+vm-Cust3: folder 7
+vm-Cust4: folder 8
+vm-Cust5: folder 9
+vm-duration: This message lasts ...
+vm-forward-multiple: press 1 to send this message, or 2 to add another recipient.
+vm-forwardoptions: press 1 to prepend a message or 2 to forward the message without prepending
+vm-invalidpassword: That is not a valid password.  Please try again.
+vm-invalid-password: That password does not meet the minimum requirements for this mailbox.  Please try again.
+vm-marked-nonurgent: Urgent status removed.
+vm-marked-urgent: Message marked urgent.
+vm-minutes: minutes
+vm-msgforwarded: Your message has been successfully forwarded.
+vm-nobodyavail: Nobody is available to take your call at the moment
+vm-nonumber: I'm afraid i don't know who sent this message
+vm-onefor-full: Press one to listen to ...
+vm-opts-full: press 2 to access messages saved in other folders.  Press 3 to record a message for another mailbox.  Press 0 for greetings and password management.
+vm-pls-try-again: please try again
+vm-record-prepend: At the tone, please record an introduction to the forwarded message.  When done, press the pound sign.
+vm-review-nonurgent: Press 4 to remove the urgent status of this message.
+vm-review-urgent: Press 4 to mark this message as urgent.
+vm-savemessage: or 9 to save this message
+vm-tempgreetactive: Your temporary greeting is currently active
+vm-tmpexists: There is a temporary greeting, which overrides your standard greetings.
+vm-tocancelmsg: press star to cancel this message
+vm-toenternumber: press 1 to enter a number
+vm-tohearenv: press 3 to hear the message envelope
+vm-tomakecall: press 4 to place an outgoing call
+vm-toreply: press 1 to send a reply
+vm-torerecord: press 3 to rerecord your message
+vm-undelete: Press 7 to undelete this message
+voice-mail-system: Voice Mail System
+volts: Volts
+volt: Volt
+wait-moment: Please wait a moment.
+wait-offensive-sounds: Please wait one moment while I access our gigantic library of offensive sounds!
+wakeup-call-cancelled: Your wakeup call has been cancelled.
+wakeup-call: Wakeup call
+wakeup-daily: Daily Wakeup Call
+wakeup-for-daily: For daily wakeup calls...
+wakeup-for-one-time: For a one-time wakeup call
+wakeup-onetime: One-time wakeup call
+walks-into-bar-mail: A man walks into a bar, sits down and ... welcome to Comedian Mail!
+warning: warning
+washing-machine: washing machine
+washington-dc: Washington, DC
+washington: Washington
+was-last-seen: was last seen
+was: was
+watch: watch
+water-heater: water heater
+watson: I'm sorry, the person you've reached is not named Watson. We would be glad to come to your assistance but have to pick up the kids at soccer practice first. We will return your call as soon as possible.
+watts: Watts
+watt: Watt
+we-apologize: we apologize
+weasels-eaten-phonesys: Weasels have eaten our phone system.
+weather-station: weather station
+weather: weather
+web: web
+we-dont-have-tech-support: We don't have tech support.
+weeks: weeks
+welcome: welcome
+well-pump: well pump
+were-sorry: We're sorry...
+westerly: westerly
+west-virginia: West Virgina
+west: west
+what-are-you-wearing: What are you wearing?
+what-time-it-is2: Do you have any idea what <emph> time </emph> it is?
+what-time-it-is: Do you have any idea what <emph> time </emph> it is?
+when-dialing-this-number: When dialing this number...
+whoareyou: May I ask who's calling?
+who-would-you-like-to-call: Who would you like to call?
+why-no-answer-mystery: Your call is important to us, but exactly why we haven't answered it yet is a mystery even to us.
+wichita: Wichita
+will-apply: will apply
+will-expire: will expire
+will-not-expire: will not expire
+will-reflect-charge-of: will reflect a charge of 
+wind-chill: wind chill
+windows: windows
+windows: Windows
+window: window
+winds: winds
+wind: wind
+windy: windy
+wisconsin: Wisconsin
+wish_command_totally: Um. Would you mind if I showed you how we do it in Canada?
+wish-to-continue: do you wish to continue?
+within: within
+with: With.
+woo_hoo_call_first: Woohoo! Your call is now first in line and will be answered by the next available representative.
+work: work
+wrong-try-again-smarty: Wrong, wrong, wrong.  Try again, smart guy.
+wtng-to-spk-w-rep: waiting to speak with a representative
+www-switchboard-com: www.switchboard.com
+wyoming: Wyoming
+xmas-lights: Christmas lights
+xmas-tree: Christmas tree
+yard: yard
+yeah: Yeah!
+years: years
+year: year
+yes-dear2: Yes, dear. (playful)
+yes-dear: Yes, dear. (annoyed)
+you-are-caller-num: you are caller number
+you-are-curr-call-num: you are currently caller number
+you-can-press: You can press
+you-dialed-wrong-number: You have dialed the wrong number.
+you-entered: You entered.
+you-have-dialed: You have dialed:
+you-have-reached-a-test-number: You have reached a test number.
+you-have-these-options: You have these options.
+you-must-first-dial: You must first dial
+your-account: Your account
+yourcallisimportant: You call is important to us. That's why you'll be hearing the same 10 second loop for the next half hour at a charge of 12 cents per minute
+yourcallisimpotent: Your call is impotent to us.
+your-msg-has-been-saved: Your message has been saved
+your-msg-is-too-short: your message is too short
+your-notifications: ...your notifications.
+your-req-notification: ...your requested notification.
+your-temp-greeting: your temporary greeting
+your: Your.
+you_say_yes: Ray, when somebody asks you if you're a god, you say YES!
+you-seem-impatient: You seem impatient
+you-sound-cute: So, _you_ sound cute.
+you-wish-to-join: you wish to join
+zip-code: zip code
+zombies: Due to the presence of zombies at the location you have dialed the office has been evacuated. Please leave a message and we will return your call as soon as possible, unless of course the Apocalypse occurs first. In this event we'll likely have other priorities. 
