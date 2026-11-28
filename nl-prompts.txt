@@ -296,3 +296,1633 @@ letters/dash: streepje
 letters/slash: schuine streep
 letters/space: spatie
 letters/zed: zet
+
+# =====================================================================
+#  Asterisk core + extra sounds (vertaald uit ontbrekend.txt)
+#  Een regel "pad: -" betekent: niet genereren (stilte, toon, songtekst)
+# =====================================================================
+1: -
+2: -
+3: -
+4: -
+5: -
+6: -
+7: -
+8: -
+9: -
+10: -
+ascending-2tone: -
+descending-2tone: -
+beeperr: -
+confbridge-join: -
+confbridge-leave: -
+lots-o-monkeys: -
+tt-monkeys: -
+pls-hold-silent30: -
+eletelephony: -
+lyrics-louie-louie: -
+tt-monty-knights: -
+tt-codezone: -
+tt-codezone_MIXDOWN: -
+1-for-am-2-for-pm: Druk op 1 voor 's ochtends, of op 2 voor 's middags.
+1-yes-2-no: Druk op 1 voor ja, of op 2 voor nee.
+abandon-all-hope: Laat alle hoop varen, gij die hier belt.
+abandons: verlaat
+ac: wisselstroom
+academic-support: Studiebegeleiding
+access-code: Toegangscode:
+access-denied: toegang geweigerd
+access-granted: toegang verleend
+accessible-through-system: bereikbaar via dit systeem
+account-balance-is: Het saldo is
+accounting: Boekhouding
+account_number: Uw rekeningnummer
+accounts-payable: Crediteurenadministratie
+accounts-receivable: Debiteurenadministratie
+a-charge-for-this-svc: Voor deze dienst worden kosten berekend
+a-collect-charge: Een collect-call-tarief
+a-collect-charge-of: Een collect-call-tarief van
+a-connect-charge: Een starttarief
+a-connect-charge-of: Een starttarief van
+activated: Geactiveerd.
+added: Toegevoegd.
+added-to: toegevoegd aan
+address: adres
+administration: Administratie
+advised-to-seek-shelter: wordt geadviseerd onmiddellijk te schuilen
+afternoon: middag
+after_tone: Na de toon
+agent-alreadyon: Die medewerker is al aangemeld. Voer uw medewerkernummer in, gevolgd door het hekje.
+agent-newlocation: Voer een nieuw toestelnummer in, gevolgd door het hekje.
+air-conditioner: airconditioning
+airport: vliegveld
+alabama: Alabama
+alarm: alarm
+alaska: Alaska
+albuquerque: Albuquerque
+alert: waarschuwing
+all-outgoing-lines-unavailable: Alle uitgaande lijnen zijn op dit moment niet beschikbaar
+all-reps-busy: Al onze medewerkers zijn op dit moment in gesprek.
+all-your-base: Al jullie basis zijn behoren aan ons.
+altitude: hoogte
+amp: ampère
+ampersand: en-teken
+amps: ampère
+and: en
+and-area-code: en het netnummer...
+andnowstandby: Blijf aan de lijn voor tien minuten van uw leven die u nooit meer terugkrijgt.
+and-or: en/of
+and-prs-pound-whn-finished: En druk op het hekje als u klaar bent
+an-error-has-occured: Er is een fout opgetreden.
+an-error-has-occurred: Er is een fout opgetreden.
+another-time: een andere keer
+approaching: nadert
+approximately: ongeveer
+are-you-still-there2: Bent u er nog?
+are-you-still-there: Bent u er nog?
+arizona: Arizona
+arkansas: Arkansas
+arlington: Arlington
+around: rond
+astcc-account-balance-is: Uw saldo is...
+astcc-account-number-invalid: Uw rekeningnummer is ongeldig
+astcc-balance-of-account-is: Het saldo van uw rekening is...
+astcc-card-number-invalid: Het kaartnummer dat u heeft ingevoerd is ongeldig.
+astcc-digit-account-number: -cijferig rekeningnummer
+astcc-followed-by-the-hash-key: gevolgd door het hekje.
+astcc-followed-by-the-pound-key: gevolgd door het hekje.
+astcc-login12pound: Voer uw twaalfcijferige rekeningnummer in, zonder leestekens, gevolgd door het hekje.
+astcc-please-enter-your: Voer uw...
+astcc-skipping-any-punctuation: zonder leestekens
+asterisk-friend: Asterisk is je vriend.
+at-any-time: op elk moment
+at-customers-request: op verzoek van de klant
+at-following-number: Op het volgende nummer
+athletics: Sport
+atlanta: Atlanta
+atlantic: Atlantisch
+at-sign: apenstaartje
+attention-required: Uw aandacht is vereist
+attic: zolder
+at_tone: Bij de toon
+auditing: Accountancy
+austin: Austin
+available: Beschikbaar
+available-options: beschikbare opties
+avg-speed-answer: gemiddelde wachttijd tot beantwoording
+away-naughty-boy: Hij is op dit moment niet bij zijn telefoon, die stouterd.
+away-naughty-girl: Zij is op dit moment niet bij haar telefoon, die stouterd.
+awkward: Ongemakkelijk!
+baby-sleeping-mode: babyslaapstand
+back: terug
+backslash: backslash
+bad: slecht
+baltimore: Baltimore
+bar: bar
+barn: schuur
+barns: schuren
+barometer: barometer
+barometric: barometrisch
+basement: kelder
+basic-pbx-ivr-main: Bedankt voor het bellen van Super Geweldig Bedrijf, dé leverancier van perfecte producten. Als u het toestelnummer weet, kunt u dat op elk moment kiezen. Voor een verkooppartnerschap, druk op 1. Om een klantadviseur te spreken, druk op 2. Voor de boekhouding, druk op 3. Voor het bedrijfstelefoonboek, druk op 4. Voor de receptie, druk op 0.
+bathroom: badkamer
+bearing: koers
+beaufort: beaufort
+because-paranoid: omdat we paranoïde zijn
+bedroom: slaapkamer
+before-the-number: voor het nummer.
+believe-its-free: Kunt u geloven dat dit telefoonsysteem gratis is?
+billing-and-collections: Facturatie en incasso
+billing: Facturatie
+billionth: miljardste
+binary: Bedankt voor het bellen. Wij kunnen uw gesprek nu niet aannemen en hebben het doorgestuurd naar een rekenmachine van Babbage voor verwerking en uitschrijving. Laat om fouten te voorkomen een bericht achter in woorden van één lettergreep en vermijd lange zinnen. U kunt ook een bericht in binaire code achterlaten met de woorden één en nul. Dank u.
+bits: bits
+blue-eyed-polar-bear: Probeer tijdens het wachten niet te denken aan een ijsbeer met blauwe ogen.
+bombsquad: Bedankt voor het bellen. Uw anonieme tip is opgenomen en de explosievenopruimingsdienst is naar uw locatie gestuurd. U hoeft verder niets te doen, tenzij u een schone onderbroek nodig heeft. Daarmee kunnen wij u niet helpen.
+bookstore: Boekwinkel
+boston: Boston
+box: doos
+brian: Brian
+bright: helder
+business-development: Bedrijfsontwikkeling
+busy-hangovers: We zijn allemaal druk met onze kater.
+busy-pls-hold: Al onze lijnen zijn op dit moment bezet. Blijf aan de lijn, u wordt zo snel mogelijk geholpen.
+but: behalve
+by: door
+bytes: bytes
+cafeteria: Kantine
+california: Californië
+call: Gesprek
+callerid: nummerweergave
+call-forward: Doorschakelen
+call-fwd-cancelled: doorschakelen geannuleerd
+call-fwd-no-ans: Doorschakelen bij geen antwoord.
+call-fwd-on-busy: Doorschakelen bij bezet.
+call-fwd-parallel: Parallel doorschakelen
+call-fwd-unconditional: Altijd doorschakelen.
+calling: Bezig met bellen.
+call-preempted: Dit gesprek is onderbroken
+call-quality-menu: Beoordeel de kwaliteit van het gesprek dat u zojuist heeft gevoerd. Gebruik de toetsen 1 tot en met 4, waarbij 1 de beste kwaliteit is en 4 betekent dat de ander zeer moeilijk te verstaan was. Druk op 5 als het gesprek voortijdig werd verbroken. Druk op 6 als het gesprek nooit tot stand kwam. Druk op 7 als één kant van het gesprek niet te horen was. Druk op 8 bij andere problemen.
+call-requres: Voor het gesprek dat u voert is een...
+calls: gesprekken
+calls-taken-by: gesprekken worden aangenomen door
+calls-waiting-for-rep: gesprekken in de wachtrij voor een medewerker
+call-terminated: gesprek beëindigd
+call-waiting: Wisselgesprek.
+campground-office: Campingreceptie
+cancelled: Geannuleerd.
+cannot-complete-network-error: Uw gesprek kan niet worden verbonden door een netwerkfout.
+cannot-complete-otherend-error: Uw gesprek kan niet worden verbonden door een fout bij de ontvangende telefoonmaatschappij.
+cannot-complete-temp-error: Uw gesprek kan niet worden verbonden door een tijdelijke fout
+card-balance-is: het kaartsaldo is
+card-is-invalid: de kaart is ongeldig
+card-number: kaartnummer
+carport: carport
+carried-away-by-monkeys: Er is op dit moment niemand beschikbaar. Ze zijn meegenomen door apen.
+cause-code: Oorzaakcode
+cc-amex: American Express
+cc-discover: Discover
+cc-mastercard: Mastercard
+cc-visa: Visa
+ceiling: plafond
+celsius: graden Celsius
+cent: cent
+central: centraal
+cents: cent
+cents-per-minute: cent per minuut
+ceo-office: Kantoor van de directeur
+challenge_try_again: Geen probleem. Ik hou van een uitdaging. Laten we het nog één keer proberen.
+chance-of: kans op
+changing: veranderend
+channel: kanaal
+channel-insecure-warn: Deze spraakverbinding is niet beveiligd. Bespreek geen vertrouwelijke informatie.
+channel-secure: Deze spraakverbinding is beveiligd.
+charlotte: Charlotte
+chat-room: chatroom
+check-number-dial-again: Controleer het nummer en bel opnieuw.
+chemistry: Scheikunde
+chicago: Chicago
+chris: Chris
+claims: Schadeclaims
+clear: helder
+clearing: opklarend
+cleveland: Cleveland
+clli: C L L I
+closed: gesloten
+close-parenthesis: haakje sluiten
+closet: kast
+clouds: bewolking
+cloudy: bewolkt
+coffee-pot: koffiepot
+collections: Incasso
+colorado: Colorado
+colorado-springs: Colorado Springs
+columbus: Columbus
+comedyclub: Bedankt voor uw belangstelling voor onze comedyclub. Hij is te leen, om verdere verspreiding van slechte woordgrappen te ontmoedigen. Laat na de toon uw contactgegevens achter.
+comma: komma
+communications: Communicatie
+company-dir-411: Voor ons bedrijfstelefoonboek, kies 411, of kies 0 om een bericht achter te laten in onze algemene voicemail.
+complaint: Klacht
+compliance: Compliance
+computer-friend1: De computer is je vriend.
+computer-friend2: De computer is je vriend.
+conditions: omstandigheden
+conf-1-to-list-users: Druk op 1 voor een lijst van de deelnemers aan dit vergadergesprek.
+conf-2-to-kick-nonadmin: 2 om alle deelnemers die geen beheerder zijn te verwijderen.
+conf-3-mute-or-unmute-nonadmin: 3 om alle deelnemers die geen beheerder zijn te dempen of weer te laten spreken.
+conf-4-to-record-conf: 4 om dit vergadergesprek op te nemen.
+conf-8-for-more-options: of 8 voor meer opties
+conf-8-to-exit-return-to-conf: of 8 om dit menu te verlaten en terug te keren naar het vergadergesprek.
+conf-adminmenu-162: Druk op 1 om uzelf te dempen of weer te laten spreken, 2 om het gesprek te vergrendelen of ontgrendelen, 3 om de laatste deelnemer te verwijderen, 4 of 6 om het volume van het gesprek lager of hoger te zetten, 5 om het gesprek te verlengen, 7 of 9 om uw eigen volume lager of hoger te zetten, of 8 om af te sluiten.
+conf-adminmenu-18: Druk op 1 om uzelf te dempen of weer te laten spreken, 2 om het gesprek te vergrendelen of ontgrendelen, 3 om de laatste deelnemer te verwijderen, 4 of 6 om het volume van het gesprek lager of hoger te zetten, 5 om het gesprek te verlengen, 7 of 9 om uw eigen volume lager of hoger te zetten, of 8 voor meer opties.
+conf-adminmenu-menu8: Druk op 1 voor een lijst van de deelnemers, 2 om alle deelnemers die geen beheerder zijn te verwijderen, 3 om alle deelnemers die geen beheerder zijn te dempen of weer te laten spreken, 4 om dit vergadergesprek op te nemen, of 8 om dit menu te verlaten en terug te keren naar het gesprek.
+conf-banned: U bent uitgesloten van dit vergadergesprek.
+confbridge-begin-glorious-a: Het vergadergesprek begint zodra onze glorieuze leider arriveert.
+confbridge-begin-glorious-b: Het vergadergesprek begint zodra onze glorieuze leider arriveert.
+confbridge-begin-glorious-c: Het vergadergesprek begint zodra onze glorieuze leider arriveert.
+confbridge-begin-leader: Het vergadergesprek begint zodra de voorzitter deelneemt.
+confbridge-binaural-off: 3D-geluid uitgeschakeld
+confbridge-binaural-on: 3D-geluid ingeschakeld
+confbridge-conf-begin: Het vergadergesprek begint nu.
+confbridge-conf-end: Het vergadergesprek is beëindigd.
+confbridge-dec-list-vol-in: Om het volume van de andere deelnemers lager te zetten...
+confbridge-dec-list-vol-out: ...om het volume van de andere deelnemers lager te zetten.
+confbridge-dec-talk-vol-in: Om uw spreekvolume voor de andere deelnemers lager te zetten...
+confbridge-dec-talk-vol-out: ...om uw spreekvolume voor de andere deelnemers lager te zetten.
+confbridge-has-joined: ...neemt nu deel aan het vergadergesprek.
+confbridge-has-left: ...heeft het vergadergesprek verlaten.
+confbridge-inc-list-vol-in: Om het volume van de andere deelnemers hoger te zetten...
+confbridge-inc-list-vol-out: ...om het volume van de andere deelnemers hoger te zetten.
+confbridge-inc-talk-vol-in: Om uw spreekvolume voor de andere deelnemers hoger te zetten...
+confbridge-inc-talk-vol-out: ...om uw spreekvolume voor de andere deelnemers hoger te zetten.
+confbridge-invalid: U heeft een ongeldige keuze gemaakt.
+confbridge-leave-in: Om het vergadergesprek te verlaten...
+confbridge-leave-out: ...om het vergadergesprek te verlaten.
+confbridge-locked: Het vergadergesprek is nu vergrendeld.
+confbridge-lock-extended: ...om het vergadergesprek te vergrendelen of ontgrendelen. Als het gesprek vergrendeld is, kunnen alleen beheerders deelnemen.
+confbridge-lock-in: Om het vergadergesprek te vergrendelen of ontgrendelen...
+confbridge-lock-no-join: Het vergadergesprek is vergrendeld. U kunt niet deelnemen.
+confbridge-lock-out: ...om het vergadergesprek te vergrendelen of ontgrendelen.
+confbridge-menu-exit-in: Om het menu te verlaten...
+confbridge-menu-exit-out: ...om het menu te verlaten.
+confbridge-muted: U bent nu gedempt.
+confbridge-mute-extended: ...om uzelf te dempen of weer te laten spreken. Als u gedempt bent, horen de andere deelnemers u niet. U hoort zelf wel de andere deelnemers.
+confbridge-mute-in: Om uzelf te dempen of weer te laten spreken...
+confbridge-mute-out: ...om uzelf te dempen of weer te laten spreken.
+confbridge-only-one: Er is op dit moment één andere deelnemer in het vergadergesprek.
+confbridge-only-participant: U bent op dit moment de enige deelnemer in het vergadergesprek.
+confbridge-participants: ...deelnemers in het vergadergesprek.
+confbridge-pin-bad: U heeft te vaak een ongeldige pincode ingevoerd.
+confbridge-pin: Voer uw pincode in, gevolgd door het hekje.
+confbridge-removed: U bent uit het vergadergesprek verwijderd.
+confbridge-remove-last-in: Om de deelnemer die het laatst is toegetreden te verwijderen...
+confbridge-remove-last-out: ...om de deelnemer die het laatst is toegetreden te verwijderen.
+confbridge-rest-list-vol-in: Om het volume van het vergadergesprek terug te zetten naar de standaardwaarde...
+confbridge-rest-list-vol-out: ...om het volume van het vergadergesprek terug te zetten naar de standaardwaarde.
+confbridge-rest-talk-vol-in: Om uw spreekvolume terug te zetten naar de standaardwaarde...
+confbridge-rest-talk-vol-out: ...om uw spreekvolume terug te zetten naar de standaardwaarde.
+confbridge-there-are: Er zijn op dit moment...
+confbridge-unlocked: Het vergadergesprek is nu ontgrendeld.
+confbridge-unmuted: U bent niet meer gedempt.
+conference-call: vergadergesprek
+conference: Vergadergesprek
+conference-reservations: Reserveringen voor vergaderingen
+conf-errormenu: Ongeldige keuze
+conf-extended: Het vergadergesprek is verlengd.
+conf-full: Dat vergadergesprek is vol.
+conf-getchannel: Voer het kanaalnummer in, gevolgd door het hekje.
+conf-getconfno: Voer het nummer van het vergadergesprek in, gevolgd door het hekje.
+conf-hasentered: neemt nu deel aan het vergadergesprek
+conf-invalid: Dat is geen geldig vergadernummer. Probeer het opnieuw.
+confirm-number-is: Uw bevestigingsnummer is
+conf-noempty: Er zijn op dit moment geen lege vergadergesprekken.
+conf-nonextended: Het vergadergesprek kan niet worden verlengd.
+conf-now-muted: Het vergadergesprek is nu gedempt.
+conf-now-recording: Het vergadergesprek wordt nu opgenomen.
+conf-now-unmuted: Het vergadergesprek is niet meer gedempt.
+conf-onlyone: Er is op dit moment één andere deelnemer in het vergadergesprek.
+conf-onlypersonleft: U bent nu de enige die nog in dit vergadergesprek zit.
+conf-peopleinconf: deelnemers in dit vergadergesprek
+conf-roll-callcomplete: Dat waren alle deelnemers.
+conf-sysopreqcancelled: Verzoek om de beheerder geannuleerd.
+conf-sysopreq: De beheerder is opgeroepen.
+conf-sysop: De beheerder
+conf-usermenu-162: Druk op 1 om uzelf te dempen of weer te laten spreken, 4 of 6 om het volume van het gesprek lager of hoger te zetten, 5 om het gesprek te verlengen, 7 of 9 om uw eigen volume lager of hoger te zetten, of 8 om dit menu te verlaten en terug te keren naar het vergadergesprek.
+conf-userwilljoin: deelnemer neemt deel aan het vergadergesprek.
+conf-youareinconfnum: U zit in vergadergesprek nummer...
+connected: Verbonden
+connecticut: Connecticut
+connecting: Bezig met verbinden
+connection-failed: Verbinding mislukt.
+connection-timed-out: Er is een time-out opgetreden bij de verbinding.
+continue-english-press: Om in het Engels verder te gaan, druk op
+continue-in-english: om in het Engels verder te gaan,...
+cool: koel
+cooling: koeling
+copy-center: Kopieercentrum
+could-lose-a-few-pounds: u zou best een paar kilo kunnen afvallen
+counseling-services: Begeleiding
+count: aantal
+countdown: Bedankt voor het bellen. De zelfvernietiging is gestart en vindt plaats over dertig seconden. Als u denkt dat u hier per ongeluk terecht bent gekomen, voer dan nu de twaalfcijferige annuleringscode in, of hang op en zoek onmiddellijk een schuilplaats.
+crash: crash
+crashing_conf: Komt u dit vergadergesprek ongevraagd binnenvallen?
+current_account_balance: Uw huidige saldo is
+currently: op dit moment
+current-time-is: Het is nu
+customer-accounts: klantrekeningen
+customer-relations: klantrelaties
+customer-service: klantenservice
+cyclone: cycloon
+dallas: Dallas
+date: datum
+day: dag
+daylight: daglicht
+days: dagen
+dc: gelijkstroom
+de-activated: Gedeactiveerd.
+deadbeat: Wanbetaler!
+decibel: decibel
+decibels: decibel
+deck: terras
+decode: decoderen
+default-attendant: standaardtelefonist
+degree: graad
+degrees: graden
+delaware: Delaware
+demo-abouttotry: Ik ga nu proberen een I A X-verbinding te maken met een demonstratieserver. Daarvoor moet u verbonden zijn met internet. Een moment geduld terwijl ik de verbinding probeer te maken.
+demo-congrats: Gefeliciteerd. U heeft de open source telefooncentrale Asterisk met succes geïnstalleerd en gestart. U heeft ook een set voorbeeldgeluiden en configuratiebestanden geïnstalleerd om u op weg te helpen. Net als bij een gewone telefooncentrale bedient u deze demonstratie door cijfers te kiezen. Gebruikt u een console in plaats van een echte telefoon, dan kunt u de commando's dial, answer en hangup gebruiken om een gewone telefoon na te bootsen.
+demo-echodone: De echotest is afgerond.
+demo-echotest: U start nu een echotest. Alles wat u zegt, wordt direct naar u teruggestuurd zodra het is ontvangen. Zo hoort u hoeveel vertraging er is tussen u en de server waarop de echotest draait. U beëindigt de test door op te hangen of op het hekje te drukken.
+demo-enterkeywords: Voer een of meer trefwoorden in, gescheiden door een sterretje, en druk daarna op het hekje.
+demo-instruct: Kies nu 2 als u meer technische informatie over Asterisk wilt. Kies 500 om een I A X-verbinding met een demonstratieserver te testen; daarvoor moet u verbonden zijn met internet. Kies 600 voor een echotest; die is vooral nuttig als u van buitenaf met deze server bent verbonden. De voorbeeldconfiguratie heeft één gebruiker met toestel 1234 en wachtwoord 4242. Als u 1234 kiest, gaat de console over. Is de console bezet of niet bereikbaar, dan kunt u een voicemailbericht achterlaten. Kies 8500 om de voicemail van deze gebruiker te beluisteren. Druk ten slotte op het hekje om de verbinding met de centrale te verbreken.
+demo-moreinfo: Asterisk is een volledig uitgeruste open source telefooncentrale en keuzemenusysteem dat draait op Linux. Kijk voor meer informatie op asterisk punt org.
+demo-nogo: Het spijt me, ik kon geen verbinding maken met de demonstratieserver. Op de Asterisk-console vindt u mogelijk nuttige foutinformatie.
+demo-nomatch: Het spijt me, er zijn geen resultaten voor die trefwoorden.
+demo-thanks: Tot ziens. Bedankt dat u de open source telefooncentrale Asterisk heeft uitgeprobeerd.
+den: werkkamer
+denial-of-service: Denial of service
+denver: Denver
+department-administrator: Afdelingsbeheerder
+department: afdeling
+deposit: storting
+design: ontwerp
+detroit: Detroit
+development: ontwikkeling
+dew-point: dauwpunt
+dial-here-often: Zo, belt u hier vaker?
+dictate/both_help: Druk op het sterretje om te pauzeren of verder te gaan, druk op het hekje om een nieuwe dicteerbestandsnaam in te voeren.
+dictate/enter_filename: Voer een numerieke bestandsnaam in, gevolgd door het hekje, of druk alleen op het hekje om af te sluiten.
+dictate/forhelp: Druk op 0 voor hulp.
+dictate/paused: gepauzeerd
+dictate/pause: pauze
+dictate/playback_mode: afspeelmodus
+dictate/playback: afspelen
+dictate/play_help: Druk op 1 om naar de opnamemodus te gaan, 2 om sneller af te spelen, 7 om terug te spoelen, 8 om vooruit te spoelen.
+dictate/record_help: Druk op 1 om naar de afspeelmodus te gaan, druk op 8 om het bestand te wissen en opnieuw te beginnen.
+dictate/record_mode: opnamemodus
+dictate/record: opnemen
+dictate/truncating_audio: audio wordt ingekort
+digit: cijfer
+digits/billion: miljard
+digits: cijfers
+digits/dollars: dollar
+digits/h-40: veertigste
+digits/h-50: vijftigste
+digits/h-60: zestigste
+digits/h-70: zeventigste
+digits/h-80: tachtigste
+digits/h-90: negentigste
+digits/h-billion: miljardste
+digits/h-hundred: honderdste
+digits/h-million: miljoenste
+digits/h-thousand: duizendste
+digits/oh: nul
+dim: gedimd
+dining-room: eetkamer
+directory-assistance: nummerinformatie
+directory: telefoonboek
+dir-firstlast: ... letters van de voor- of achternaam van de persoon die u zoekt.
+dir-first: letters van de voornaam van de persoon die u zoekt.
+dir-intro-fn: Welkom bij het telefoonboek. Voer met de toetsen van uw telefoon de eerste drie letters van de voornaam in van de persoon die u zoekt. Gebruik toets 7 voor de Q en toets 9 voor de Z.
+dir-last: ... letters van de achternaam van de persoon die u zoekt.
+dir-multi1: Druk op ...
+dir-multi2: ... voor ...
+dir-multi3: ... toestel ...
+dir-multi9: Druk op 9 voor meer namen.
+dir-pls-enter: Voer de eerste ...
+dir-usingkeypad: ... in met de toetsen van uw telefoon. Gebruik toets 7 voor de Q en toets 9 voor de Z.
+dir-welcome: Welkom bij het telefoonboek
+disabled: Uitgeschakeld.
+disconnected: Verbinding verbroken
+discon-or-out-of-service: Het nummer dat u heeft gekozen is afgesloten of niet meer in gebruik. Controleer het nummer en probeer het opnieuw.
+disk: schijf
+distribution: Distributie
+divided-by: gedeeld door
+dns: D N S
+doing-enum-lookup: Bezig met een enum-opzoeking
+donotcall1: Dit nummer staat in het Bel-me-niet-register. Uw nummer is vastgelegd. Denkt u dat u dit nummer per vergissing heeft gebeld, druk dan nu op 1 om een bericht in te spreken. Laat gerust uw eigen nummer achter, dan bellen wij u thuis terug op een moment dat ons uitkomt.
+donotcall2: Zet dit nummer op uw bel-me-niet-lijst.
+do-not-disturb: Niet storen.
+dont-know-who-sent: Het spijt me, ik weet niet wie dit bericht heeft gestuurd.
+door: deur
+doors: deuren
+doppler-radar: dopplerradar
+down: omlaag
+driveway: oprit
+driving-directions: Voor een routebeschrijving naar onze locatie, druk op
+dryer: droger
+duplex: duplex
+duplication: duplicatie
+early: vroeg
+east: oost
+easterly: oostelijk
+eastern: oostelijk
+echo-test: U hoort nu uw eigen stem in een echotest.
+ed: Ed
+eighteenth: achttiende
+eighth: achtste
+eightieth: tachtigste
+eleventh: elfde
+el-paso: El Paso
+email: E-mail
+emergency: Noodgeval
+enabled: Ingeschakeld.
+encode: Coderen
+engineering: Techniek
+enter_account: Voer uw rekeningnummer in.
+enter-a-time: Voer een tijd in met vier cijfers. Begin met een nul voor uren onder de tien.
+enter-conf-call-number: Voer het nummer in van het vergadergesprek waaraan u wilt deelnemen.
+enter-conf-pin-number: Voer de pincode van het vergadergesprek in.
+enter-ext-of-person: voer het toestelnummer in van de persoon die u wilt bereiken
+entering-conf-number: U neemt deel aan vergadergesprek nummer
+enter-num-blacklist: Voer het nummer in dat u wilt blokkeren.
+enter-password: Voer uw wachtwoord in, gevolgd door het hekje.
+enter-phone-number10: Voer uw telefoonnummer van tien cijfers in, te beginnen met het netnummer.
+entr-num-rmv-blklist: Voer het nummer in dat u wilt deblokkeren.
+ent-target-attendant: voer het toestelnummer in dat u als telefonist wilt gebruiken
+enum-lookup-failed: enum-opzoeking mislukt
+enum-lookup-successful: enum-opzoeking gelukt
+error: Fout
+error-number: foutnummer
+est-hold-time-is: de verwachte wachttijd is op dit moment
+euro: euro
+european: Europees
+euros: euro
+evening: avond
+explanation: uitleg
+extension: Toestel.
+extensions: toestellen
+ext-or-zero: Kies het toestelnummer van de persoon die u wilt bereiken, of 0 voor de receptie.
+facilities: Facilitaire dienst
+fahrenheit: graden Fahrenheit
+falling: dalend
+fan: ventilator
+farad: farad
+farads: farad
+fast: snel
+feature-not-avail-line: Die functie is niet beschikbaar op deze lijn.
+feeling_lucky_punk: U moet uzelf één vraag stellen. Heb ik geluk? Nou, heeft u dat?
+feet: voet
+female: Vrouw
+fifteenth: vijftiende
+fifth: vijfde
+fiftieth: vijftigste
+finals: Eindexamens
+finance: Financiën
+first: eerste
+first-floor: begane grond
+first-in-line: Uw gesprek staat nu vooraan in de wachtrij en wordt beantwoord door de eerstvolgende beschikbare medewerker.
+flagged-for-lea: is gemarkeerd voor opvraging door justitie
+flooding: overstroming
+floor: verdieping
+floors: verdiepingen
+florida: Florida
+fog: mist
+foggy: mistig
+followed-by: gevolgd door
+followed_hash: ... gevolgd door het hekje.
+followed_pound: ... gevolgd door het hekje.
+followme/call-from: inkomend gesprek van
+followme/no-recording: u heeft een inkomend gesprek
+followme/options: Druk op 1 om dit gesprek aan te nemen, of op 2 om het te weigeren.
+followme/pls-hold-while-try: Een moment geduld, ik probeer de persoon die u belt te bereiken.
+followme/sorry: Het spijt me, ik kon de persoon die u belt niet bereiken.
+followme/status: De persoon die u belt is niet aan zijn bureau. Ik probeer hem of haar voor u te bereiken.
+food-service: Catering
+food-services: Catering
+foot: voet
+for-accounting: Voor de boekhouding
+for-a-daily-wakeup-call: Voor een dagelijkse wekoproep
+for-a-list-of: Voor een lijst van
+for-billing: Voor facturatie
+for-english-press: For English, press
+for-extended-status-report: Voor een uitgebreid statusrapport
+for: voor
+forget_about_it: Vergeet het maar.
+for-investor-relations: Voor beleggersrelaties, druk op
+for-louie-louie: Voor de songtekst van Louie Louie, druk op
+for-no-press: voor nee, druk op
+for-qc-and-training-purposes: Voor kwaliteits- en trainingsdoeleinden
+for-quality-purposes: voor kwaliteitsdoeleinden
+for-quick-status-report: Voor een kort statusrapport
+for-sales: Voor verkoop
+for-service: Voor service
+for-tech-support: Voor technische ondersteuning
+for-the-first: Voor de eerste
+for-the-weather: Voor het weer
+fortieth: veertigste
+fort-worth: Fort Worth
+for-wakeup-call: Voor een wekoproep...
+for-wx-report: Voor een weerbericht
+for-yes-press: voor ja, druk op
+fountain: fontein
+fourteenth: veertiende
+fourth: vierde
+foyer: hal
+freeze: vorst
+freezing: vriezend
+frequency: Frequentie
+fresno: Fresno
+from: van
+from-unknown-caller: Van een onbekende beller.
+front: voorkant
+ftp: F T P
+furnace: cv-ketel
+gale: storm
+gambling-drunk: We zijn aan het gokken en dronken worden.
+game-room: speelkamer
+garage: garage
+georgia: Georgia
+get_bleep_outta: Geweldig! En nu wegwezen!
+get_information_first: Mag ik eerst wat informatie van u?
+get_information: Ik heb even wat informatie van u nodig.
+get-in-line-sales-guy: Bedankt voor het bellen. Wij beantwoorden gesprekken alleen op afspraak. De eerste beschikbare afspraak is over ongeveer negentig dagen. Om een afspraak te maken, druk op 1 en laat de gewenste datum en tijd en uw telefoonnummer thuis achter. Wij nemen begin volgend weekend contact met u op als die tijd beschikbaar is. Om dit bericht te herhalen, druk op 2.
+gigabits: gigabit
+gigabytes: gigabyte
+gigahertz: gigahertz
+giggle1: hihi
+gmt: Greenwich-tijd
+go-away1: Ga weg!
+go-away2: Ga weg!
+good-afternoon: Goedemiddag
+goodbye_for_the_best: Tot ziens. Nee, echt, het is waarschijnlijk beter zo. Tot ziens.
+goodbye_love: Tot ziens. Bedankt dat u de open source telefooncentrale Asterisk heeft uitgeprobeerd. U vindt het geweldig, toch?
+good-evening: Goedenavond
+good: goed
+good-morning: Goedemorgen
+got_kidding: Dat meen je niet!
+grammar: Bedankt voor het bellen. Laat na de toon een bericht achter. Om spam en oplichting tegen te gaan, wordt uw bericht beoordeeld door een neerlandicus. Bevat het taalfouten, verkeerde werkwoordstijden of rommelige zinnen, dan wordt het verwijderd. Spreek duidelijk, om verwarring tussen gelijkklinkende woorden te voorkomen. Dank u en nog een fijne dag.
+greater-than: groter dan
+great-room: woonkamer
+groovy: gaaf
+guest-room: logeerkamer
+gust: windstoot
+gusting-to: met windstoten tot
+gusts: windstoten
+gusty: vlagerig
+hail: hagel
+half: half
+hal_goodbye: Dit telefoongesprek heeft geen enkel nut meer. Tot ziens.
+hall: hal
+hang-on-a-second-angry: Ik zei, wacht EVEN!
+hang-on-a-second: Wacht even...
+hangup-try-again: Hang op en probeer het opnieuw.
+happy_saved: Ik kan u met plezier vertellen dat uw bericht is opgeslagen.
+has-arrived-at: is aangekomen bij
+has-been-changed-to: is gewijzigd in
+has-been-cleared: is gewist
+has-been-disconnected: is afgesloten
+has-been: is
+has-been-left: is achtergelaten
+has-been-set-to: is ingesteld op
+has-expired: is verlopen
+has: heeft
+hash: hekje
+has-issued-a: heeft uitgegeven een
+has-not-been-seen-for: is niet meer gezien sinds
+hawaii: Hawaï
+headed-towards: Op weg naar
+heading: Koers
+health-center: Gezondheidscentrum
+hear-odd-noise: om een vreemd geluid te horen, druk op
+hear-toilet-flush: om een toilet te horen doortrekken, druk op
+heat: warmte
+heat-index: hitte-index
+heating: verwarming
+heat-pump: warmtepomp
+hectopascal: hectopascal
+hello-world: Hallo wereld.
+helpdesk: Helpdesk
+hertz: hertz
+high: hoog
+highway: Snelweg
+hit: geraakt
+hold-or-dial-0: Blijf aan de lijn, of kies 0 om een bericht achter te laten in onze algemene voicemail.
+home: thuis
+honolulu: Honolulu
+hot-tub: bubbelbad
+hours: uur
+house: huis
+housekeeping: Huishouding
+houston: Houston
+http: H T T P
+human-resources: Personeelszaken
+humidity: luchtvochtigheid
+hundredth: honderdste
+hurricane: orkaan
+hz: hertz
+ice: ijs
+icmp: I C M P
+icy: ijzig
+idaho: Idaho
+i-dont-understand2: Ik... begrijp het niet.
+i-dont-understand3: Ik begrijp het niet.
+i-dont-understand4: Ik... begrijp... het... niet.
+i-dont-understand5: Eh, ik begrijp het niet.
+i-dont-understand: Ik begrijp het niet.
+if-correct-press: Als dit klopt, druk op...
+if-grtg-played-indefinately: als deze begroeting onbeperkt moet worden afgespeeld
+if-grtg-should-expire-at: als deze begroeting moet verlopen op
+if-maint-contract-or-emergency: Als u een onderhoudscontract heeft of dringend hulp nodig heeft.
+if-rotary-phone: Heeft u een draaischijftelefoon, blijf dan na het menu aan de lijn.
+if-this-is-correct: Als dit klopt...
+if-this-is-correct-press: als dit klopt, druk op
+if-this-is-not-correct: Als dit niet klopt...
+if-u-know-ext-dial: Als u het toestelnummer weet van de persoon die u wilt bereiken, kies het dan nu.
+if-unsuccessful-speak-to: Als het mij niet lukt, kunt u het beste spreken met...
+if-youd-like-to-make-a-call: Als u wilt bellen...
+if-you-know-the: als u het ... weet
+if-you-need-help: als u hulp nodig heeft
+i-grow-bored: Dit gesprek begint me te vervelen.
+illinois: Illinois
+imap: I MAP
+im-sorry: Het spijt me.
+im-sorry-unable-to-connect-to-eng: Het spijt me, ik kon u niet doorverbinden met onze dienstdoende technicus.
+inbound: inkomend
+inches: inch
+inch: inch
+indiana: Indiana
+indianapolis: Indianapolis
+indicated: aangegeven
+info-about-last-call: Informatie over uw laatste gesprek.
+information: informatie
+information-technology: I C T
+infuriate-tech-staff: om onze technici gek te maken met voor de hand liggende vragen, druk op
+initiated: Gestart
+initiating: Bezig met starten
+in-service: In gebruik
+inside-sales: Binnendienst verkoop
+internal-audit: Interne controle
+international-call: internationaal gesprek
+interstate: Snelweg
+in-the: in de
+in-the-line: in de rij
+in-the-queue: in de wachtrij
+intruder: indringer
+invalid-date: ongeldige datum
+invalid-featurecode: Het spijt me. Die functiecode wordt niet ondersteund. Probeer het opnieuw.
+investor-relations: Beleggersrelaties
+in-your-city: in uw stad
+in-your-zip-code: in uw postcodegebied
+iowa: Iowa
+is-at: is bij
+is-currently: is op dit moment
+is-in-use: is in gebruik.
+is: is
+is-not-in-the: is niet in de...
+is-not-set: is niet ingesteld
+is-now-being-recorded: wordt nu opgenomen
+is-set-to: is ingesteld op.
+it-now: het nu
+it-services: I C T-diensten
+jacksonville: Jacksonville
+janitorial: Schoonmaak
+jason: Jason
+jedi-extension-trick: Dit is niet het toestel dat u zoekt.
+john: John
+just-kidding-not-upset2: Grapje. Het was niet mijn bedoeling u van streek te maken.
+just-kidding-not-upset: Grapje. Het was niet mijn bedoeling u van streek te maken.
+kansas-city: Kansas City
+kansas: Kansas
+kelvin: kelvin
+kentucky: Kentucky
+keywords_cross_fingers: Voer een of meer trefwoorden in, gescheiden door een sterretje, duim even, en druk dan op het hekje.
+kilobits: kilobit
+kilobytes: kilobyte
+kilohertz: kilohertz
+kilometer: kilometer
+kilometers-per-hour: kilometer per uur
+kitchen: keuken
+knock-knock: Klop klop!
+knots: knopen
+lamp: lamp
+lamps: lampen
+landscape: tuin
+language: Taal
+large: groot
+last-error-was: De laatste fout op deze lijn was...
+last-num-to-call: Het laatste nummer dat naar uw lijn belde was...
+las-vegas: Las Vegas
+late: laat
+later: later
+laundry: wasruimte
+lea-may-request-info: Justitie kan deze informatie opvragen
+left-bracket: blokhaak openen
+legal: Juridische zaken
+len: Len
+less-than: kleiner dan
+letters/ascii123: accolade openen
+letters/ascii124: verticale streep
+letters/ascii125: accolade sluiten
+letters/ascii126: tilde
+letters/ascii34: aanhalingsteken
+letters/ascii36: dollarteken
+letters/ascii37: procent
+letters/ascii38: en-teken
+letters/ascii39: apostrof
+letters/ascii40: haakje openen
+letters/ascii41: haakje sluiten
+letters/ascii42: sterretje
+letters/ascii44: komma
+letters/ascii58: dubbele punt
+letters/ascii59: puntkomma
+letters/ascii60: kleiner dan
+letters/ascii62: groter dan
+letters/ascii63: vraagteken
+letters/ascii91: blokhaak openen
+letters/ascii92: backslash
+letters/ascii93: blokhaak sluiten
+letters/ascii94: dakje
+letters/ascii95: liggend streepje
+letters/ascii96: accent grave
+letters/asterisk: sterretje
+letters/dollar: dollar
+letters/equals: is gelijk aan
+letters/exclaimation-point: uitroepteken
+letters/plus: plus
+library: Bibliotheek
+light: licht
+lightning: bliksem
+lights: lampen
+like_to_tell_valid_ext: Ik zou graag zeggen dat dat een geldig toestelnummer is, maar dat kan ik niet. Probeer het opnieuw.
+limit-simul-calls: Om de internetverbinding te ontzien en de gesprekskwaliteit te bewaken, heeft dit systeem een maximum aantal gelijktijdige gesprekken.
+lines-complaining-customers: Alle lijnen zitten vol met klagende klanten.
+linux: Linux
+list: lijst
+living-room: woonkamer
+load-average: Gemiddelde belasting
+local-authorities: plaatselijke autoriteiten
+location: Locatie.
+locked: vergrendeld
+locking: bezig met vergrendelen
+login-fail: Aanmelden mislukt
+long-beach: Long Beach
+los-angeles: Los Angeles
+loss: Verlies
+loss-prevention: Verliespreventie
+louisiana: Louisiana
+lowercase: kleine letter
+low: laag
+lunch: lunch
+machine: Machine
+made-it-up: Dat ik het heb verzonnen, betekent nog niet dat het niet waar is.
+mailbox: mailbox
+mail: Post
+mailroom: Postkamer
+maine: Maine
+main-menu: Hoofdmenu
+maintenance: Onderhoud
+male: Man
+management: Directie
+manufacturing: Productie
+marketing: Marketing
+marryme: Wil je met me trouwen? Druk op 1 voor ja, of op 2 voor nee.
+martini: Het spijt me, ik kon geen verbinding maken met de demonstratieserver. Geloof me, ik ben ook gefrustreerd. Op de Asterisk-console vindt u mogelijk nuttige foutinformatie. Ik ga een martini halen.
+maryland: Maryland
+massachusetts: Massachusetts
+master: hoofd
+mathematics: Wiskunde
+maximum: maximum
+megabits: megabit
+megabytes: megabyte
+megahertz: megahertz
+memory: geheugen
+memphis: Memphis
+menu: menu
+mesa: Mesa
+message-from: bericht van
+message-number: Bericht nummer
+messages_curious: Druk nu op 1 om naar uw berichten te kijken. Kom op, u bent toch nieuwsgierig. Heeft u er genoeg van, dan kunt u de voicemail op elk moment verlaten door op het hekje te drukken.
+meter: meter
+meters: meter
+miami: Miami
+michigan: Michigan
+midnight: middernacht
+midnight-tomorrow-night: morgen om middernacht
+midnight-tonight: vannacht om middernacht
+mike: Mike
+miles: mijl
+miles-per-hour: mijl per uur
+millionth: miljoenste
+milwaukee: Milwaukee
+mind_repeating: Wilt u dat herhalen?
+minimum: minimum
+minions-not-answering-leave-message: Het spijt me, mijn hulpjes konden u niet doorverbinden. Laat een bericht achter.
+minneapolis: Minneapolis
+minnesota: Minnesota
+minute: minuut
+minutes: minuten
+missed: gemist
+mississippi: Mississippi
+missouri: Missouri
+mist: nevel
+misty: nevelig
+mode: modus
+monitored: bewaakt
+montana: Montana
+month: maand
+months: maanden
+moo1: Boe!
+moo2: Boeeeee!
+morning: ochtend
+moron: Sukkel!
+mostly: overwegend
+motor-pool: Wagenpark
+mountain: berg
+moving: bewegend
+ms: milliseconden
+nashville: Nashville
+national-weather-service: Nationale weerdienst
+nautical-miles: zeemijl
+near: bij
+nebraska: Nebraska
+negative: negatief
+network-operations-center: Netwerkbeheercentrum
+network-operations: Netwerkbeheer
+nevada: Nevada
+new-accounts: Nieuwe klanten
+new-hampshire: New Hampshire
+new-jersey: New Jersey
+new-mexico: New Mexico
+new-orleans: New Orleans
+new-york: New York
+night: nacht
+nineteenth: negentiende
+ninetieth: negentigste
+ninth: negende
+no-112-1: Deze lijn ondersteunt geen één één twee-diensten.
+no-112-2: Deze lijn ondersteunt geen één één twee-diensten.
+no-911-1: Deze lijn ondersteunt geen negen één één-diensten.
+no-911-2: Deze lijn ondersteunt geen negen één één-diensten.
+nobody-but-chickens: Hier zijn alleen maar kippen!
+node: knooppunt
+no-empty-conferences: Er zijn op dit moment geen lege vergadergesprekken.
+no-info-about-number: er is geen verdere informatie over dit nummer beschikbaar
+no_invite_to_conf: Die pincode is ongeldig voor dit vergadergesprek. Zou het kunnen dat u niet bent uitgenodigd?
+no_longer_conf: ... neemt niet meer deel aan het vergadergesprek.
+no-longer-in-service: is niet meer in gebruik
+none_of_my_business1: ... is niet bereikbaar. Ik heb geen idee waar ze mee bezig zijn. Gaat mij ook niks aan!
+none_of_my_business2: Er is op dit moment niemand bereikbaar. Ik heb geen idee waar ze mee bezig zijn. Gaat mij ook niks aan!
+no_problem_help: Geen probleem. Daar kan ik u mee helpen.
+no-reply-no-mailbox: u kunt niet op dit bericht antwoorden, omdat de afzender geen mailbox heeft
+no-route-exists-to-dest: Er is geen route naar de gekozen bestemming.
+north-carolina: North Carolina
+north-dakota: North Dakota
+northeast: noordoost
+northerly: noordelijk
+north: noord
+northwest: noordwest
+not-auth-pstn: U heeft geen toestemming om via het openbare telefoonnet naar buiten te bellen.
+not-enough-credit: U heeft niet genoeg tegoed om dit nummer te bellen.
+nothing-recorded: er is niets opgenomen
+not_me: Het ligt niet aan mij, het ligt aan u. Laten we een medewerker zoeken.
+not-necessary-1: U hoeft geen 1 te kiezen als u dit nummer belt.
+not-necessary-ac: U hoeft het netnummer niet te kiezen als u dit nummer belt.
+not-necessary-dial-1-or-ac: U hoeft geen 1 en geen netnummer te kiezen als u dit nummer belt.
+not_pass: U komt er niet langs!
+not-rqsted-wakeup: U heeft geen wekoproep aangevraagd.
+not_siri: Ik denk dat u mij verwart met Siri.
+not-taking-your-call: Het nummer dat u heeft gekozen neemt op dit moment geen gesprekken van uw nummer aan.
+not-yet-assigned: is nog niet toegewezen
+not-yet-connected: is nog niet verbonden.
+not_you: Het ligt niet aan u, het ligt aan mij. Laten we een medewerker zoeken.
+now: nu.
+no_worries_try_again: Geen zorgen. Laten we het opnieuw proberen.
+number-not-answering: Het nummer neemt niet op.
+number: Nummer.
+num-not-in-db: Nummer niet gevonden in de database.
+num-outside-area: Het nummer dat u belt ligt buiten uw lokale belgebied. Kies...
+num-was-successfully: Het nummer is met succes...
+oakland: Oakland
+octothorpe: hekje
+off-duty: Buiten dienst
+office-code: kantoorcode
+office-iguanas: Het kantoor is overspoeld door leguanen.
+office: kantoor
+OfficeSpace: Hallo, een momentje.
+off: uit
+ogm_home: Er is op dit moment niemand om uw gesprek aan te nemen. Laat een bericht achter, dan wordt u teruggebeld.
+ohio: Ohio
+ohm: ohm
+ohms: ohm
+oklahoma-city: Oklahoma City
+oklahoma: Oklahoma
+omaha: Omaha
+on-busy: bij bezet
+one-small-step2: Dit is een kleine stap voor Asterisk, maar een grote sprong voor de mensheid.
+one-small-step: Dit is een kleine stap voor Asterisk, maar een grote sprong voor de mensheid.
+on-monthly-tel-stment: op uw maandelijkse telefoonrekening
+on-no-answer: bij geen antwoord
+on: aan
+oops1: Oeps
+oops2: Oeps
+oops3: Oeeeps
+open: open
+open-parenthesis: haakje openen
+operations: Operaties
+option-not-implemented: Die optie is niet beschikbaar.
+order-desk: Bestellingen
+orders: Bestellingen
+oregon: Oregon
+or: of
+or-press: of druk op
+other-options-exercise: Alle andere opties laten we als oefening aan de beller over.
+otherwise: Anders...
+otherwise-press: anders druk op
+our-business-hours-are: Onze openingstijden zijn
+outbound: Uitgaand
+outside-sales: Buitendienst verkoop
+outside-transfer: externe doorverbinding
+pacific: Pacifisch
+packet: pakket
+panic: paniek
+partially: gedeeltelijk
+partly: gedeeltelijk
+pascal2: pascal
+pascal: pascal
+passwords_not_match: De wachtwoorden die u heeft ingevoerd komen niet overeen. Ik weet ook niet wat ik u moet zeggen. Probeert u het nog eens?
+patchy: plaatselijk
+patio: terras
+pbx-parkingfailed: Parkeren van het gesprek is mislukt.
+pence: pence
+pennies: pennies
+pennsylvania: Pennsylvania
+penny: penny
+percent: procent
+perhaps-we-are2: Misschien zijn we
+perhaps-we-are: Misschien zijn we
+period: punt
+personnel: Personeel
+persons-in-path-of: Personen die direct in de baan liggen van de
+philadelphia: Philadelphia
+phoenix: Phoenix
+phone: telefoon
+phonetic/9_p: negen
+phonetic/a_p: Anton
+phonetic/b_p: Bernard
+phonetic/c_p: Cornelis
+phonetic/d_p: Dirk
+phonetic/e_p: Eduard
+phonetic/f_p: Ferdinand
+phonetic/g_p: Gerard
+phonetic/h_p: Hendrik
+phonetic/i_p: Izaak
+phonetic/j_p: Johan
+phonetic/k_p: Karel
+phonetic/l_p: Lodewijk
+phonetic/m_p: Maria
+phonetic/n_p: Nico
+phonetic/o_p: Otto
+phonetic/p_p: Pieter
+phonetic/q_p: Quotiënt
+phonetic/r_p: Rudolf
+phonetic/s_p: Simon
+phonetic/t_p: Teunis
+phonetic/u_p: Utrecht
+phonetic/v_p: Victor
+phonetic/w_p: Willem
+phonetic/x_p: Xantippe
+phonetic/y_p: Ypsilon
+phonetic/z_p: Zaandam
+physics: Natuurkunde
+ping: Ping
+pin-invalid: Die pincode is ongeldig voor dit vergadergesprek.
+pin-number-accepted: Pincode geaccepteerd
+pin_number: uw pincode.
+pipe: verticale streep
+planning: Planning
+play: afspelen
+play-room: speelkamer
+please-answer-the-following: Beantwoord de volgende...
+please-contact-tech-supt: Neem contact op met de technische ondersteuning
+please-enter-first-three-letters: Voer de eerste drie letters in van de voor- of achternaam van de persoon die u zoekt.
+please-enter-the: Voer de ... in
+please-enter-your: Voer uw ... in
+please-hang-up-and-dial-operator: Hang op en bel de receptie.
+please-hang-up-and-try-again: Hang op en probeer het opnieuw.
+please-hold-minion-connect: Blijf aan de lijn terwijl mijn hulpjes proberen u door te verbinden.
+please-hold-while-minion: Een moment, ik zoek een hulpje om uw gesprek aan te nemen.
+please-try-again-later: Probeer het later opnieuw.
+please-try-call-later: Probeer later nog eens te bellen.
+please-try: probeer
+please-wait-connect-oncall-eng: Een moment geduld, ik probeer u door te verbinden met onze dienstdoende technicus.
+pls-enter-conf-password: Voer het wachtwoord van het vergadergesprek in
+pls-enter-vm-password: Voer uw voicemailwachtwoord in
+pls-ent-num-transfer: voer het nummer in waarnaar u wilt doorverbinden
+pls-entr-num-uwish2-call: voer het nummer in dat u wilt bellen
+pls-hold-process-tx: Een moment geduld, uw transactie wordt verwerkt.
+pls-listen-options-changed: Luister goed, want de keuzemogelijkheden zijn gewijzigd.
+pls-lv-msg-will-contact: Laat na de toon een bericht achter, dan nemen we zo snel mogelijk contact met u op.
+pls-stay-on-line: Blijf aan de lijn, uw gesprek wordt beantwoord door de eerstvolgende beschikbare medewerker.
+pls-try-area-code: probeer netnummer
+pls-try-call-later: Probeer later nog eens te bellen.
+pls-try-manually: Probeer het handmatig.
+pls-wait-connect-call: Een moment geduld, ik verbind u door.
+plugh: Plugh
+pm-announcement-number: Mededeling nummer
+pm-invalid-option: Die keuze is ongeldig. Probeer het opnieuw.
+pm-phrase-management: Zinnenbeheer.
+pm-prompt-number: Melding nummer...
+pm-to-record-phrase: Om een zin op te nemen
+pm-to-review-phrase: Om een zin te beluisteren
+point: komma
+pool: zwembad
+pop: POP
+porch: veranda
+portland: Portland
+portnumber: poortnummer
+port: poort
+position: positie
+post-entry-pound: -cijferig rekeningnummer, zonder leestekens, gevolgd door het hekje.
+pounds: pond
+power-failure: stroomstoring
+presales-support: Verkoopondersteuning
+presidents-office: Kantoor van de voorzitter
+press-0: Druk op 0
+press-1: Druk op 1
+press-2: Druk op 2
+press-3: Druk op 3
+press-4: Druk op 4
+press-5: Druk op 5
+press-6: Druk op 6
+press-6-to-eject: of druk op 6 om de laatste deelnemer te verwijderen.
+press-7: Druk op 7
+press-8: Druk op 8
+press-9: Druk op 9
+press-button-again: Druk nog eens op die knop!
+press-enter: Druk op Enter
+press-escape: Druk op Escape
+press-hash: Druk op het hekje
+press-or-say-0: Druk op of zeg nul.
+press-or-say-1: Druk op of zeg één.
+press-or-say-2: Druk op of zeg twee.
+press-or-say-3: Druk op of zeg drie.
+press-or-say-4: Druk op of zeg vier.
+press-or-say-5: Druk op of zeg vijf.
+press-or-say-6: Druk op of zeg zes.
+press-or-say-7: Druk op of zeg zeven.
+press-or-say-8: Druk op of zeg acht.
+press-or-say-9: Druk op of zeg negen.
+press_pound_hash_key: druk op het hekje.
+press_pound_hash: druk op het hekje.
+press-pound: Druk op het hekje
+press-pound-save-changes: Druk op het hekje om uw wijzigingen op te slaan.
+press-pound-to-login-star-to-hangup: Druk op het hekje om in te loggen op de voicemail, of op het sterretje om op te hangen.
+press: Druk op
+press-return: Druk op Return
+press-star-cancel: Druk op het sterretje om te annuleren.
+press-star: Druk op het sterretje
+press-the-space-bar: Druk op de spatiebalk
+press-tilde: Druk op de tilde
+pressure: luchtdruk
+prime_number: Voer om verder te gaan een willekeurig priemgetal van zeven cijfers in, gevolgd door het hekje.
+printing: Drukwerk
+privacy-blacklisted: Geblokkeerd
+privacy-blocked: Geblokkeerd
+privacy-if-error: Denkt u dat dit een vergissing is...
+privacy-if-error-leave-message-or-hangup: Denkt u dat dit een vergissing of onterecht is, laat dan na de toon een bericht achter. Hang anders nu op.
+privacy-if-sales-call-contact-in-writing: Als dit een ongevraagd verkoop- of marketinggesprek is: wij willen alleen schriftelijk benaderd worden.
+privacy-last-caller-was: De laatste beller was...
+privacy-not: NIET
+privacy-please-dial: Kies...
+privacy-please-stay-on-line-to-be-connected: Blijf aan de lijn om te worden doorverbonden.
+privacy-restricted-by-req: ...afgeschermd op verzoek van de klant.
+privacy-screening-unidentified-calls: Vanwege het grote aantal ongevraagde gesprekken screenen wij alle inkomende gesprekken zonder nummerweergave.
+privacy-stop-calling-not-welcome2: Stop met bellen. U bent hier niet welkom.
+privacy-stop-calling-not-welcome: Stop met bellen. U bent hier niet welkom.
+privacy-thankyou: Dank u.
+privacy-this-number-is: Dit nummer is...
+privacy-to-blacklist-last-caller: Om de laatste beller te blokkeren...
+privacy-to-blacklist-this-number: Om dit nummer te blokkeren...
+privacy-to-hear-our-contact-details: om onze contactgegevens te horen
+privacy-to-whitelist-last-caller: Om de laatste beller toe te staan...
+privacy-to-whitelist-this-number: Om dit nummer toe te staan...
+privacy-whitelisted: toegestaan
+privacy-you-are-blacklisted: U bent op dit systeem geblokkeerd.
+privacy-you-are-calling-from: U belt vanaf...
+privacy-your-callerid-is: Uw nummerweergave is...
+priv-callee-options: Kies 1 als deze beller u nu en in de toekomst direct mag bereiken. Kies 2 om deze beller nu en voortaan naar de voicemail te sturen. Kies 3 om deze beller nu en voortaan naar de martelmenu's te sturen. Kies 4 om deze beller nu en voortaan naar een beleefd bel-me-niet-menu te sturen. Kies 5 om deze beller in de toekomst direct door te laten, maar alleen deze keer naar de voicemail te sturen.
+priv-callpending: Er wacht een beller, die zich voorstelt als:
+priv-introsaved: Dank u. Blijf aan de lijn terwijl ik u probeer door te verbinden!
+priv-recordintro: Zeg na de toon uw naam.
+production: Productie
+product: Product
+projects: Projecten
+prompt-not-found: Het geluidsbestand is niet gevonden.
+protocol: protocol
+psi: psi
+public-relations: Public relations
+purchasing: Inkoop
+purposes: doeleinden
+q-dot-931: q punt negen drie één
+q-dot-9thirty1: q punt negen eenendertig
+quality-assurance: Kwaliteitsborging
+quality_control: Voor kwaliteitsdoel... haha... voor kwaliteitsdoeleinden kan dit gesprek, haha, worden...
+quality-control: Kwaliteitscontrole
+quarter: kwart
+queue-minute: minuut
+queue-quantity1: Er zijn op dit moment meer dan ...
+queue-quantity2: ... bellers die wachten op een medewerker.
+queue-reporthold: Wachttijd
+quickly: snel
+quiet-mode: stille modus
+quote: aanhalingsteken
+race: Race
+rainfall: Neerslag
+rain: regen
+rainy: regenachtig
+Randulo-allison: Allison
+range: Bereik
+reassigned-new-areacode: is overgezet naar een ander netnummer
+rebates: Kortingen
+received: ontvangen
+receiving: Ontvangst
+reception: Receptie
+recorded: opgenomen
+registrar: Studentenadministratie
+regret_not_saved: Het spijt me u te moeten vertellen dat uw bericht niet is opgeslagen.
+remote-already-in-this-mode-2: Het externe station staat al in deze modus.
+remote-already-in-this-mode: het externe station staat al in deze modus.
+remote-base: Basisstation
+removed: Verwijderd.
+repair: Reparatie
+repeater: Repeater
+repeat-only: Alleen herhalen
+repeat_pin: Ik herhaal uw pincode. Ik denk dat u zei
+research-and-development: Onderzoek en ontwikkeling
+research: Onderzoek
+reservations: Reserveringen
+reset: resetten
+restarting: Bezig met herstarten
+rhode-island: Rhode Island
+right-bracket: blokhaak sluiten
+rising: stijgend
+risk-management: Risicobeheer
+roaming: Roaming
+roof: dak
+room: kamer
+room-service: Roomservice
+rooms: kamers
+route-sip: Uw gesprek wordt via SIP gerouteerd.
+rqsted-wakeup-for: U heeft een wekoproep aangevraagd voor...
+sacramento: Sacramento
+said_hold_on: Ik zei, wacht even!
+saint-louis: Saint Louis
+sales-floor: Verkoopvloer
+saleshell: Laat na de toon een bericht achter. Is dit een verkoopgesprek, druk dan nu op 5.
+sales: Verkoop
+san-antonio: San Antonio
+san-diego: San Diego
+san-francisco: San Francisco
+san-jose: San José
+save-announce-press: Om deze mededeling op te slaan, druk op
+says-thats-stupid: zegt dat dat echt een domme actie is.
+say-temp-msg-prs-pound: spreek uw tijdelijke bericht in en druk daarna op het hekje
+scattered: verspreid
+sciences: Wetenschappen
+screen-callee-options: U heeft de volgende keuzes. Kies 1 om het inkomende gesprek direct aan te nemen. Kies 2 om deze beller naar de voicemail te sturen. Kies 3 om deze beller naar de martelmenu's te sturen. Kies 4 om deze beller naar een beleefd bel-me-niet-menu te sturen.
+seattle: Seattle
+second-floor: tweede verdieping
+second: seconde
+seconds: seconden
+secretary: Secretariaat
+secure: beveiligd
+security: Beveiliging
+security-system: beveiligingssysteem
+self-destruct-in: Dit systeem vernietigt zichzelf over...
+self-destruct: Zelfvernietiging
+sendhelp: Bedankt voor het bellen. Uw locatie is vastgesteld en er is een arrestatieteam naar u onderweg. U hoeft verder niets te doen. U wordt binnenkort gered.
+server: Server
+service-not-implemented: Die dienst is niet beschikbaar.
+service: Service
+set: ingesteld
+seventeenth: zeventiende
+seventh: zevende
+seventieth: zeventigste
+severe: zwaar
+shall-i-try-again: Zal ik het opnieuw proberen?
+shiny-brass-lamp: Er staat een glanzende koperen lamp in de buurt.
+shipping: Verzending
+shop: Winkel
+show-office: Showroom
+side: zijkant
+sighted: waargenomen
+simplex: simplex
+simul-call-limit-reached: Het maximum aantal gelijktijdige gesprekken is bereikt.
+SIP_Test_Failure: Blijf het proberen, klungel!
+SIP_Test_Success: Uw test is geslaagd en het SIP-apparaat dat u probeerde te repareren werkt. Geniet ervan, tot er weer iets anders kapotgaat.
+sixteenth: zestiende
+sixth: zesde
+sixtieth: zestigste
+sleeting: natte sneeuw
+sleet: natte sneeuw
+slowly: langzaam
+slow: langzaam
+snowing: het sneeuwt
+snow: sneeuw
+snowy: besneeuwd
+software: software
+solar: zonne-energie
+someone-you-trust1: Iemand die u vertrouwt is een van ons.
+someone-you-trust2: Iemand die u vertrouwt is een van ons.
+someone-you-trust3: Iemand die u vertrouwt is een van ons.
+something-terribly-wrong: Er is iets vreselijk mis!
+sorry2: Het spijt ons, we kunnen uw gesprek op dit moment niet aannemen.
+sorry_caller_number: Het spijt me u te moeten vertellen dat u op dit moment beller nummer
+sorry-cant-let-you-do-that2: Het spijt me, dat kan ik u niet laten doen.
+sorry-cant-let-you-do-that3: Het spijt me, dat kan ik u niet laten doen.
+sorry-cant-let-you-do-that: Het spijt me, dat kan ik u niet laten doen.
+sorrydave: Het spijt me Dave, ik ben bang dat ik dat niet kan doen.
+sorry_didnt_get: Het spijt me heel erg. Dat heb ik niet verstaan.
+sorry_didnt_quite_get: Sorry, dat heb ik niet helemaal verstaan.
+sorry_login_incorrect: Sorry. Aanmelden mislukt. Probeer het nog eens.
+sorry-mailbox-full: Sorry, de mailbox van deze gebruiker kan geen berichten meer aannemen.
+sorry_missed: Sorry, dat heb ik gemist.
+sorry_no_messages: Sorry, geen berichten meer. Uw wens is mijn bevel. Echt waar.
+sorry-youre-having-problems: Vervelend dat u problemen heeft.
+south-carolina: South Carolina
+south-dakota: South Dakota
+southeast: zuidoost
+southerly: zuidelijk
+south: zuid
+southwest: zuidwest
+spam2: Spam
+spam: Bedankt voor het bellen van Speciale Prijsanalyse en Marketing. Voor goedkope nagemaakte medicijnen, druk op 1. Voor namaakhorloges en designertassen, druk op 2. Voor wondermiddeltjes voor uw uiterlijk, druk op 3. Om de minister van Financiën van een ver land te spreken over een rekening van vijftig miljoen dollar, druk op 4.
+speak-louder-into-phone: Spreek luider, of spreek direct in de telefoon, voor een duidelijke opname.
+speak-louder: Spreek luider voor een duidelijke opname.
+speak-to-the-operator: de receptie spreken
+speed-dial-empty: Het snelkeuzenummer dat u heeft gekozen is leeg.
+speed-dial: Snelkeuze.
+speed: snelheid
+splat: Pats
+sprinklers: sproeiers
+spy-agent: Agent
+spy-console: Console
+spy-dahdi: DAHDI
+spy-h323: H punt drie twee drie
+spy-iax2: I A X
+spy-iax: I A X
+spy-jingle: Jingle
+spy-local: Lokaal
+spy-mgcp: M G C P
+spy-misdn: M I S D N
+spy-mobile: Bluetooth mobiel
+spy-nbs: N B S
+spy-sip: SIP
+spy-skinny: Skinny
+spy-unistim: Unistim
+spy-usbradio: U S B-radio
+spy-zap: Zap
+ssh: S S H
+staffing: personeelsbezetting
+staff: personeel
+standard: standaard
+star-for-menu-again: Druk op het sterretje om dit menu nog eens te horen
+starting-with-either: beginnend met
+station: station
+status: status
+steady: constant
+step-in-stream: U stapt in de rivier, maar het water is al verder gestroomd.
+sterling: pond sterling
+still_on_phone: is nog steeds aan het bellen. Jeetje, wat een kletskous!
+still: nog steeds
+store-accounting: Winkelboekhouding
+storm: storm
+stove: fornuis
+sump-pump: dompelpomp
+sunny: zonnig
+sun-room: serre
+sun: zon
+support: Ondersteuning
+sure_help: Zeker. Daar kan ik u mee helpen.
+swap: Wisselen
+system-crashed: Het systeem is gecrasht
+systems: systemen
+system-status-msg: Luister goed naar de volgende systeemmelding.
+system: systeem
+talking-to-myself: Praat ik nu tegen mezelf?
+talkin_me: Heb je het tegen mij?
+target-attendant: doeltelefonist
+T-changed-to: is gewijzigd in
+tcp: T C P
+technical-support: Technische ondersteuning
+telemarketercalling: Er zijn telemarketinggesprekken gemeld vanaf uw nummer.
+telephone-in-your-pocket2: Oeh! Is dat een telefoon in je zak, of ben je gewoon blij me te zien?
+telephone-in-your-pocket: Oeh! Is dat een telefoon in je zak, of ben je gewoon blij me te zien?
+telephone-number: Telefoonnummer.
+telesales: Telefonische verkoop
+teletubbie-murder: is op gruwelijke wijze om het leven gebracht door de Teletubbies.
+telnet: Telnet
+temp-disconnected: is tijdelijk afgesloten
+temperature: temperatuur
+tennessee: Tennessee
+tenth: tiende
+terabits: terabit
+terabytes: terabyte
+terminated: beëindigd
+terminating: bezig met beëindigen
+texas: Texas
+thanks-annoyance: Bedankt voor het bellen. Een moment geduld terwijl ik iemand zoek die uw eindeloze geklaag en gezeur wil aanhoren.
+thanks-for-calling-today: Bedankt voor het bellen vandaag.
+thanks-for-using: Bedankt voor het gebruiken van
+thank_you_calling: Bedankt voor het bellen.
+that-is-not-rec-phn-num: Dat is geen herkend telefoonnummer
+that-number: dat nummer
+that-tickles: Oeh, dat kietelt!
+that-you-require: dat u nodig heeft
+the-mailbox: De mailbox
+the-monkeys-twice: De apen! DE APEN!
+the-new-number-is: Het nieuwe nummer is
+the-next: de volgende
+then-press-pound: druk daarna op het hekje
+the-number-u-dialed: Het nummer dat u heeft gekozen
+the-num-i-have-is: het nummer dat ik heb is
+there-are: Er zijn...
+there-is-no-customer-support: Er is geen klantenservice.
+thermostat: thermostaat
+these-are-currently: deze zijn op dit moment
+the-weather-at: het weer in
+third: derde
+thirteenth: dertiende
+thirtieth: dertigste
+this-call-may-be-monitored-or-recorded: Dit gesprek kan worden meegeluisterd of opgenomen
+this-call-may-be: Dit gesprek kan worden
+this-call-will-cost: Dit gesprek kost...
+this-call-will-end-in: Dit gesprek eindigt over
+this-is-the-voice-mail-system: Dit is de voicemail
+this-is-yr-wakeup-call: Dit is uw wekoproep.
+this: dit
+thnk-u-for-patience: bedankt voor uw geduld
+thousandth: duizendste
+through: tot en met
+thunderstorm: onweer
+tide: getij
+times: keer
+time: tijd
+timewarp: Door een tijdelijke tijdsverstoring in de buurt is hier de komende eeuw niemand bereikbaar. Laat na de toon een bericht achter, dan reageren wij minstens een maand voordat u belde. Dank u en nog een fijne dag.
+T-is-not-available: is niet beschikbaar
+to-accept-recording: om deze opname te accepteren
+to-be-called-back: Om teruggebeld te worden zodra er een medewerker beschikbaar is, druk op
+to-blklist-last-caller: Om de laatste beller te blokkeren, druk op...
+to-blklist-last-num: Om het laatste nummer te blokkeren, druk op...
+to-call-num-press: Om dit nummer te bellen, druk op...
+to-call-prson-w-sent-msg: om de afzender van dit bericht te bellen
+to-call-this-number: Om dit nummer te bellen.
+to-cancel-this-msg: om dit bericht te annuleren
+to-cancel-wakeup: Om een wekoproep te annuleren...
+to-change-exp-date: om de vervaldatum te wijzigen
+to-change-your-pin-number: Om uw pincode te wijzigen
+to-collect-voicemail: om uw voicemail te beluisteren
+to-compose-a-message: om een bericht op te stellen
+to-confirm-wakeup: Om een wekoproep te bevestigen...
+to-control-environ-sys: om het klimaat te regelen
+to-control-lights-appl: om lampen en apparaten te bedienen
+to-dial-by-name-press: om op naam te kiezen, druk op
+to-dial-by-name: Om op naam te kiezen...
+to-enter-a-diff-number: om een ander nummer in te voeren
+to-enter-a-number: om een nummer in te voeren
+to-erase-yr-temp-grtg: om uw tijdelijke begroeting te wissen
+to-extension: Naar toestel.
+to-hang-up-2: Om op te hangen
+to-hang-up: Om op te hangen
+to-hear-callerid: Om de nummerweergave van het laatste gesprek te horen
+to-hear-menu-again: om dit menu nog eens te horen
+to-hear-msg-again: om dit bericht nog eens te horen.
+to-hear-msg-envelope: om de gegevens van het bericht te horen
+to-hear-net-status: om de huidige netwerkstatus te horen,...
+to-hear-weather-status: om het weerbericht te horen,...
+to-hear-your-account-balance: Om uw saldo te horen
+to-join-a-meeting: om deel te nemen aan een vergadering
+to-leave-message-for: Om een bericht achter te laten voor
+to-listen-to-it: Om het te beluisteren.
+to-log-in-to-voice-mail: Om in te loggen op de voicemail
+tomorrow-night: morgenavond
+tones-that-follow-are-for-the-deaf: De tonen die volgen zijn voor doven.
+tone_time: Bij de toon is het
+tonight: vanavond
+too-low: te laag
+to-place-outgoing-call: om naar buiten te bellen
+to-reach-first-rep: Om de eerste beschikbare medewerker te spreken
+to-reach-operator: om de receptie te bereiken
+to-record-call: om het gesprek op te nemen
+to-rec-yr-temp-grtg: om uw tijdelijke begroeting op te nemen
+to-redial-the-last-number-you-called: Om het laatst gekozen nummer opnieuw te bellen
+to-report-emergency: Om een noodgeval te melden...
+to-report-system-network-down: Om een storing in een systeem of het netwerk te melden
+to-rerecord-announce: Om deze mededeling opnieuw op te nemen, druk op
+to-rerecord-it: Om het opnieuw op te nemen.
+to-rerecord-yr-message: om uw bericht opnieuw op te nemen
+to-rmv-num-blklist: Om een nummer te deblokkeren, druk op...
+tornado: tornado
+to-rqst-wakeup-call: Om een wekoproep aan te vragen...
+to-send-a-reply: om een antwoord te sturen
+to-snooze-for: Om te sluimeren voor...
+touchtone1: Belt u met een draaischijftelefoon? Hang dan op, ga naar een telefoonwinkel en koop zo'n nieuwerwetse uitvinding: een toetstelefoon.
+touchtone2: En belt u met een draaischijftelefoon? Hallo, er bestaat iets dat toetstelefoon heet, lieverd. Misschien iets voor u.
+touchtone3: Belt u met een draaischijftelefoon? Hang dan op, ga naar een telefoonwinkel en koop zo'n nieuwerwetse uitvinding uit de eenentwintigste eeuw: een toetstelefoon.
+to-use-def-attendant: om de standaardtelefonist te gebruiken, druk alleen op het hekje
+towards: richting
+tower: toren
+trading-desk: Handelsdesk
+traffic: Verkeer
+training: Training
+transfer_to_agent: Ik denk dat ik u beter kan doorverbinden met een medewerker. Een moment.
+transportation: Vervoer
+travel: Reizen
+treasury: Treasury
+tt-allbusy: Alle leden van het huishouden helpen op dit moment andere telemarketeers. Blijf aan de lijn, uw gesprek wordt beantwoord in volgorde van binnenkomst.
+tt-hangup: Druk op 1 om dit gesprek te beëindigen, of op een andere toets om op te hangen.
+tt-monkeysintro: Ze zijn meegenomen door apen.
+T-to-disable-ancmnt: om deze mededeling uit te schakelen
+T-to-enable-ancmnt: om deze mededeling in te schakelen
+T-to-hear-cur-ancmnt: om de huidige mededeling te horen
+T-to-leave-msg: om een bericht achter te laten
+T-to-reach-main-office: om het hoofdkantoor te bereiken
+T-to-rec-ancmnt: om deze mededeling opnieuw op te nemen
+T-to-rtrn-to-main-menu: om terug te gaan naar het hoofdmenu
+tt-somethingwrong: Er is iets vreselijk mis
+tt-weasels: Wezels hebben ons telefoonsysteem opgegeten
+tucson: Tucson
+tulsa: Tulsa
+turning-to: draaiend naar
+turn-off-recording: om de gespreksopname uit te zetten
+twelveth: twaalfde
+twentieth: twintigste
+twisty-maze: U bevindt zich in een doolhof van kronkelende menuutjes, die allemaal op elkaar lijken.
+tx-has-been-approved: Uw transactie is goedgekeurd.
+typhoon: tyfoon
+udp: U D P
+uh-oh1: Oh oh!
+uh-oh2: Oh oh!
+uk: Verenigd Koninkrijk
+unavailable: Niet beschikbaar
+unconditional: onvoorwaardelijk
+unicorn_blood: Asterisk is een volledig uitgeruste open source telefooncentrale en keuzemenusysteem dat draait op Linux en een klein beetje eenhoornbloed. Kijk voor meer informatie op asterisk punt org.
+unicorn_blood_MIXDOWN: Asterisk is een volledig uitgeruste open source telefooncentrale en keuzemenusysteem dat draait op Linux en een klein beetje eenhoornbloed. Kijk voor meer informatie op asterisk punt org.
+unidentified-no-callback: onbekend of afgeschermd, en kan daarom niet worden teruggebeld.
+units: eenheden
+unix: Unix
+unlocked: ontgrendeld
+unlocking: bezig met ontgrendelen
+unwelcomecall: Uw gesprek is niet welkom.
+uppercase: hoofdletter
+uptime: uptime
+up: omhoog
+users: gebruikers
+user: gebruiker
+utah: Utah
+variable: variabel
+vermont: Vermont
+virginia-beach: Virginia Beach
+virginia: Virginia
+visibility: Zicht
+visit-asterisk-website: Bezoek de Asterisk-website op w w w punt asterisk punt org
+vm-Cust1: map 5
+vm-Cust2: map 6
+vm-Cust3: map 7
+vm-Cust4: map 8
+vm-Cust5: map 9
+vm-duration: Dit bericht duurt ...
+vm-forward-multiple: Druk op 1 om dit bericht te versturen, of op 2 om nog een ontvanger toe te voegen.
+vm-forwardoptions: Druk op 1 om een inleiding voor het bericht in te spreken, of op 2 om het bericht zonder inleiding door te sturen.
+vm-invalidpassword: Dat is geen geldig wachtwoord. Probeer het opnieuw.
+vm-invalid-password: Dat wachtwoord voldoet niet aan de minimale eisen voor deze mailbox. Probeer het opnieuw.
+vm-marked-nonurgent: Dringende status verwijderd.
+vm-marked-urgent: Bericht gemarkeerd als dringend.
+vm-minutes: minuten
+vm-msgforwarded: Uw bericht is doorgestuurd.
+vm-nobodyavail: Er is op dit moment niemand beschikbaar om uw gesprek aan te nemen
+vm-nonumber: Het spijt me, ik weet niet wie dit bericht heeft gestuurd
+vm-onefor-full: Druk op 1 om te luisteren naar ...
+vm-opts-full: Druk op 2 voor berichten in andere mappen. Druk op 3 om een bericht in te spreken voor een andere mailbox. Druk op 0 voor begroetingen en wachtwoordbeheer.
+vm-pls-try-again: probeer het opnieuw
+vm-record-prepend: Spreek na de toon een inleiding in voor het doorgestuurde bericht. Druk op het hekje als u klaar bent.
+vm-review-nonurgent: Druk op 4 om de dringende status van dit bericht te verwijderen.
+vm-review-urgent: Druk op 4 om dit bericht als dringend te markeren.
+vm-savemessage: of 9 om dit bericht op te slaan
+vm-tempgreetactive: Uw tijdelijke begroeting is op dit moment actief
+vm-tmpexists: Er is een tijdelijke begroeting actief, die uw standaardbegroetingen vervangt.
+vm-tocancelmsg: druk op het sterretje om dit bericht te annuleren
+vm-toenternumber: druk op 1 om een nummer in te voeren
+vm-tohearenv: druk op 3 om de gegevens van het bericht te horen
+vm-tomakecall: druk op 4 om naar buiten te bellen
+vm-toreply: druk op 1 om een antwoord te sturen
+vm-torerecord: druk op 3 om uw bericht opnieuw op te nemen
+vm-undelete: Druk op 7 om het verwijderen van dit bericht ongedaan te maken
+voice-mail-system: Voicemail
+volts: volt
+volt: volt
+wait-moment: Een moment geduld alstublieft.
+wait-offensive-sounds: Een moment geduld terwijl ik onze gigantische verzameling aanstootgevende geluiden doorzoek!
+wakeup-call-cancelled: Uw wekoproep is geannuleerd.
+wakeup-call: Wekoproep
+wakeup-daily: Dagelijkse wekoproep
+wakeup-for-daily: Voor dagelijkse wekoproepen...
+wakeup-for-one-time: Voor een eenmalige wekoproep
+wakeup-onetime: Eenmalige wekoproep
+walks-into-bar-mail: Er loopt een man een café binnen, gaat zitten en... welkom bij de voicemail!
+warning: waarschuwing
+washing-machine: wasmachine
+washington-dc: Washington D C
+washington: Washington
+was-last-seen: is het laatst gezien
+was: was
+watch: waakzaamheid
+water-heater: boiler
+watson: Het spijt me, de persoon die u belt heet niet Watson. We helpen u graag, maar moeten eerst de kinderen van voetbaltraining halen. We bellen u zo snel mogelijk terug.
+watts: watt
+watt: watt
+we-apologize: onze excuses
+weasels-eaten-phonesys: Wezels hebben ons telefoonsysteem opgegeten.
+weather-station: weerstation
+weather: weer
+web: web
+we-dont-have-tech-support: Wij hebben geen technische ondersteuning.
+weeks: weken
+welcome: welkom
+well-pump: waterpomp
+were-sorry: Het spijt ons...
+westerly: westelijk
+west-virginia: West Virginia
+west: west
+what-are-you-wearing: Wat heb je aan?
+what-time-it-is2: Heeft u enig idee hoe laat het is?
+what-time-it-is: Heeft u enig idee hoe laat het is?
+when-dialing-this-number: Als u dit nummer belt...
+whoareyou: Mag ik vragen wie er belt?
+who-would-you-like-to-call: Wie wilt u bellen?
+why-no-answer-mystery: Uw gesprek is belangrijk voor ons, maar waarom we het nog niet hebben beantwoord, is zelfs voor ons een raadsel.
+wichita: Wichita
+will-apply: is van toepassing
+will-expire: verloopt
+will-not-expire: verloopt niet
+will-reflect-charge-of: toont een bedrag van
+wind-chill: gevoelstemperatuur
+windows: ramen
+window: raam
+winds: wind
+wind: wind
+windy: winderig
+wisconsin: Wisconsin
+wish_command_totally: Eh. Mag ik u laten zien hoe we dat in Canada doen?
+wish-to-continue: wilt u doorgaan?
+within: binnen
+with: met.
+woo_hoo_call_first: Joepie! Uw gesprek staat nu vooraan in de wachtrij en wordt beantwoord door de eerstvolgende beschikbare medewerker.
+work: werk
+wrong-try-again-smarty: Fout, fout, fout. Probeer het nog eens, slimmerik.
+wtng-to-spk-w-rep: wachtend op een medewerker
+www-switchboard-com: w w w punt switchboard punt com
+wyoming: Wyoming
+xmas-lights: kerstverlichting
+xmas-tree: kerstboom
+yard: tuin
+yeah: Jaaa!
+years: jaar
+year: jaar
+yes-dear2: Ja, schat.
+yes-dear: Ja, schat.
+you-are-caller-num: u bent beller nummer
+you-are-curr-call-num: u bent op dit moment beller nummer
+you-can-press: U kunt drukken op
+you-dialed-wrong-number: U heeft het verkeerde nummer gekozen.
+you-entered: U heeft ingevoerd.
+you-have-dialed: U heeft gekozen:
+you-have-reached-a-test-number: U belt met een testnummer.
+you-have-these-options: U heeft de volgende keuzes.
+you-must-first-dial: U moet eerst kiezen
+your-account: Uw rekening
+yourcallisimportant: Uw gesprek is belangrijk voor ons. Daarom hoort u het komende halfuur dezelfde lus van tien seconden, voor twaalf cent per minuut.
+yourcallisimpotent: Uw gesprek is ons volkomen om het even.
+your-msg-has-been-saved: Uw bericht is opgeslagen
+your-msg-is-too-short: uw bericht is te kort
+your-notifications: ...uw meldingen.
+your-req-notification: ...uw aangevraagde melding.
+your-temp-greeting: uw tijdelijke begroeting
+your: uw.
+you_say_yes: Als iemand je vraagt of je een god bent, zeg je JA!
+you-seem-impatient: U lijkt ongeduldig
+you-sound-cute: Zo, jij klinkt schattig.
+you-wish-to-join: waaraan u wilt deelnemen
+zip-code: postcode
+zombies: Vanwege de aanwezigheid van zombies op de locatie die u belt, is het kantoor ontruimd. Laat een bericht achter, dan bellen we u zo snel mogelijk terug, tenzij de apocalyps natuurlijk eerder komt. In dat geval hebben we waarschijnlijk andere prioriteiten.

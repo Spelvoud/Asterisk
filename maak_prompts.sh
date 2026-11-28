@@ -41,6 +41,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   naam="$(echo "$naam" | xargs)"
   tekst="$(echo "$tekst" | sed 's/^[[:space:]]*//')"
   [[ -z "$naam" || -z "$tekst" ]] && continue
+  [[ "$tekst" == "-" ]] && { skip=$((skip+1)); continue; }   # stilte/toon: overslaan
 
   doel="$OUTDIR/$naam.wav"
   if [[ "$FORCE" != "1" && -f "$doel" ]]; then
@@ -88,7 +89,7 @@ sort -u -o "$MISSING" "$MISSING"
 chown -R asterisk:asterisk "$OUTDIR" 2>/dev/null || true
 
 echo
-echo "Klaar met stem $VOICE: $ok gemaakt, $skip overgeslagen (bestond al), $fail fouten."
+echo "Klaar met stem $VOICE: $ok gemaakt, $skip overgeslagen (bestond al of stilte/toon), $fail fouten."
 if [[ -s "$MISSING" ]]; then
   echo "$(wc -l < "$MISSING") standaardprompts hebben nog geen Nederlandse tekst -> $MISSING"
 else
