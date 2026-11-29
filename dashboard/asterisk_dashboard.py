@@ -343,7 +343,6 @@ class Dashboard:
         peers = [p for p in peers if p["name"] not in self.trunks]
         peers.sort(key=lambda p: (self.order.get(p["name"], 10_000), p["label"].lower()))
 
-        vm_total = None
         if self.vm_enabled:
             boxes = {}
             try:
@@ -360,12 +359,8 @@ class Dashboard:
             except AMIError:
                 pass  # app_voicemail niet geladen
             if boxes:
-                vm_total = 0
                 for p in peers:
-                    vm = boxes.get(self.mailbox_for(p["name"]))
-                    p["vm"] = vm
-                    if vm:
-                        vm_total += vm["new"]
+                    p["vm"] = boxes.get(self.mailbox_for(p["name"]))
                 for k, v in boxes.items():
                     self.vm_new.setdefault(k, v["new"])
 
@@ -438,7 +433,6 @@ class Dashboard:
                 "current_calls": int(status.get("CoreCurrentCalls", "0") or 0),
                 "channels": len(chans),
             },
-            "vm_total": vm_total,
             "peers": peers, "registrations": regs, "calls": calls, "events": list(self.events),
         }
 
@@ -625,7 +619,6 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu
     <div class="stat"><b id="s-online">–</b><span>Toestellen online</span></div>
     <div class="stat"><b id="s-calls">–</b><span>Actieve gesprekken</span></div>
     <div class="stat"><b id="s-trunks">–</b><span>Trunks in orde</span></div>
-    <div class="stat" id="t-vm" style="display:none"><b id="s-vm">–</b><span>Nieuwe voicemail</span></div>
     <div class="stat"><b id="s-uptime">–</b><span>Uptime</span></div>
   </div>
   <div class="cols">
@@ -666,8 +659,6 @@ function render(){
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
       ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}</div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
-
-  if(s.vm_total!=null){$('t-vm').style.display='';$('s-vm').textContent=s.vm_total}else{$('t-vm').style.display='none'}
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;
