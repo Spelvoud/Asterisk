@@ -586,6 +586,8 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu
 .cols{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
 .stack{display:grid;gap:18px}
 @media(max-width:860px){.cols{grid-template-columns:1fr}}
+main>*,.cols>*,.stack>*,.stats>*{min-width:0}
+@media(max-width:420px){main{padding:12px;gap:12px}header{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat b{font-size:22px}section{padding:14px}.peers{grid-template-columns:1fr}#calls .grow>div:first-child{white-space:normal}}
 .peers{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .peer{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
 .peer.incall{border-color:var(--call)}
