@@ -4,7 +4,7 @@
 #  in één stem, als 8 kHz mono WAV.
 #
 #  Gebruik:
-#    export DEEPGRAM_API_KEY="jouw-key"
+#    echo "jouw-key" > deepgram.key && chmod 600 deepgram.key   # eenmalig
 #    bash maak_prompts.sh                 # alleen ontbrekende bestanden
 #    FORCE=1 bash maak_prompts.sh         # alles opnieuw (bv. andere stem)
 #    VOICE=flux-bram-nl bash maak_prompts.sh
@@ -26,7 +26,13 @@ PROMPTS="$SCRIPTDIR/nl-prompts.txt"
 MISSING="$SCRIPTDIR/ontbrekend.txt"
 FORCE="${FORCE:-0}"
 
-: "${DEEPGRAM_API_KEY:?Zet eerst DEEPGRAM_API_KEY}"
+# API-key: uit de omgeving, of anders uit deepgram.key naast dit script
+# (dat bestand staat in .gitignore en komt dus niet in Git).
+KEYFILE="$SCRIPTDIR/deepgram.key"
+if [[ -z "${DEEPGRAM_API_KEY:-}" && -f "$KEYFILE" ]]; then
+  DEEPGRAM_API_KEY="$(tr -d '[:space:]' < "$KEYFILE")"
+fi
+: "${DEEPGRAM_API_KEY:?Zet je key in $KEYFILE of exporteer DEEPGRAM_API_KEY}"
 [[ -f "$PROMPTS" ]] || { echo "Niet gevonden: $PROMPTS"; exit 1; }
 
 TMP="$(mktemp -d)"

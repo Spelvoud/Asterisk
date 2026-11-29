@@ -23,7 +23,7 @@ In `extensions.conf`: `#include extensions_wakeup.conf`. Zet daarnaast `include 
 
 ## Gebruik
 ```bash
-export DEEPGRAM_API_KEY="..."
+echo "jouw-key" > deepgram.key && chmod 600 deepgram.key   # eenmalig, staat in .gitignore
 bash maak_prompts.sh
 VOICE=flux-bram-nl FORCE=1 bash maak_prompts.sh   # alles opnieuw met andere stem
 asterisk -rx "dialplan reload"
