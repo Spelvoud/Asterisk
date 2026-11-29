@@ -189,6 +189,11 @@ class Dashboard:
         user = cfg.get("web", "username", fallback="")
         pw = os.environ.get("DASHBOARD_PASSWORD") or cfg.get("web", "password", fallback="")
         self.auth = ("Basic " + base64.b64encode(f"{user}:{pw}".encode()).decode()) if pw else None
+        # Voicemail: mailbox per toestel = <peer>@<context>, tenzij anders in [mailboxes]
+        self.vm_enabled = cfg.getboolean("voicemail", "enabled", fallback=True)
+        self.vm_context = cfg.get("voicemail", "context", fallback="default")
+        self.mailboxes = {k: v.strip() for k, v in cfg["mailboxes"].items()} if cfg.has_section("mailboxes") else {}
+        self.vm_new = {}
         self.descriptions = {}
         self.events = deque(maxlen=60)
         self.snapshot = None
@@ -199,6 +204,17 @@ class Dashboard:
     # ---------- labels ----------
     def label(self, peer):
         return self.names.get(peer) or self.descriptions.get(peer) or peer
+
+    def mailbox_for(self, peer):
+        mb = self.mailboxes.get(peer) or f"{peer}@{self.vm_context}"
+        return (mb if "@" in mb else f"{mb}@default").lower()
+
+    def peer_for_mailbox(self, mailbox):
+        mb = mailbox.lower() if "@" in mailbox else f"{mailbox}@default".lower()
+        for peer in list(self.names) + list(self.mailboxes):
+            if self.mailbox_for(peer) == mb:
+                return peer
+        return mb.split("@", 1)[0]
 
     def chan_label(self, channel, cid_name=None, cid_num=None):
         m = CHAN_RE.match(channel or "")
@@ -250,6 +266,17 @@ class Dashboard:
                 who = self.chan_label(ch, msg.get("CallerIDName"), msg.get("CallerIDNum"))
                 cause = msg.get("Cause-txt", "")
                 self.add_event("info", f"{who} opgehangen" + (f" ({cause})" if cause else ""))
+        elif ev == "MessageWaiting" and self.vm_enabled:
+            mb = msg.get("Mailbox", "").lower()
+            try:
+                new = int(msg.get("New", "0") or 0)
+            except ValueError:
+                new = 0
+            prev = self.vm_new.get(mb)
+            self.vm_new[mb] = new
+            if prev is not None and new > prev:
+                who = self.label(self.peer_for_mailbox(mb))
+                self.add_event("vm", f"Nieuw voicemailbericht voor {who} ({new} nieuw)")
         elif ev == "Reload":
             self.add_event("info", f"Configuratie herladen {msg.get('Module', '')}".strip())
         else:
@@ -315,6 +342,32 @@ class Dashboard:
         trunk_peers = [p for p in peers if p["name"] in self.trunks]
         peers = [p for p in peers if p["name"] not in self.trunks]
         peers.sort(key=lambda p: (self.order.get(p["name"], 10_000), p["label"].lower()))
+
+        vm_total = None
+        if self.vm_enabled:
+            boxes = {}
+            try:
+                _, ents = await ami.action("VoicemailUsersList")
+                for e in ents:
+                    if e.get("Event") != "VoicemailUserEntry":
+                        continue
+                    key = f"{e.get('VoiceMailbox', '')}@{e.get('VMContext', 'default')}".lower()
+                    try:
+                        boxes[key] = {"new": int(e.get("NewMessageCount", "0") or 0),
+                                      "old": int(e.get("OldMessageCount", "0") or 0)}
+                    except ValueError:
+                        pass
+            except AMIError:
+                pass  # app_voicemail niet geladen
+            if boxes:
+                vm_total = 0
+                for p in peers:
+                    vm = boxes.get(self.mailbox_for(p["name"]))
+                    p["vm"] = vm
+                    if vm:
+                        vm_total += vm["new"]
+                for k, v in boxes.items():
+                    self.vm_new.setdefault(k, v["new"])
 
         try:
             _, ents = await ami.action("SIPshowregistry")
@@ -385,6 +438,7 @@ class Dashboard:
                 "current_calls": int(status.get("CoreCurrentCalls", "0") or 0),
                 "channels": len(chans),
             },
+            "vm_total": vm_total,
             "peers": peers, "registrations": regs, "calls": calls, "events": list(self.events),
         }
 
@@ -525,7 +579,7 @@ h1{font-size:19px;margin:0;font-weight:650}
 .pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--off);flex:none}
 .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.call{background:var(--call)}
-.dot.info{background:var(--mute)}
+.dot.info{background:var(--mute)}.dot.vm{background:var(--warn)}
 .pulse{animation:p 2s infinite}@keyframes p{50%{opacity:.35}}
 main{padding:20px;display:grid;gap:18px;max-width:1200px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -546,6 +600,9 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu
 .top span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meta{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
 .badge{font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--call) 18%,transparent);color:var(--call);margin-left:auto;font-weight:600;white-space:nowrap}
+.badge.vm{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.badge+.badge{margin-left:4px}
+.vmline{font-size:12.5px;color:var(--mute)}.vmline b{color:var(--warn)}
 .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:2px}
 .grow{flex:1;min-width:0}.grow>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -568,6 +625,7 @@ h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu
     <div class="stat"><b id="s-online">–</b><span>Toestellen online</span></div>
     <div class="stat"><b id="s-calls">–</b><span>Actieve gesprekken</span></div>
     <div class="stat"><b id="s-trunks">–</b><span>Trunks in orde</span></div>
+    <div class="stat" id="t-vm" style="display:none"><b id="s-vm">–</b><span>Nieuwe voicemail</span></div>
     <div class="stat"><b id="s-uptime">–</b><span>Uptime</span></div>
   </div>
   <div class="cols">
@@ -604,9 +662,12 @@ function render(){
   $('s-online').textContent=peers.length?`${on}/${peers.length}`:'–';
   $('peers').innerHTML=peers.length?peers.map(p=>{const[d,t]=STATE[p.state]||['',p.status];
     return `<div class="peer ${p.state}${p.in_call?' incall':''}" title="${esc(p.status)}">
-      <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}</div>
+      <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}${p.vm&&p.vm.new?`<span class="badge vm">✉ ${p.vm.new}</span>`:''}</div>
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
-      ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}</div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+      ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
+      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}</div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+
+  if(s.vm_total!=null){$('t-vm').style.display='';$('s-vm').textContent=s.vm_total}else{$('t-vm').style.display='none'}
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;

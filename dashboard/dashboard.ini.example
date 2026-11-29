@@ -33,3 +33,14 @@ hide =
 203 = Irven
 204 = Maud
 205 = Kantoor
+
+[voicemail]
+; Aantal voicemailberichten per toestel tonen (via app_voicemail)
+enabled = yes
+; Standaard is de mailbox van toestel 201 gelijk aan 201@<context>
+context = default
+
+[mailboxes]
+; Alleen nodig als de mailbox van een toestel anders heet dan het toestel zelf:
+; peernaam = mailbox@context
+; 201 = 201@default

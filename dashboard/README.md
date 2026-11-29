@@ -4,6 +4,7 @@ Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk
 
 - **Toestellen**: online, niet aangemeld, onbereikbaar of vertraagd, met latency, IP-adres en of het toestel in gesprek is (chan_sip en PJSIP)
 - **Actieve gesprekken**: wie met wie belt, met een lopende teller, plus bellers die in het keuzemenu (IVR), de wachtrij of de voicemail zitten
+- **Voicemail per toestel**: aantal nieuwe en oude berichten, totaal nieuwe berichten bovenaan, en een melding in het logboek zodra er een nieuw bericht binnenkomt. Standaard hoort bij toestel `201` de mailbox `201@default`; wijkt dat af, zet het dan onder `[mailboxes]` in de config
 - **Trunks en registraties** bij je provider
 - **Gebeurtenissen**: aan- en afmelden, wie wie belt, opnemen, ophangen en herladen
 - **Uptime**, Asterisk-versie en systeemnaam
