@@ -13,6 +13,31 @@ custom/kantoor-gesloten: Het kantoor is op werkdagen bereikbaar van half negen t
 custom/avond: Na acht uur 's avonds verbinden we u door met de huiskamer.
 
 # =====================================================================
+#  Wekoproep (*77 / *78) - wakeup.py
+# =====================================================================
+custom/wakeup-enter-time: Voer de wektijd in met vier cijfers. Bijvoorbeeld nul, zeven, drie, nul voor half acht.
+custom/wakeup-invalid: Dat is geen geldige tijd.
+custom/wakeup-you-will-be-woken: Je wordt gewekt
+custom/wakeup-today: vandaag
+custom/wakeup-tomorrow: morgen
+custom/wakeup-at: om
+custom/wakeup-hour: uur
+custom/wakeup-confirm: Druk 1 om te bevestigen, of 2 om een andere tijd in te voeren.
+custom/wakeup-confirmed: Je wekoproep is ingesteld.
+custom/wakeup-not-set: Er is geen wekoproep ingesteld.
+custom/wakeup-existing: Er staat een wekoproep voor
+custom/wakeup-will-replace: Een nieuwe tijd vervangt deze.
+custom/wakeup-none: Je hebt geen wekoproep ingesteld.
+custom/wakeup-cancel-confirm: Druk 1 om deze wekoproep te annuleren.
+custom/wakeup-cancelled: Je wekoproep is geannuleerd.
+custom/wakeup-goodmorning: Goedemorgen! Dit is je wekoproep.
+custom/wakeup-time-now: Het is nu
+custom/wakeup-menu: Druk 1 om tien minuten te snoozen, of 2 als je wakker bent.
+custom/wakeup-snoozed: Prima, over tien minuten bel ik je terug.
+custom/wakeup-no-more-snooze: Snoozen kan niet meer. Tijd om op te staan!
+custom/wakeup-have-a-nice-day: Fijne dag!
+
+# =====================================================================
 #  Algemeen
 # =====================================================================
 option-is-invalid: Dat is geen geldige keuze.
