@@ -177,6 +177,84 @@ def to_epoch(d, t):
         return None
 
 
+# --------------------------------------------------------------------------- #
+# Toestelherkenning op basis van de User-Agent
+# --------------------------------------------------------------------------- #
+
+SOFTPHONES = ("zoiper", "linphone", "groundwire", "acrobits", "microsip", "bria", "x-lite",
+              "sipnetic", "csipsimple", "3cx", "telephone", "blink", "jitsi", "baresip", "sipdroid")
+
+
+def classify_device(ua):
+    """Geeft (leesbare modelnaam, icoontype) voor een User-Agent of modelnaam.
+    Icoontypes: video, desk, dect, soft, ata."""
+    raw = (ua or "").strip()
+    if not raw:
+        return "", "desk"
+    low = raw.lower()
+
+    def first(rx):
+        m = re.search(rx, raw, re.I)
+        return m.group(1) if m else ""
+
+    # Cisco: "Cisco-CP8865/14.2.1", "Cisco-CP-7841-3PCC/11.3", "Cisco/SPA504G-7.6.2"
+    if low.startswith("cisco") or "cisco" in low:
+        mdl = (first(r"CP-?(\d{4}[A-Z]*)") or first(r"Cisco[ -]?(\d{4}[A-Z]*)")
+               or first(r"(SPA\d+[A-Z]*)") or first(r"(ATA\d+)"))
+        if mdl.upper().startswith("ATA") or re.match(r"SPA(1|2)\d\d", mdl, re.I):
+            return f"Cisco {mdl.upper()}", "ata"
+        if mdl.startswith(("8845", "8865", "8875", "9861", "9871")):
+            return f"Cisco {mdl}", "video"
+        if mdl.startswith(("6825", "6823")):
+            return f"Cisco {mdl}", "dect"
+        return (f"Cisco {mdl}" if mdl else "Cisco"), "desk"
+    # Yealink: "Yealink SIP-T48S 66.86.0.15", "Yealink SIP-W60B 77.85.0.20", "Yealink VP59 91.x"
+    if "yealink" in low:
+        mdl = first(r"(?:SIP-)?((?:T|W|VP|CP|MP|W)\d+[A-Z]*)")
+        if re.match(r"W\d", mdl, re.I):
+            kind = "dect"
+        elif re.match(r"VP|T58|MP58", mdl, re.I):
+            kind = "video"
+        else:
+            kind = "desk"
+        return (f"Yealink {mdl.upper()}" if mdl else "Yealink"), kind
+    # Gigaset: "Gigaset N510 IP PRO/42.250", "Gigaset N870 IP PRO/..."
+    if "gigaset" in low:
+        mdl = first(r"Gigaset\s+([A-Z]?\d+[A-Z ]*?)(?:/|$| IP)")
+        return (f"Gigaset {mdl.strip()}" if mdl else "Gigaset"), "dect"
+    # Snom: "snom D785/10.1.x", "snom M300/..."
+    if low.startswith("snom"):
+        mdl = first(r"snom\s*([A-Z]?\d+[A-Z]*)")
+        return (f"Snom {mdl}" if mdl else "Snom"), ("dect" if mdl.upper().startswith("M") else "desk")
+    # Grandstream: "Grandstream GXP2170 1.0.x", "Grandstream DP750", "Grandstream HT802"
+    if "grandstream" in low:
+        mdl = first(r"Grandstream\s+([A-Z]+\d+[A-Z]*)")
+        kind = "dect" if mdl.upper().startswith(("DP", "WP")) else "ata" if mdl.upper().startswith(("HT", "GXW")) \
+            else "video" if mdl.upper().startswith(("GXV", "GVC")) else "desk"
+        return (f"Grandstream {mdl.upper()}" if mdl else "Grandstream"), kind
+    # Polycom: "PolycomVVX-VVX_450-UA/6.x"
+    if "polycom" in low or "poly/" in low:
+        mdl = first(r"VVX_(\d+)") or first(r"(CCX\s?\d+)")
+        return (f"Polycom VVX {mdl}" if mdl.isdigit() else f"Polycom {mdl}" if mdl else "Polycom"), "desk"
+    # Fanvil: "Fanvil X6U 2.x"
+    if "fanvil" in low:
+        mdl = first(r"Fanvil\s+([A-Z]+\d+[A-Z]*)")
+        return (f"Fanvil {mdl}" if mdl else "Fanvil"), ("video" if mdl.upper().startswith("I") else "desk")
+    # AVM Fritz!Box (als SIP-client/ATA)
+    if "fritz" in low or low.startswith("avm"):
+        return "FRITZ!Box", "ata"
+    # Softphones ("Z 5.6.1 v2.10..." is Zoiper 5)
+    if re.match(r"Z \d", raw):
+        return "Zoiper", "soft"
+    for sp in SOFTPHONES:
+        if sp in low:
+            name = re.split(r"[/ ]", raw)[0]
+            return name, "soft"
+    # Onbekend: neem het deel vóór het versienummer
+    name = re.split(r"/|\s+v?\d", raw)[0].strip() or raw
+    return name[:40], "desk"
+
+
 class Dashboard:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -194,6 +272,10 @@ class Dashboard:
         self.vm_context = cfg.get("voicemail", "context", fallback="default")
         self.mailboxes = {k: v.strip() for k, v in cfg["mailboxes"].items()} if cfg.has_section("mailboxes") else {}
         self.vm_new = {}
+        # Toestelmodel: handmatig via [models], anders automatisch uit de User-Agent
+        self.models = {k: v.strip() for k, v in cfg["models"].items()} if cfg.has_section("models") else {}
+        self.ua_cache = {}   # peer -> (useragent, tijdstip)
+        self.ua_ttl = 900
         self.descriptions = {}
         self.events = deque(maxlen=60)
         self.snapshot = None
@@ -240,6 +322,8 @@ class Dashboard:
             nl = {"Registered": "aangemeld", "Unregistered": "afgemeld", "Reachable": "bereikbaar",
                   "Unreachable": "onbereikbaar", "Lagged": "vertraagd", "Rejected": "geweigerd"}.get(st, st)
             kind = "ok" if st in ("Registered", "Reachable") else "warn" if st == "Lagged" else "bad"
+            if st in ("Registered", "Unregistered"):
+                self.ua_cache.pop(peer, None)
             self.add_event(kind, f"{self.label(peer)} {nl}")
         elif ev == "ContactStatus":
             st = msg.get("ContactStatus", "")
@@ -304,7 +388,7 @@ class Dashboard:
             state = "offline"
         if e.get("Description"):
             self.descriptions[name] = e["Description"]
-        return {"tech": "SIP", "name": name, "label": self.label(name), "state": state,
+        return {"tech": "SIP", "name": name, "label": self.label(name), "model": "", "icon": "desk", "state": state,
                 "status": raw, "latency": lat, "ip": ip, "in_call": ("SIP", name) in busy}
 
     def _pjsip_ep(self, e, busy):
@@ -312,8 +396,41 @@ class Dashboard:
         ds = e.get("DeviceState", "")
         state = "offline" if ds in ("Unavailable", "Invalid", "") else "ok"
         in_call = ("PJSIP", name) in busy or ds in ("In use", "Busy", "Ringing", "Ring+Inuse", "On Hold")
-        return {"tech": "PJSIP", "name": name, "label": self.label(name), "state": state,
+        return {"tech": "PJSIP", "name": name, "label": self.label(name), "model": "", "icon": "desk", "state": state,
                 "status": ds, "latency": None, "ip": "", "in_call": in_call}
+
+    async def update_models(self, ami, peers):
+        """Vult per toestel 'model' en 'icon' in. User-Agents worden gecachet."""
+        now = time.time()
+        if any(p["tech"] == "PJSIP" for p in peers):
+            try:
+                _, ents = await ami.action("PJSIPShowContacts")
+                for e in ents:
+                    ep, ua = e.get("Endpoint") or "", e.get("UserAgent") or ""
+                    if ep and ua:
+                        self.ua_cache[ep] = (ua, now)
+            except AMIError:
+                pass
+        for p in peers:
+            name = p["name"]
+            if p["tech"] != "SIP" or name in self.models or name in self.trunks:
+                continue
+            if p["state"] not in ("ok", "warn"):
+                continue
+            cached = self.ua_cache.get(name)
+            if cached and now - cached[1] < self.ua_ttl:
+                continue
+            try:
+                info, _ = await ami.action("SIPshowpeer", Peer=name)
+                self.ua_cache[name] = (info.get("SIP-Useragent", "") or "", now)
+            except AMIError:
+                self.ua_cache[name] = ("", now)
+        for p in peers:
+            src = self.models.get(p["name"]) or self.ua_cache.get(p["name"], ("", 0))[0]
+            model, icon = classify_device(src)
+            if p["name"] in self.models:
+                model = self.models[p["name"]]
+            p["model"], p["icon"], p["useragent"] = model, icon, self.ua_cache.get(p["name"], ("", 0))[0]
 
     async def build_snapshot(self, ami):
         settings, _ = await ami.action("CoreSettings")
@@ -339,6 +456,7 @@ class Dashboard:
         except AMIError:
             pass  # PJSIP niet geladen
         peers = [p for p in peers if p["name"] not in self.hidden]
+        await self.update_models(ami, peers)
         trunk_peers = [p for p in peers if p["name"] in self.trunks]
         peers = [p for p in peers if p["name"] not in self.trunks]
         peers.sort(key=lambda p: (self.order.get(p["name"], 10_000), p["label"].lower()))
@@ -591,6 +709,11 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
 .peers{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .peer{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
 .peer.incall{border-color:var(--call)}
+.peer{grid-template-columns:44px 1fr;column-gap:10px;align-items:start}
+.peer>.info{display:grid;gap:2px;min-width:0}
+.dev{width:44px;height:44px;color:var(--mute)}
+.peer.ok .dev{color:var(--ok)}.peer.warn .dev{color:var(--warn)}.peer.down .dev{color:var(--bad)}.peer.incall .dev{color:var(--call)}
+.model{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .peer.offline,.peer.down{opacity:.75}
 .top{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
 .top span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -639,6 +762,15 @@ const pad=n=>String(n).padStart(2,'0');
 const fmtDur=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):m)+':'+pad(s%60)};
 const fmtUp=s=>{if(s==null||isNaN(s))return'–';s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d}d ${h}u`:h?`${h}u ${m}m`:`${m}m`};
 const fmtTime=t=>new Date(t*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const SVG=b=>`<svg class="dev" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`;
+const KEYS='<path d="M20 32h1.5M24 32h1.5M28 32h1.5M32 32h1.5" stroke-width="2.4"/>';
+const ICONS={
+  video:SVG('<rect x="4" y="13" width="8" height="25" rx="3.5"/><path d="M15 38h25l-2-24H17z"/><rect x="19" y="16.5" width="17" height="11" rx="1.5" fill="currentColor" fill-opacity=".15"/><rect x="24.5" y="7" width="6" height="5" rx="1.5"/><circle cx="27.5" cy="9.5" r=".8" fill="currentColor"/>'+KEYS),
+  desk:SVG('<rect x="4" y="11" width="8" height="27" rx="3.5"/><path d="M15 38h25l-2-27H17z"/><rect x="19" y="14.5" width="17" height="10" rx="1.5" fill="currentColor" fill-opacity=".15"/>'+KEYS),
+  dect:SVG('<rect x="9" y="4" width="13" height="30" rx="3"/><rect x="11.5" y="8" width="8" height="7" rx="1" fill="currentColor" fill-opacity=".15"/><path d="M12.5 20h1.5M17 20h1.5M12.5 24h1.5M17 24h1.5M12.5 28h1.5M17 28h1.5" stroke-width="2.2"/><path d="M5 40h22l-2-7H7z"/><path d="M30 26c2.5 1.5 2.5 6 0 7.5M34 23c4.5 3 4.5 10.5 0 13.5"/>'),
+  soft:SVG('<rect x="12" y="4" width="20" height="36" rx="4"/><path d="M19.5 8h5"/><path d="M17.5 23.5c0-3 2-4 2.6-4l1.4 3-1.6 1c.7 1.6 1.7 2.6 3.2 3.2l1-1.6 3 1.4c0 .6-1 2.6-4 2.6-3.6 0-5.6-2-5.6-5.6z" fill="currentColor" fill-opacity=".15"/>'),
+  ata:SVG('<rect x="4" y="15" width="36" height="16" rx="3"/><circle cx="10" cy="23" r="1.4" fill="currentColor"/><circle cx="15" cy="23" r="1.4" fill="currentColor"/><rect x="24" y="20" width="5" height="6" rx="1"/><rect x="32" y="20" width="5" height="6" rx="1"/><path d="M26.5 31v4c0 2-1 3-3 3h-6"/>'),
+};
 const STATE={ok:['ok','Online'],warn:['warn','Vertraagd'],down:['bad','Onbereikbaar'],offline:['','Niet aangemeld']};
 let snap=null,recv=0,offset=0,linkUp=false;
 
@@ -656,11 +788,11 @@ function render(){
   const peers=s.peers||[],on=peers.filter(p=>p.state==='ok'||p.state==='warn').length;
   $('s-online').textContent=peers.length?`${on}/${peers.length}`:'–';
   $('peers').innerHTML=peers.length?peers.map(p=>{const[d,t]=STATE[p.state]||['',p.status];
-    return `<div class="peer ${p.state}${p.in_call?' incall':''}" title="${esc(p.status)}">
+    return `<div class="peer ${p.state}${p.in_call?' incall':''}" title="${esc(p.useragent||p.status)}">${ICONS[p.icon]||ICONS.desk}<div class="info">
       <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}${p.vm&&p.vm.new?`<span class="badge vm">✉ ${p.vm.new}</span>`:''}</div>
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
-      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}</div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;

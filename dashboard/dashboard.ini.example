@@ -44,3 +44,9 @@ context = default
 ; Alleen nodig als de mailbox van een toestel anders heet dan het toestel zelf:
 ; peernaam = mailbox@context
 ; 201 = 201@default
+
+[models]
+; Het toestelmodel wordt automatisch herkend uit de User-Agent (bijv. Cisco 8865,
+; Yealink T48S, Yealink W60B, Gigaset, Snom, Grandstream, Zoiper, Linphone).
+; Alleen invullen als je de naam wilt overschrijven of als herkenning niet lukt:
+; 201 = Cisco 8865
