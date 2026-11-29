@@ -29,3 +29,6 @@ VOICE=flux-bram-nl FORCE=1 bash maak_prompts.sh   # alles opnieuw met andere ste
 asterisk -rx "dialplan reload"
 ```
 Zet `language=nl` in `[general]` van `sip.conf`.
+
+## Statusdashboard
+In `dashboard/` staat een live webdashboard (toestellen, gesprekken, trunks, gebeurtenissen) via de Asterisk Manager Interface. Zie `dashboard/README.md`. Je ingevulde `dashboard/dashboard.ini` staat in `.gitignore`.

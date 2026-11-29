@@ -1,0 +1,87 @@
+# Asterisk status dashboard
+
+Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk Manager Interface (AMI) en laat het volgende zien:
+
+- **Toestellen**: online, niet aangemeld, onbereikbaar of vertraagd, met latency, IP-adres en of het toestel in gesprek is (chan_sip en PJSIP)
+- **Actieve gesprekken**: wie met wie belt, met een lopende teller, plus bellers die in het keuzemenu (IVR), de wachtrij of de voicemail zitten
+- **Trunks en registraties** bij je provider
+- **Gebeurtenissen**: aan- en afmelden, wie wie belt, opnemen, ophangen en herladen
+- **Uptime**, Asterisk-versie en systeemnaam
+
+Updates gaan direct naar de browser (Server-Sent Events). De pagina werkt ook op je telefoon en volgt licht of donker thema.
+Je hebt alleen Python 3.8+ nodig. Er hoeft niets met pip geïnstalleerd te worden.
+
+## 1. AMI-gebruiker aanmaken
+
+In `/etc/asterisk/manager.conf`:
+
+```ini
+[general]
+enabled = yes
+port = 5038
+bindaddr = 127.0.0.1        ; alleen lokaal, als het dashboard op dezelfde machine draait
+
+[dashboard]
+secret = een-lang-willekeurig-wachtwoord
+deny = 0.0.0.0/0.0.0.0
+permit = 127.0.0.1/255.255.255.255
+read = system,call,reporting
+write = system,reporting
+```
+
+Laad het daarna opnieuw met `asterisk -rx "manager reload"`.
+
+De rechten zijn bewust beperkt: zonder `originate` en `command` kan het dashboard geen gesprekken opzetten en geen CLI-commando's uitvoeren.
+Draait het dashboard op een andere machine? Pas dan `bindaddr` en `permit` aan.
+
+## 2. Installeren
+
+```bash
+sudo mkdir -p /opt/asterisk-dashboard
+sudo cp asterisk_dashboard.py /opt/asterisk-dashboard/
+sudo cp dashboard.ini.example /etc/asterisk-dashboard.ini
+sudo chown root:asterisk /etc/asterisk-dashboard.ini && sudo chmod 640 /etc/asterisk-dashboard.ini
+sudo nano /etc/asterisk-dashboard.ini     # secret, wachtwoord, namen en trunks invullen
+```
+
+Eerst handmatig testen:
+
+```bash
+python3 /opt/asterisk-dashboard/asterisk_dashboard.py -c /etc/asterisk-dashboard.ini -v
+```
+
+Open daarna `http://<ip-van-je-pbx>:8099/`.
+
+## 3. Als dienst laten draaien
+
+```bash
+sudo cp asterisk-dashboard.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now asterisk-dashboard
+journalctl -u asterisk-dashboard -f
+```
+
+## Configuratie
+
+| Sectie | Sleutel | Betekenis |
+|---|---|---|
+| `[ami]` | `host`, `port`, `username`, `secret` | AMI-verbinding (`secret` mag ook via `AMI_SECRET`) |
+| `[web]` | `listen`, `port` | Waar het dashboard luistert (standaard poort 8099) |
+| `[web]` | `username`, `password` | Basic-auth (wachtwoord mag ook via `DASHBOARD_PASSWORD`) |
+| `[web]` | `trunks` | Peers die trunks zijn; die verschijnen in de trunksectie |
+| `[web]` | `hide` | Peers die je niet wilt zien |
+| `[web]` | `poll_interval` | Seconden tussen volledige verversingen |
+| `[names]` | `peer = Naam` | Weergavenamen; de volgorde bepaalt de volgorde op het scherm |
+
+## Endpoints
+
+- `/`: het dashboard
+- `/api/status`: de huidige status als JSON (handig voor Home Assistant)
+- `/api/stream`: live updates (SSE)
+- `/healthz`: geeft `ok` of `asterisk-offline` terug
+
+## Beveiliging
+
+Basic-auth over gewone HTTP is prima binnen je thuisnetwerk.
+Wil je het dashboard van buitenaf bereiken? Zet het dan achter een reverse proxy met HTTPS (Caddy of nginx), of gebruik een VPN zoals Tailscale of WireGuard.
+Bij nginx moet je `proxy_buffering off;` zetten voor `/api/stream`.

@@ -1,0 +1,35 @@
+; Configuratie voor asterisk_dashboard.py
+; Kopieer naar dashboard.ini en pas aan.
+
+[ami]
+host = 127.0.0.1
+port = 5038
+username = dashboard
+; Mag ook via de omgevingsvariabele AMI_SECRET
+secret = verander-mij
+
+[web]
+; 0.0.0.0 = bereikbaar vanaf je hele netwerk (bijv. je telefoon); 127.0.0.1 = alleen lokaal
+listen = 0.0.0.0
+port = 8099
+; Basic-auth. Laat password leeg om zonder wachtwoord te draaien (niet aanbevolen).
+; Wachtwoord mag ook via DASHBOARD_PASSWORD.
+username = michiel
+password = kies-een-wachtwoord
+title = Telefooncentrale
+; Seconden tussen volledige verversingen (events zorgen daarnaast voor directe updates)
+poll_interval = 5
+; Peers die trunks zijn (naar je provider); die komen in de trunksectie i.p.v. bij de toestellen
+trunks =
+; Peers die je niet wilt zien, kommagescheiden
+hide =
+
+[names]
+; peernaam (zoals in sip.conf / pjsip.conf) = weergavenaam
+; De volgorde hier bepaalt ook de volgorde op het dashboard.
+; Zelfde toestellen als in extensions_ivr.conf — pas aan als je peers anders heten:
+201 = Michiel / huiskamer
+202 = Berbel
+203 = Irven
+204 = Maud
+205 = Kantoor

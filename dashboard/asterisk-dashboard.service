@@ -1,0 +1,17 @@
+[Unit]
+Description=Asterisk status dashboard
+After=network-online.target asterisk.service
+Wants=network-online.target
+
+[Service]
+User=asterisk
+ExecStart=/usr/bin/python3 /opt/asterisk-dashboard/asterisk_dashboard.py -c /etc/asterisk-dashboard.ini
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
