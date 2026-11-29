@@ -50,3 +50,10 @@ context = default
 ; Yealink T48S, Yealink W60B, Gigaset, Snom, Grandstream, Zoiper, Linphone).
 ; Alleen invullen als je de naam wilt overschrijven of als herkenning niet lukt:
 ; 201 = Cisco 8865
+
+[ivr]
+; Status van het keuzemenu tonen (avondmodus, kantoor open/dicht, bellers in het menu).
+; De tijden worden uit de [globals] van extensions_ivr.conf gelezen.
+enabled = yes
+avond = AVOND_1, AVOND_2
+kantoor_open = KANTOOR_OPEN_1, KANTOOR_OPEN_2

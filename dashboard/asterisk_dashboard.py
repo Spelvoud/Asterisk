@@ -255,6 +255,88 @@ def classify_device(ua):
     return name[:40], "desk"
 
 
+# --------------------------------------------------------------------------- #
+# GotoIfTime-tijdspecificaties (tijd,weekdagen,dagen,maanden) evalueren
+# --------------------------------------------------------------------------- #
+
+_DOW = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+_DAG_NL = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
+
+
+def _in_range(val, spec, names=None, lo=None, hi=None):
+    spec = (spec or "*").strip().lower()
+    if spec == "*":
+        return True
+
+    def conv(x):
+        x = x.strip()
+        if names:
+            return names.index(x[:3])
+        return int(x)
+
+    for part in spec.split("&"):
+        if "-" in part:
+            a, b = (conv(x) for x in part.split("-", 1))
+            if (a <= b and a <= val <= b) or (a > b and (val >= a or val <= b)):
+                return True
+        elif conv(part) == val:
+            return True
+    return False
+
+
+def _in_timerange(minute, spec):
+    spec = (spec or "*").strip()
+    if spec == "*":
+        return True
+    a, _, b = spec.partition("-")
+    def mins(x):
+        h, _, m = x.strip().partition(":")
+        return int(h) * 60 + int(m or 0)
+    s, e = mins(a), mins(b or a)
+    return s <= minute <= e if s <= e else (minute >= s or minute <= e)
+
+
+def timespec_match(spec, dt):
+    """True als datetime dt valt binnen een Asterisk-tijdspecificatie."""
+    f = [x.strip() for x in (spec or "").split(",")] + ["*"] * 4
+    try:
+        return (_in_timerange(dt.hour * 60 + dt.minute, f[0])
+                and _in_range(dt.weekday(), f[1], _DOW)
+                and _in_range(dt.day, f[2])
+                and _in_range(dt.month - 1, f[3], _MON))
+    except (ValueError, IndexError):
+        return False
+
+
+def any_match(specs, dt):
+    return any(timespec_match(s, dt) for s in specs if s)
+
+
+def next_change(specs, now, limit_days=8):
+    """Eerstvolgende minuut waarop any_match(specs) omslaat, of None."""
+    from datetime import timedelta
+    cur = any_match(specs, now)
+    t = now.replace(second=0, microsecond=0)
+    for _ in range(limit_days * 24 * 60):
+        t += timedelta(minutes=1)
+        if any_match(specs, t) != cur:
+            return t
+    return None
+
+
+def fmt_moment(t, now):
+    if t is None:
+        return ""
+    d = (t.date() - now.date()).days
+    hm = t.strftime("%H:%M")
+    if d == 0:
+        return hm
+    if d == 1:
+        return f"morgen {hm}"
+    return f"{_DAG_NL[t.weekday()]} {hm}"
+
+
 class Dashboard:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -275,6 +357,14 @@ class Dashboard:
         # Toestelmodel: handmatig via [models], anders automatisch uit de User-Agent
         self.models = {k: v.strip() for k, v in cfg["models"].items()} if cfg.has_section("models") else {}
         self.ua_cache = {}   # peer -> (useragent, tijdstip)
+        # IVR-status: tijden komen uit de [globals] van de dialplan
+        self.ivr_enabled = cfg.getboolean("ivr", "enabled", fallback=True)
+        self.ivr_vars = {
+            "avond": [x.strip() for x in cfg.get("ivr", "avond", fallback="AVOND_1, AVOND_2").split(",") if x.strip()],
+            "kantoor": [x.strip() for x in cfg.get("ivr", "kantoor_open", fallback="KANTOOR_OPEN_1, KANTOOR_OPEN_2").split(",") if x.strip()],
+        }
+        self.ivr_globals = {}
+        self.ivr_globals_at = 0
         self.ua_ttl = 900
         self.descriptions = {}
         self.events = deque(maxlen=60)
@@ -362,6 +452,7 @@ class Dashboard:
                 who = self.label(self.peer_for_mailbox(mb))
                 self.add_event("vm", f"Nieuw voicemailbericht voor {who} ({new} nieuw)")
         elif ev == "Reload":
+            self.ivr_globals_at = 0   # tijden opnieuw inlezen
             self.add_event("info", f"Configuratie herladen {msg.get('Module', '')}".strip())
         else:
             return
@@ -431,6 +522,35 @@ class Dashboard:
             if p["name"] in self.models:
                 model = self.models[p["name"]]
             p["model"], p["icon"], p["useragent"] = model, icon, self.ua_cache.get(p["name"], ("", 0))[0]
+
+    async def ivr_status(self, ami, calls):
+        if not self.ivr_enabled:
+            return None
+        now_ts = time.time()
+        if now_ts - self.ivr_globals_at > 60:
+            vals = {}
+            for name in self.ivr_vars["avond"] + self.ivr_vars["kantoor"]:
+                try:
+                    resp, _ = await ami.action("Getvar", Variable=name)
+                    vals[name] = (resp.get("Value") or "").split(";")[0].strip()
+                except AMIError:
+                    vals[name] = ""
+            self.ivr_globals, self.ivr_globals_at = vals, now_ts
+        avond = [self.ivr_globals.get(n, "") for n in self.ivr_vars["avond"]]
+        kantoor = [self.ivr_globals.get(n, "") for n in self.ivr_vars["kantoor"]]
+        if not any(avond) and not any(kantoor):
+            return {"found": False}
+        now = datetime.now()
+        is_avond = any_match(avond, now)
+        is_open = any_match(kantoor, now)
+        return {
+            "found": True,
+            "mode": "avond" if is_avond else "dag",
+            "mode_until": fmt_moment(next_change(avond, now), now) if any(avond) else "",
+            "kantoor_open": is_open,
+            "kantoor_until": fmt_moment(next_change(kantoor, now), now) if any(kantoor) else "",
+            "in_menu": sum(1 for c in calls if c["status"].startswith("In keuzemenu")),
+        }
 
     async def build_snapshot(self, ami):
         settings, _ = await ami.action("CoreSettings")
@@ -551,6 +671,7 @@ class Dashboard:
                 "current_calls": int(status.get("CoreCurrentCalls", "0") or 0),
                 "channels": len(chans),
             },
+            "ivr": await self.ivr_status(ami, calls),
             "peers": peers, "registrations": regs, "calls": calls, "events": list(self.events),
         }
 
@@ -748,6 +869,7 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
   </div>
   <div class="cols">
     <div class="stack">
+      <section id="ivrsec" style="display:none"><h2>Keuzemenu (IVR)</h2><div id="ivr"></div></section>
       <section><h2>Gesprekken</h2><div id="calls"></div></section>
       <section><h2>Toestellen</h2><div class="peers" id="peers"></div></section>
       <section id="regsec"><h2>Trunks / registraties</h2><div id="regs"></div></section>
@@ -801,6 +923,19 @@ function render(){
       <div class="meta">${esc(c.status)}${c.detail?' · '+esc(c.detail):''}</div></div>
       <span class="dur" data-base="${c.duration}">${fmtDur(c.duration)}</span></div>`).join('')
     :'<div class="empty">Geen actieve gesprekken</div>';
+
+  const iv=s.ivr;
+  if(iv&&iv.found){$('ivrsec').style.display='';
+    const avond=iv.mode==='avond';
+    $('ivr').innerHTML=`<div class="row"><span class="dot ${avond?'warn':'ok'}"></span>
+        <div class="grow"><div><b>${avond?'Avondmodus':'Volledig menu'}</b></div>
+        <div class="meta">${avond?'Alle bellers gaan direct naar de huiskamer':'Bellers kiezen zelf wie ze willen spreken'}${iv.mode_until?` · tot ${esc(iv.mode_until)}`:''}</div></div></div>
+      <div class="row"><span class="dot ${iv.kantoor_open?'ok':'bad'}"></span>
+        <div class="grow"><div><b>Kantoor ${iv.kantoor_open?'open':'gesloten'}</b></div>
+        <div class="meta">${iv.kantoor_open?'Keuze 5 gaat over':'Keuze 5 gaat naar de voicemail'}${iv.kantoor_until?` · ${iv.kantoor_open?'tot':'opent'} ${esc(iv.kantoor_until)}`:''}</div></div></div>
+      <div class="row"><span class="dot ${iv.in_menu?'call':'info'}"></span>
+        <div class="grow"><div><b>${iv.in_menu?iv.in_menu+(iv.in_menu===1?' beller':' bellers')+' in het menu':'Niemand in het menu'}</b></div></div></div>`;
+  }else{$('ivrsec').style.display='none'}
 
   const regs=s.registrations||[];
   $('regsec').style.display=regs.length?'':'none';
