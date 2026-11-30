@@ -51,6 +51,12 @@ context = default
 ; Alleen invullen als je de naam wilt overschrijven of als herkenning niet lukt:
 ; 201 = Cisco 8865
 
+[dect]
+; DECT-handsets melden zich aan via het basisstation (bijv. Gigaset N510 IP PRO), dus de
+; User-Agent noemt het basisstation en niet de handset. Vul hier het handsetmodel in.
+; Per toestel afwijken kan onder [models].
+handset = Gigaset S650H PRO
+
 [ivr]
 ; Status van het keuzemenu tonen (avondmodus, kantoor open/dicht, bellers in het menu).
 ; De tijden worden uit de [globals] van extensions_ivr.conf gelezen.

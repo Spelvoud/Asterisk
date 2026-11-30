@@ -188,7 +188,7 @@ SOFTPHONES = ("zoiper", "linphone", "groundwire", "acrobits", "microsip", "bria"
 
 def classify_device(ua):
     """Geeft (leesbare modelnaam, icoontype) voor een User-Agent of modelnaam.
-    Icoontypes: video, desk, dect, soft, ata."""
+    Icoontypes: video, desk, dect, handset, soft, ata."""
     raw = (ua or "").strip()
     if not raw:
         return "", "desk"
@@ -219,10 +219,16 @@ def classify_device(ua):
         else:
             kind = "desk"
         return (f"Yealink {mdl.upper()}" if mdl else "Yealink"), kind
-    # Gigaset: "Gigaset N510 IP PRO/42.250", "Gigaset N870 IP PRO/..."
-    if "gigaset" in low:
-        mdl = first(r"Gigaset\s+([A-Z]?\d+[A-Z ]*?)(?:/|$| IP)")
-        return (f"Gigaset {mdl.strip()}" if mdl else "Gigaset"), "dect"
+    # Gigaset: "Gigaset N510 IP PRO/42.250", "N510 IP PRO/42.250" (zonder merknaam),
+    # "Gigaset N870 IP PRO/...", "C530 IP/...". Allemaal DECT; alleen Maxwell is een bureautoestel.
+    gig = re.match(r"^(?:gigaset[\s-]*)?((?:N|C|A|S|E|SL|CL|R)\d{3}[A-Z]*(?:\s+IP)?(?:\s+PRO)?)\b", raw, re.I)
+    if "gigaset" in low or (gig and re.search(r"\bIP\b", raw, re.I)):
+        if "maxwell" in low:
+            return "Gigaset Maxwell", "desk"
+        mdl = gig.group(1).upper() if gig else ""
+        if re.match(r"(?:S|SL|R|C|CL|E|A)\d{3}H\b", mdl):   # S650H PRO, R700H PRO, SL800H PRO …
+            return f"Gigaset {mdl}", "handset"
+        return (f"Gigaset {mdl}" if mdl else "Gigaset"), "dect"
     # Snom: "snom D785/10.1.x", "snom M300/..."
     if low.startswith("snom"):
         mdl = first(r"snom\s*([A-Z]?\d+[A-Z]*)")
@@ -358,6 +364,8 @@ class Dashboard:
         # Toestelmodel: handmatig via [models], anders automatisch uit de User-Agent
         self.models = {k: v.strip() for k, v in cfg["models"].items()} if cfg.has_section("models") else {}
         self.ua_cache = {}   # peer -> (useragent, tijdstip)
+        # DECT: handsets melden zich aan met de User-Agent van het basisstation (bijv. N510 IP PRO)
+        self.dect_handset = cfg.get("dect", "handset", fallback="DECT-handset").strip()
         # IVR-status: tijden komen uit de [globals] van de dialplan
         self.ivr_enabled = cfg.getboolean("ivr", "enabled", fallback=True)
         self.ivr_vars = {
@@ -508,7 +516,7 @@ class Dashboard:
                 pass
         for p in peers:
             name = p["name"]
-            if p["tech"] != "SIP" or name in self.models or name in self.trunks:
+            if p["tech"] != "SIP" or name in self.trunks:
                 continue
             if p["state"] not in ("ok", "warn"):
                 continue
@@ -521,11 +529,21 @@ class Dashboard:
             except AMIError:
                 self.ua_cache[name] = ("", now)
         for p in peers:
-            src = self.models.get(p["name"]) or self.ua_cache.get(p["name"], ("", 0))[0]
-            model, icon = classify_device(src)
+            ua = self.ua_cache.get(p["name"], ("", 0))[0]
+            ua_model, ua_icon = classify_device(ua)
+            # Gigaset N-serie (N510/N670/N720/N870 IP PRO) is een basisstation, geen toestel
+            base = ua_model if re.match(r"Gigaset N\d{3}", ua_model) else ""
             if p["name"] in self.models:
                 model = self.models[p["name"]]
-            p["model"], p["icon"], p["useragent"] = model, icon, self.ua_cache.get(p["name"], ("", 0))[0]
+                icon = classify_device(model)[1]
+            elif base:
+                model = self.dect_handset
+                icon = classify_device(model)[1]
+            else:
+                model, icon = ua_model, ua_icon
+            if base and icon in ("dect", "desk"):
+                icon = "handset"
+            p["model"], p["icon"], p["useragent"], p["via"] = model, icon, ua, base
 
     async def ivr_status(self, ami, calls):
         if not self.ivr_enabled:
@@ -881,9 +899,9 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
 .peer>.info{display:grid;gap:2px;min-width:0}
 .dev{width:44px;height:44px;color:var(--mute)}
 .peer.ok .dev{color:var(--ok)}.peer.warn .dev{color:var(--warn)}.peer.down .dev{color:var(--bad)}.peer.incall .dev{color:var(--call)}
-.model{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
 .peer.offline,.peer.down{opacity:.75}
-.top{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:600;min-width:0}
 .top span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meta{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
 .badge{font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--call) 18%,transparent);color:var(--call);margin-left:auto;font-weight:600;white-space:nowrap}
@@ -940,6 +958,7 @@ const ICONS={
   video:SVG('<rect x="4" y="13" width="8" height="25" rx="3.5"/><path d="M15 38h25l-2-24H17z"/><rect x="19" y="16.5" width="17" height="11" rx="1.5" fill="currentColor" fill-opacity=".15"/><rect x="24.5" y="7" width="6" height="5" rx="1.5"/><circle cx="27.5" cy="9.5" r=".8" fill="currentColor"/>'+KEYS),
   desk:SVG('<rect x="4" y="11" width="8" height="27" rx="3.5"/><path d="M15 38h25l-2-27H17z"/><rect x="19" y="14.5" width="17" height="10" rx="1.5" fill="currentColor" fill-opacity=".15"/>'+KEYS),
   dect:SVG('<rect x="9" y="4" width="13" height="30" rx="3"/><rect x="11.5" y="8" width="8" height="7" rx="1" fill="currentColor" fill-opacity=".15"/><path d="M12.5 20h1.5M17 20h1.5M12.5 24h1.5M17 24h1.5M12.5 28h1.5M17 28h1.5" stroke-width="2.2"/><path d="M5 40h22l-2-7H7z"/><path d="M30 26c2.5 1.5 2.5 6 0 7.5M34 23c4.5 3 4.5 10.5 0 13.5"/>'),
+  handset:SVG('<rect x="13" y="3" width="18" height="38" rx="5"/><path d="M19.5 6.8h5"/><rect x="16" y="10" width="12" height="10" rx="1.2" fill="currentColor" fill-opacity=".15"/><circle cx="22" cy="24.6" r="2"/><path d="M17.3 30h1.2M21.4 30h1.2M25.5 30h1.2M17.3 33.6h1.2M21.4 33.6h1.2M25.5 33.6h1.2M17.3 37.2h1.2M21.4 37.2h1.2M25.5 37.2h1.2" stroke-width="2.2"/>'),
   soft:SVG('<rect x="12" y="4" width="20" height="36" rx="4"/><path d="M19.5 8h5"/><path d="M17.5 23.5c0-3 2-4 2.6-4l1.4 3-1.6 1c.7 1.6 1.7 2.6 3.2 3.2l1-1.6 3 1.4c0 .6-1 2.6-4 2.6-3.6 0-5.6-2-5.6-5.6z" fill="currentColor" fill-opacity=".15"/>'),
   ata:SVG('<rect x="4" y="15" width="36" height="16" rx="3"/><circle cx="10" cy="23" r="1.4" fill="currentColor"/><circle cx="15" cy="23" r="1.4" fill="currentColor"/><rect x="24" y="20" width="5" height="6" rx="1"/><rect x="32" y="20" width="5" height="6" rx="1"/><path d="M26.5 31v4c0 2-1 3-3 3h-6"/>'),
 };
@@ -964,7 +983,7 @@ function render(){
       <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}${p.vm&&p.vm.new?`<span class="badge vm">✉ ${p.vm.new}</span>`:''}</div>
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
-      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;
