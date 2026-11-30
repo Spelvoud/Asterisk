@@ -57,3 +57,9 @@ context = default
 enabled = yes
 avond = AVOND_1, AVOND_2
 kantoor_open = KANTOOR_OPEN_1, KANTOOR_OPEN_2
+
+[wakeup]
+; Geplande wekoproepen (*77) tonen. Ze worden gelezen uit de call files die
+; wakeup.py in de outgoing-spool zet; het dashboard heeft daar leesrecht nodig.
+enabled = yes
+spool = /var/spool/asterisk/outgoing

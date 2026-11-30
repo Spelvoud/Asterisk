@@ -7,6 +7,7 @@ Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk
 - **Voicemail per toestel**: aantal nieuwe en oude berichten, en een melding in het logboek zodra er een nieuw bericht binnenkomt. Standaard hoort bij toestel `201` de mailbox `201@default`; wijkt dat af, zet het dan onder `[mailboxes]` in de config
 - **Toestelmodel met icoon**: automatisch herkend uit de User-Agent (videotoestel zoals de Cisco 8865, bureautoestel, DECT, softphone of adapter). Overschrijven kan per toestel onder `[models]`
 - **Keuzemenu (IVR)**: of het volledige menu of de avondmodus actief is en tot wanneer, of kantoor open is, en hoeveel bellers er nu in het menu zitten. De tijden komen rechtstreeks uit de `[globals]` van `extensions_ivr.conf`, dus het dashboard klopt altijd met de IVR
+- **Wekoproepen**: alle met *77 geplande wekoproepen met tijd en dag (en of het een snooze is), plus een regel "Wekker morgen 06:30" bij het toestel. Leest de call files van `wakeup.py` in `/var/spool/asterisk/outgoing`; de service draait als gebruiker `asterisk` en mag die dus lezen
 - **Trunks en registraties** bij je provider
 - **Gebeurtenissen**: aan- en afmelden, wie wie belt, opnemen, ophangen en herladen
 - **Uptime**, Asterisk-versie en systeemnaam

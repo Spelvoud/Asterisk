@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import base64
 import configparser
+import glob
 import hmac
 import json
 import logging
@@ -364,6 +365,9 @@ class Dashboard:
             "kantoor": [x.strip() for x in cfg.get("ivr", "kantoor_open", fallback="KANTOOR_OPEN_1, KANTOOR_OPEN_2").split(",") if x.strip()],
         }
         self.ivr_globals = {}
+        # Wekoproepen (*77): call files van wakeup.py in de outgoing-spool
+        self.wakeup_enabled = cfg.getboolean("wakeup", "enabled", fallback=True)
+        self.wakeup_spool = cfg.get("wakeup", "spool", fallback="/var/spool/asterisk/outgoing")
         self.ivr_globals_at = 0
         self.ua_ttl = 900
         self.descriptions = {}
@@ -552,6 +556,38 @@ class Dashboard:
             "in_menu": sum(1 for c in calls if c["status"].startswith("In keuzemenu")),
         }
 
+    def wakeups(self):
+        """Geplande wekoproepen uit de spool: [{peer, label, t, when, snoozes, active}]."""
+        if not self.wakeup_enabled:
+            return None
+        if not os.access(self.wakeup_spool, os.R_OK | os.X_OK):
+            return {"error": f"Geen leestoegang tot {self.wakeup_spool}", "items": []}
+        now = datetime.now()
+        items = []
+        for path in glob.glob(os.path.join(self.wakeup_spool, "wakeup-*.call")):
+            base = os.path.basename(path)[len("wakeup-"):-len(".call")]
+            parts = base.rsplit("-", 2)
+            if len(parts) != 3:
+                continue
+            chan = parts[0].replace("_", "/", 1)
+            peer = chan.split("/", 1)[-1]
+            try:
+                ts = os.stat(path).st_mtime
+                with open(path, errors="replace") as f:
+                    body = f.read()
+            except OSError:
+                continue
+            m = re.search(r"WAKEUP_SNOOZES=(\d+)", body)
+            snoozes = int(m.group(1)) if m else 0
+            t = datetime.fromtimestamp(ts)
+            dd = (t.date() - now.date()).days
+            day = "vandaag" if dd <= 0 else "morgen" if dd == 1 else _DAG_NL[t.weekday()]
+            items.append({"peer": peer, "label": self.label(peer), "t": ts,
+                          "when": f"{day} {t.strftime('%H:%M')}", "day": day,
+                          "time": t.strftime("%H:%M"), "snoozes": snoozes, "active": t <= now})
+        items.sort(key=lambda x: x["t"])
+        return {"error": None, "items": items}
+
     async def build_snapshot(self, ami):
         settings, _ = await ami.action("CoreSettings")
         status, _ = await ami.action("CoreStatus")
@@ -629,6 +665,16 @@ class Dashboard:
             regs.insert(0, {"name": p["label"], "tech": p["tech"], "state": st,
                             "status": txt + (f" · {p['latency']} ms" if p["latency"] is not None else "")})
 
+        # Wekoproepen per toestel
+        wk = self.wakeups()
+        if wk:
+            first = {}
+            for w in wk["items"]:
+                first.setdefault(w["peer"], w)
+            for p in peers:
+                w = first.get(p["name"])
+                p["wakeup"] = {"time": w["time"], "when": w["when"]} if w else None
+
         # Kanalen groeperen tot gesprekken (Local-kanalen overslaan)
         groups = {}
         for c in chans:
@@ -672,6 +718,7 @@ class Dashboard:
                 "channels": len(chans),
             },
             "ivr": await self.ivr_status(ami, calls),
+            "wakeups": wk,
             "peers": peers, "registrations": regs, "calls": calls, "events": list(self.events),
         }
 
@@ -842,6 +889,8 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
 .badge{font-size:11px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--call) 18%,transparent);color:var(--call);margin-left:auto;font-weight:600;white-space:nowrap}
 .badge.vm{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
 .badge+.badge{margin-left:4px}
+.wkline{font-size:12.5px;color:var(--ok)}
+.wkt{font-variant-numeric:tabular-nums;font-weight:600}
 .vmline{font-size:12.5px;color:var(--mute)}.vmline b{color:var(--warn)}
 .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:2px}
@@ -870,6 +919,7 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
   <div class="cols">
     <div class="stack">
       <section id="ivrsec" style="display:none"><h2>Keuzemenu (IVR)</h2><div id="ivr"></div></section>
+      <section id="wksec" style="display:none"><h2>Wekoproepen</h2><div id="wk"></div></section>
       <section><h2>Gesprekken</h2><div id="calls"></div></section>
       <section><h2>Toestellen</h2><div class="peers" id="peers"></div></section>
       <section id="regsec"><h2>Trunks / registraties</h2><div id="regs"></div></section>
@@ -914,7 +964,7 @@ function render(){
       <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}${p.vm&&p.vm.new?`<span class="badge vm">✉ ${p.vm.new}</span>`:''}</div>
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
-      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;
@@ -936,6 +986,16 @@ function render(){
       <div class="row"><span class="dot ${iv.in_menu?'call':'info'}"></span>
         <div class="grow"><div><b>${iv.in_menu?iv.in_menu+(iv.in_menu===1?' beller':' bellers')+' in het menu':'Niemand in het menu'}</b></div></div></div>`;
   }else{$('ivrsec').style.display='none'}
+
+  const wk=s.wakeups;
+  if(wk){$('wksec').style.display='';
+    $('wk').innerHTML=wk.error?`<div class="empty">${esc(wk.error)}</div>`
+      :wk.items.length?wk.items.map(w=>`<div class="row"><span class="dot ${w.active?'call':'ok'}"></span>
+        <div class="grow"><div><b>${esc(w.label)}</b></div>
+        <div class="meta">${w.active?'Wordt nu gebeld':esc(w.day)}${w.snoozes?` · na snooze ${w.snoozes}`:''}</div></div>
+        <span class="wkt">${esc(w.time)}</span></div>`).join('')
+      :'<div class="empty">Geen wekoproepen gepland</div>';
+  }else{$('wksec').style.display='none'}
 
   const regs=s.registrations||[];
   $('regsec').style.display=regs.length?'':'none';
