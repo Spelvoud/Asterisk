@@ -3,7 +3,7 @@
 IVR-configuratie (chan_sip) en Nederlandse spraakprompts in één stem via Deepgram Flux TTS.
 
 ## Bestanden
-- `extensions_ivr.conf` – dialplan: welkom, keuzemenu (Michiel, Berbel, Irven, Maud, kantoor), avondmodus ma–vr na 20:00 alleen huiskamer, weekend volledig bereikbaar.
+- `extensions_ivr.conf` – dialplan: welkom, keuzemenu (Michiel, Berbel, Irven, Maud, kantoor), avondmodus elke dag van 20:00 tot 07:00 alleen huiskamer; kantoor ma–vr 08:30–17:00 en in het weekend bereikbaar.
 - `maak_prompts.sh` – genereert alle prompts uit `nl-prompts.txt` als 8 kHz mono WAV in `/var/lib/asterisk/sounds/nl/` en maakt `ontbrekend.txt` met standaardprompts die nog geen NL-tekst hebben.
 - `nl-prompts.txt` – teksten, formaat `pad: tekst`.
 - `wakeup.py` + `extensions_wakeup.conf` – hotel-wekoproep (zie hieronder).
