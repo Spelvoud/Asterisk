@@ -39,6 +39,10 @@ hide =
 enabled = yes
 ; Standaard is de mailbox van toestel 201 gelijk aan 201@<context>
 context = default
+; Berichten beluisteren en downloaden via het dashboard (alleen lezen)
+playback = yes
+; Waar app_voicemail de berichten opslaat
+spool = /var/spool/asterisk/voicemail
 
 [mailboxes]
 ; Alleen nodig als de mailbox van een toestel anders heet dan het toestel zelf:

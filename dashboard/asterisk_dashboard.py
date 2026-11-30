@@ -20,7 +20,9 @@ import json
 import logging
 import os
 import re
+import shutil
 import time
+import urllib.parse
 from collections import deque
 from datetime import datetime
 
@@ -344,6 +346,34 @@ def fmt_moment(t, now):
     return f"{_DAG_NL[t.weekday()]} {hm}"
 
 
+# --------------------------------------------------------------------------- #
+# Voicemail afspelen
+# --------------------------------------------------------------------------- #
+
+VM_FOLDERS = ("INBOX", "Urgent", "Old")
+VM_FOLDER_NL = {"INBOX": "nieuw", "Urgent": "urgent", "Old": "beluisterd"}
+VM_AUDIO_EXTS = ("wav", "wav16", "WAV", "gsm", "ulaw", "alaw", "g722")
+MSG_RE = re.compile(r"^msg\d{4}$")
+MBX_RE = re.compile(r"^[a-z0-9_.+-]+@[a-z0-9_.-]+$")
+CID_RE = re.compile(r'^\s*"?([^"<]*?)"?\s*<([^>]*)>\s*$')
+
+
+class AudioError(Exception):
+    pass
+
+
+def fix_wav_sizes(b):
+    """ffmpeg schrijft via een pipe onbekende lengtes in de WAV-header; corrigeer die (voor Safari)."""
+    if len(b) < 44 or b[:4] != b"RIFF":
+        return b
+    b = bytearray(b)
+    b[4:8] = (len(b) - 8).to_bytes(4, "little")
+    i = b.find(b"data", 12)
+    if i > 0:
+        b[i + 4:i + 8] = (len(b) - i - 8).to_bytes(4, "little")
+    return bytes(b)
+
+
 class Dashboard:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -359,6 +389,9 @@ class Dashboard:
         # Voicemail: mailbox per toestel = <peer>@<context>, tenzij anders in [mailboxes]
         self.vm_enabled = cfg.getboolean("voicemail", "enabled", fallback=True)
         self.vm_context = cfg.get("voicemail", "context", fallback="default")
+        self.vm_playback = cfg.getboolean("voicemail", "playback", fallback=True)
+        self.vm_spool = cfg.get("voicemail", "spool", fallback="/var/spool/asterisk/voicemail")
+        self._audio_cache = {}   # (pad, mtime) -> wav-bytes
         self.mailboxes = {k: v.strip() for k, v in cfg["mailboxes"].items()} if cfg.has_section("mailboxes") else {}
         self.vm_new = {}
         # Toestelmodel: handmatig via [models], anders automatisch uit de User-Agent
@@ -653,6 +686,9 @@ class Dashboard:
             if boxes:
                 for p in peers:
                     p["vm"] = boxes.get(self.mailbox_for(p["name"]))
+                    if p["vm"] is not None:
+                        p["mailbox"] = self.mailbox_for(p["name"])
+                        p["vm"]["play"] = self.vm_playback
                 for k, v in boxes.items():
                     self.vm_new.setdefault(k, v["new"])
 
@@ -787,9 +823,153 @@ class Dashboard:
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, 30)
 
+    # ---------- voicemail ----------
+    def vm_allowed(self, mb):
+        if not (self.vm_enabled and self.vm_playback) or not MBX_RE.match(mb or ""):
+            return False
+        return mb in {p.get("mailbox") for p in (self.snapshot or {}).get("peers", [])}
+
+    def _ci_join(self, base, name):
+        """Pad binnen base, ongevoelig voor hoofdletters (mailbox 'Kantoor' vs 'kantoor')."""
+        path = os.path.join(base, name)
+        if os.path.isdir(path):
+            return path
+        try:
+            for entry in os.listdir(base):
+                if entry.lower() == name.lower() and os.path.isdir(os.path.join(base, entry)):
+                    return os.path.join(base, entry)
+        except OSError:
+            pass
+        return None
+
+    def vm_dir(self, mb):
+        box, ctx = mb.split("@", 1)
+        d = self._ci_join(self.vm_spool, ctx)
+        d = d and self._ci_join(d, box)
+        if not d:
+            return None
+        root = os.path.realpath(self.vm_spool) + os.sep
+        return d if os.path.realpath(d).startswith(root) else None
+
+    def vm_messages(self, mb):
+        d = self.vm_dir(mb)
+        if not d:
+            if not os.access(self.vm_spool, os.R_OK | os.X_OK):
+                return {"error": f"Geen leestoegang tot {self.vm_spool}", "messages": []}
+            return {"error": None, "messages": []}
+        if not os.access(d, os.R_OK | os.X_OK):
+            return {"error": f"Geen leestoegang tot {d}", "messages": []}
+        msgs = []
+        for folder in VM_FOLDERS:
+            for txt in sorted(glob.glob(os.path.join(d, folder, "msg[0-9][0-9][0-9][0-9].txt"))):
+                cp = configparser.ConfigParser(interpolation=None, strict=False)
+                try:
+                    with open(txt, encoding="utf-8", errors="replace") as f:
+                        cp.read_string(f.read())
+                    info = cp["message"]
+                except (OSError, configparser.Error, KeyError):
+                    continue
+                cid = info.get("callerid", "")
+                m = CID_RE.match(cid)
+                name, num = (m.group(1).strip(), m.group(2).strip()) if m else (cid.strip(), "")
+                name, num = ("" if x.lower() in ("unknown", "<unknown>") else x for x in (name, num))
+                if num in self.names:
+                    who = self.names[num]
+                elif name and num and name != num:
+                    who = f"{name} ({num})"
+                else:
+                    who = name or num or "Onbekend nummer"
+                stem = txt[:-4]
+                audio = next((e for e in VM_AUDIO_EXTS if os.path.exists(f"{stem}.{e}")), None)
+                try:
+                    t = int(info.get("origtime", "0"))
+                except ValueError:
+                    t = int(os.path.getmtime(txt))
+                try:
+                    dur = int(info.get("duration", "0"))
+                except ValueError:
+                    dur = 0
+                msgs.append({"folder": folder, "status": VM_FOLDER_NL[folder], "msg": os.path.basename(stem),
+                             "who": who, "number": num, "t": t, "duration": dur, "audio": audio is not None,
+                             "urgent": folder == "Urgent" or "urgent" in info.get("flag", "").lower()})
+        msgs.sort(key=lambda x: -x["t"])
+        return {"error": None, "messages": msgs}
+
+    async def vm_wav(self, src):
+        """Geeft afspeelbare WAV-bytes; zet GSM/ulaw/alaw/wav49 om met ffmpeg of sox."""
+        key = (src, os.path.getmtime(src))
+        if key in self._audio_cache:
+            return self._audio_cache[key]
+        ext = src.rsplit(".", 1)[-1]
+        if ext in ("wav", "wav16"):
+            with open(src, "rb") as f:
+                data = f.read()
+        else:
+            ff, sx = shutil.which("ffmpeg"), shutil.which("sox")
+            inflags = {"gsm": ["-f", "gsm", "-ar", "8000"], "ulaw": ["-f", "mulaw", "-ar", "8000", "-ac", "1"],
+                       "alaw": ["-f", "alaw", "-ar", "8000", "-ac", "1"], "WAV": [], "g722": ["-f", "g722"]}
+            if ff:
+                cmd = [ff, "-nostdin", "-loglevel", "error", *inflags[ext], "-i", src,
+                       "-f", "wav", "-acodec", "pcm_s16le", "-ac", "1", "-"]
+            elif sx and ext in ("gsm", "WAV"):
+                cmd = [sx, src, "-t", "wav", "-e", "signed-integer", "-b", "16", "-"]
+            else:
+                raise AudioError(f"Bericht staat als .{ext} opgeslagen; installeer ffmpeg (of sox) om het "
+                                 f"af te spelen, of zet format=wav in voicemail.conf")
+            proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE,
+                                                        stderr=asyncio.subprocess.PIPE)
+            try:
+                out, err = await asyncio.wait_for(proc.communicate(), 30)
+            except asyncio.TimeoutError:
+                proc.kill()
+                raise AudioError("Omzetten duurde te lang")
+            i = out.find(b"data", 12)
+            if proc.returncode or i < 0 or len(out) - i - 8 < 160:   # minder dan ~10 ms audio
+                if not proc.returncode:
+                    raise AudioError("Audiobestand is leeg of beschadigd")
+                raise AudioError("Omzetten mislukt: " + (err.decode(errors="replace").strip()[:200] or "onbekend"))
+            data = fix_wav_sizes(out)
+        if len(self._audio_cache) > 30:
+            self._audio_cache.clear()
+        self._audio_cache[key] = data
+        return data
+
+    async def _vm_audio(self, w, q, headers):
+        mb, folder, msg = q.get("mb", "").lower(), q.get("f", ""), q.get("m", "")
+        if not self.vm_allowed(mb) or folder not in VM_FOLDERS or not MSG_RE.match(msg):
+            return await self._send(w, 404, b"Niet gevonden", "text/plain; charset=utf-8")
+        d = self.vm_dir(mb)
+        stem = os.path.join(d, folder, msg) if d else ""
+        src = next((f"{stem}.{e}" for e in VM_AUDIO_EXTS if stem and os.path.exists(f"{stem}.{e}")), None)
+        if not src:
+            return await self._send(w, 404, "Bericht niet (meer) gevonden".encode(), "text/plain; charset=utf-8")
+        try:
+            data = await self.vm_wav(src)
+        except (AudioError, OSError) as e:
+            return await self._send(w, 415, str(e).encode(), "text/plain; charset=utf-8")
+        box = mb.split("@", 1)[0]
+        disp = "attachment" if q.get("dl") else "inline"
+        extra = {"Accept-Ranges": "bytes",
+                 "Content-Disposition": f'{disp}; filename="voicemail-{box}-{folder.lower()}-{msg}.wav"'}
+        rng = re.match(r"bytes=(\d*)-(\d*)$", headers.get("range", ""))
+        if rng and (rng.group(1) or rng.group(2)):
+            size = len(data)
+            if rng.group(1):
+                start = int(rng.group(1))
+                end = min(int(rng.group(2)), size - 1) if rng.group(2) else size - 1
+            else:
+                start, end = max(0, size - int(rng.group(2))), size - 1
+            if start >= size or start > end:
+                return await self._send(w, 416, b"", "text/plain", {"Content-Range": f"bytes */{size}"})
+            extra["Content-Range"] = f"bytes {start}-{end}/{size}"
+            return await self._send(w, 206, data[start:end + 1], "audio/wav", extra)
+        await self._send(w, 200, data, "audio/wav", extra)
+
     # ---------- HTTP ----------
     async def _send(self, w, code, body, ctype, extra=None):
-        reason = {200: "OK", 401: "Unauthorized", 404: "Not Found", 405: "Method Not Allowed"}[code]
+        reason = {200: "OK", 206: "Partial Content", 401: "Unauthorized", 404: "Not Found",
+                  405: "Method Not Allowed", 415: "Unsupported Media Type",
+                  416: "Range Not Satisfiable"}.get(code, "OK")
         hdr = [f"HTTP/1.1 {code} {reason}", f"Content-Type: {ctype}", f"Content-Length: {len(body)}",
                "Cache-Control: no-store", "X-Content-Type-Options: nosniff", "Connection: close"]
         hdr += [f"{k}: {v}" for k, v in (extra or {}).items()]
@@ -821,7 +1001,9 @@ class Dashboard:
             parts = req.decode(errors="replace").split()
             if len(parts) < 2:
                 return
-            method, path = parts[0], parts[1].split("?", 1)[0]
+            method = parts[0]
+            path, _, query = parts[1].partition("?")
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
             headers = {}
             while True:
                 line = await asyncio.wait_for(reader.readline(), 10)
@@ -842,6 +1024,16 @@ class Dashboard:
                                  "application/json; charset=utf-8")
             elif path == "/api/stream":
                 await self._sse(writer)
+            elif path == "/api/voicemail":
+                mb = q.get("mb", "").lower()
+                if not self.vm_allowed(mb):
+                    await self._send(writer, 404, b'{"error": "Onbekende mailbox", "messages": []}',
+                                     "application/json; charset=utf-8")
+                else:
+                    await self._send(writer, 200, json.dumps(self.vm_messages(mb), ensure_ascii=False).encode(),
+                                     "application/json; charset=utf-8")
+            elif path == "/api/voicemail/audio":
+                await self._vm_audio(writer, q, headers)
             elif path == "/healthz":
                 ok = bool(self.snapshot and self.snapshot.get("connected"))
                 await self._send(writer, 200, b"ok" if ok else b"asterisk-offline", "text/plain")
@@ -910,6 +1102,23 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
 .wkline{font-size:12.5px;color:var(--ok)}
 .wkt{font-variant-numeric:tabular-nums;font-weight:600}
 .vmline{font-size:12.5px;color:var(--mute)}.vmline b{color:var(--warn)}
+button.vmline{all:unset;font-size:12.5px;color:var(--mute);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoration-color:currentColor}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sheet-box{background:var(--panel);color:var(--text);width:min(580px,100%);max-height:86vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 18px 22px;border:1px solid var(--line)}
+@media(min-width:700px){.sheet{align-items:center}.sheet-box{border-radius:16px}}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sheet-head h3{margin:0;font-size:17px;flex:1}
+.sheet-head button{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:4px 8px;border-radius:8px;color:var(--mute)}
+.sheet-head button:hover{background:var(--line);color:var(--text)}
+.vmmsg{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.vmmsg:first-child{border-top:0}
+.vmmsg .who{display:flex;align-items:center;gap:8px;font-weight:600}
+.vmmsg audio{width:100%;height:36px}
+.vmmsg .acts{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mute)}
+.vmmsg .acts a{color:var(--mute)}
+.vmnote{font-size:12px;color:var(--mute);margin-top:10px}
 .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:2px}
 .grow{flex:1;min-width:0}.grow>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -945,6 +1154,11 @@ main>*,.cols>*,.stack>*,.stats>*{min-width:0}
     <section><h2>Gebeurtenissen</h2><ul class="log" id="log"></ul></section>
   </div>
 </main>
+<div class="sheet" id="vmdlg" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="vmtitle">
+  <div class="sheet-head"><h3 id="vmtitle">Voicemail</h3><button id="vmclose" aria-label="Sluiten">✕</button></div>
+  <div id="vmlist"></div>
+  <div class="vmnote">Beluisteren via het dashboard verandert de status niet: berichten blijven ‘nieuw’ tot je ze op het toestel afluistert.</div>
+</div></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -983,7 +1197,8 @@ function render(){
       <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}${p.vm&&p.vm.new?`<span class="badge vm">✉ ${p.vm.new}</span>`:''}</div>
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
-      ${p.vm?`<div class="vmline">Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}</div>`:''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+      ${p.vm?(()=>{const t=`Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}`;
+        return p.vm.play&&p.mailbox&&(p.vm.new||p.vm.old)?`<button class="vmline" data-mb="${esc(p.mailbox)}" data-label="${esc(p.label)}">${t} ›</button>`:`<div class="vmline">${t}</div>`})():''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;
@@ -1042,6 +1257,42 @@ function connect(){
   es.onmessage=e=>{snap=JSON.parse(e.data);recv=Date.now()/1000;offset=recv-snap.server_time;linkUp=true;render()};
   es.onerror=()=>{linkUp=false;pill('bad','Dashboard niet bereikbaar',true)};
 }
+// ---------- voicemail ----------
+let vmOpen=null,vmSig='';
+const fmtWhen=t=>new Date(t*1000).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function vmSignature(mb){const p=(snap&&snap.peers||[]).find(x=>x.mailbox===mb);return p&&p.vm?`${p.vm.new}/${p.vm.old}`:''}
+async function loadVm(){
+  if(!vmOpen)return;
+  const mb=vmOpen,list=$('vmlist');
+  if([...list.querySelectorAll('audio')].some(a=>!a.paused))return;   // niet verversen tijdens afspelen
+  vmSig=vmSignature(mb);
+  try{
+    const r=await fetch('api/voicemail?mb='+encodeURIComponent(mb),{cache:'no-store'});
+    const d=await r.json();
+    if(vmOpen!==mb)return;
+    if(d.error){list.innerHTML=`<div class="empty">${esc(d.error)}</div>`;return}
+    const ms=d.messages||[];
+    list.innerHTML=ms.length?ms.map(m=>{
+      const src=`api/voicemail/audio?mb=${encodeURIComponent(mb)}&f=${encodeURIComponent(m.folder)}&m=${encodeURIComponent(m.msg)}&v=${m.t}`;
+      return `<div class="vmmsg"><div class="who"><span class="dot ${m.folder==='Old'?'info':m.urgent?'bad':'vm'}"></span>${esc(m.who)}</div>
+        <div class="meta">${esc(fmtWhen(m.t))} · ${fmtDur(m.duration)} · ${esc(m.urgent&&m.folder!=='Urgent'?'urgent':m.status)}</div>
+        ${m.audio?`<audio controls preload="none" src="${src}"></audio><div class="acts"><span></span><a href="${src}&dl=1">Downloaden</a></div>`:'<div class="meta">Geen audiobestand gevonden</div>'}</div>`}).join('')
+      :'<div class="empty">Geen berichten</div>';
+    list.querySelectorAll('audio').forEach(a=>{
+      a.addEventListener('play',()=>list.querySelectorAll('audio').forEach(o=>{if(o!==a)o.pause()}));
+      a.addEventListener('error',async()=>{let t='Afspelen mislukt';try{const r=await fetch(a.src);if(!r.ok)t=await r.text()}catch(e){}
+        const n=document.createElement('div');n.className='meta';n.style.color='var(--bad)';n.textContent=t;a.replaceWith(n)});
+    });
+  }catch(e){if(vmOpen===mb)list.innerHTML='<div class="empty">Kon berichten niet laden</div>'}
+}
+function openVm(mb,label){vmOpen=mb;$('vmtitle').textContent='Voicemail · '+label;$('vmlist').innerHTML='<div class="empty">Laden…</div>';$('vmdlg').hidden=false;loadVm();$('vmclose').focus()}
+function closeVm(){vmOpen=null;$('vmdlg').hidden=true;$('vmlist').querySelectorAll('audio').forEach(a=>a.pause());$('vmlist').innerHTML=''}
+$('peers').addEventListener('click',e=>{const b=e.target.closest('button.vmline');if(b)openVm(b.dataset.mb,b.dataset.label)});
+$('vmclose').addEventListener('click',closeVm);
+$('vmdlg').addEventListener('click',e=>{if(e.target.id==='vmdlg')closeVm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vmOpen)closeVm()});
+setInterval(()=>{if(vmOpen&&vmSignature(vmOpen)!==vmSig)loadVm()},2000);
+
 connect();setInterval(tick,1000);
 </script></body></html>
 """
