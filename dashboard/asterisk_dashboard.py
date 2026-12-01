@@ -273,6 +273,40 @@ _MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "n
 _DAG_NL = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 
 
+FW_RE = re.compile(r"(?:^|[/\s(_])v?(\d+(?:\.\d+){1,5}(?:[-_]?(?:rc|beta|b|p)\d+)?)\b", re.I)
+MAC_RE = re.compile(r"\b([0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}|[0-9a-f]{12})\b", re.I)
+
+
+def ua_details(ua):
+    """Haalt firmwareversie en MAC-adres uit een User-Agent.
+
+    'Yealink SIP-T48S 66.86.0.15 00:15:65:aa:bb:cc' -> ('66.86.0.15', '00:15:65:AA:BB:CC')
+    'N510 IP PRO/42.250.00.000.000'                -> ('42.250.00.000.000', '')
+    'Cisco-CP8865/14.2.1'                          -> ('14.2.1', '')
+    """
+    if not ua:
+        return "", ""
+    mac = ""
+    m = MAC_RE.search(ua)
+    if m and not re.fullmatch(r"\d{12}", m.group(1)):   # geen telefoonnummer
+        h = re.sub(r"[^0-9a-f]", "", m.group(1).lower())
+        mac = ":".join(h[i:i + 2] for i in range(0, 12, 2)).upper()
+        ua = ua.replace(m.group(1), " ")
+    f = FW_RE.search(ua)
+    return (f.group(1) if f else ""), mac
+
+
+def _contact_info(uri):
+    """'sip:101@192.168.1.21:5060;transport=TCP;ob' -> ('192.168.1.21:5060', 'TCP')"""
+    if not uri:
+        return "", ""
+    uri = uri.strip("<>")
+    t = re.search(r";transport=([a-z]+)", uri, re.I)
+    transport = t.group(1).upper() if t else ("TLS" if uri.lower().startswith("sips:") else "UDP")
+    h = re.match(r"sips?:(?:[^@;]*@)?([^;>?]+)", uri, re.I)
+    return (h.group(1) if h else ""), transport
+
+
 def _in_range(val, spec, names=None, lo=None, hi=None):
     spec = (spec or "*").strip().lower()
     if spec == "*":
@@ -411,6 +445,7 @@ class Dashboard:
         self.wakeup_spool = cfg.get("wakeup", "spool", fallback="/var/spool/asterisk/outgoing")
         self.ivr_globals_at = 0
         self.ua_ttl = 900
+        self.peer_info = {}    # peer -> details uit SIPshowpeer / PJSIPShowContacts
         self.descriptions = {}
         self.events = deque(maxlen=60)
         self.snapshot = None
@@ -545,6 +580,18 @@ class Dashboard:
                     ep, ua = e.get("Endpoint") or "", e.get("UserAgent") or ""
                     if ep and ua:
                         self.ua_cache[ep] = (ua, now)
+                    if ep:
+                        contact, transport = _contact_info(e.get("Uri", ""))
+                        try:
+                            exp = int(e.get("RegExpire") or 0) or None
+                        except ValueError:
+                            exp = None
+                        rtt = e.get("RoundtripUsec", "")
+                        self.peer_info[ep] = {
+                            "fetched": now, "contact": contact, "transport": transport,
+                            "reg_expires": exp, "via_addr": e.get("ViaAddress", ""),
+                            "roundtrip": f"{int(rtt) / 1000:.1f} ms" if rtt.isdigit() and int(rtt) else "",
+                        }
             except AMIError:
                 pass
         for p in peers:
@@ -559,6 +606,7 @@ class Dashboard:
             try:
                 info, _ = await ami.action("SIPshowpeer", Peer=name)
                 self.ua_cache[name] = (info.get("SIP-Useragent", "") or "", now)
+                self.peer_info[name] = self._sip_details(info, now)
             except AMIError:
                 self.ua_cache[name] = ("", now)
         for p in peers:
@@ -577,6 +625,44 @@ class Dashboard:
             if base and icon in ("dect", "desk"):
                 icon = "handset"
             p["model"], p["icon"], p["useragent"], p["via"] = model, icon, ua, base
+            fw, mac = ua_details(ua)
+            p["firmware"], p["mac"] = fw, mac
+            det = dict(self.peer_info.get(p["name"], {}))
+            if det:
+                det["age"] = int(now - det.pop("fetched", now))
+            p["details"] = det
+
+    @staticmethod
+    def _sip_details(info, now):
+        """Relevante velden uit een chan_sip SIPshowpeer-antwoord."""
+        contact, transport = _contact_info(info.get("Reg-Contact", ""))
+        m = re.match(r"(\d+)", info.get("RegExpire", ""))
+        codecs = info.get("Codecs", "").strip("()").replace("|", ", ")
+        yn = lambda k: {"Y": "ja", "N": "nee", "YES": "ja", "NO": "nee"}.get(info.get(k, "").upper(), info.get(k, ""))
+        addr = info.get("Address-IP", "")
+        if addr and addr not in BAD_IPS and info.get("Address-Port") not in (None, "", "0"):
+            addr = f"{addr}:{info['Address-Port']}"
+        return {
+            "fetched": now,
+            "contact": contact, "transport": transport,
+            "address": "" if addr in BAD_IPS else addr,
+            "reg_expires": now + int(m.group(1)) if m and int(m.group(1)) > 0 else None,
+            "callerid": info.get("Callerid", ""),
+            "context": info.get("Context", ""),
+            "codecs": codecs,
+            "dtmf": info.get("SIP-DTMFmode", ""),
+            "encryption": yn("SIP-Encryption"),
+            "video": yn("SIP-VideoSupport"),
+            "nat": ", ".join(k for k, f in (("force_rport", "SIP-Forcerport"), ("comedia", "SIP-Comedia"))
+                             if info.get(f, "").upper() in ("Y", "YES")) or "nee",
+            "directmedia": yn("SIP-DirectMedia") or yn("SIP-CanReinvite"),
+            "call_limit": info.get("Call-limit", ""),
+            "qualify": f"elke {int(info['QualifyFreq'].split()[0]) // 1000} s"
+                       if info.get("QualifyFreq", "").split() and info["QualifyFreq"].split()[0].isdigit()
+                       and int(info["QualifyFreq"].split()[0]) >= 1000 else "",
+            "mailbox": info.get("VoiceMailbox", ""),
+            "language": info.get("Language", ""),
+        }
 
     async def ivr_status(self, ami, calls):
         if not self.ivr_enabled:
@@ -1119,6 +1205,12 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
 .vmmsg .acts{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mute)}
 .vmmsg .acts a{color:var(--mute)}
 .vmnote{font-size:12px;color:var(--mute);margin-top:10px}
+.peer[data-peer]{cursor:pointer}.peer[data-peer]:hover{border-color:color-mix(in srgb,var(--text) 30%,var(--line))}
+.peer[data-peer]:focus-visible{outline:2px solid var(--call);outline-offset:2px}
+.kvh{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:14px 0 4px;font-weight:600}
+.kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:5px 12px;font-size:13.5px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kv code{font-size:12.5px}
 .row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:2px}
 .grow{flex:1;min-width:0}.grow>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1154,6 +1246,10 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
     <section><h2>Gebeurtenissen</h2><ul class="log" id="log"></ul></section>
   </div>
 </main>
+<div class="sheet" id="infodlg" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="infotitle">
+  <div class="sheet-head"><h3 id="infotitle">Toestel</h3><button id="infoclose" aria-label="Sluiten">✕</button></div>
+  <div id="infobody"></div>
+</div></div>
 <div class="sheet" id="vmdlg" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="vmtitle">
   <div class="sheet-head"><h3 id="vmtitle">Voicemail</h3><button id="vmclose" aria-label="Sluiten">✕</button></div>
   <div id="vmlist"></div>
@@ -1193,12 +1289,12 @@ function render(){
   const peers=s.peers||[],on=peers.filter(p=>p.state==='ok'||p.state==='warn').length;
   $('s-online').textContent=peers.length?`${on}/${peers.length}`:'–';
   $('peers').innerHTML=peers.length?peers.map(p=>{const[d,t]=STATE[p.state]||['',p.status];
-    return `<div class="peer ${p.state}${p.in_call?' incall':''}" title="${esc(p.useragent||p.status)}">${ICONS[p.icon]||ICONS.desk}<div class="info">
+    return `<div class="peer ${p.state}${p.in_call?' incall':''}" data-peer="${esc(p.name)}" tabindex="0" title="Details tonen">${ICONS[p.icon]||ICONS.desk}<div class="info">
       <div class="top"><span class="dot ${d}"></span><span>${esc(p.label)}</span>${p.in_call?'<span class="badge">in gesprek</span>':''}${p.vm&&p.vm.new?`<span class="badge vm">✉ ${p.vm.new}</span>`:''}</div>
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
       ${p.vm?(()=>{const t=`Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}`;
-        return p.vm.play&&p.mailbox&&(p.vm.new||p.vm.old)?`<button class="vmline" data-mb="${esc(p.mailbox)}" data-label="${esc(p.label)}">${t} ›</button>`:`<div class="vmline">${t}</div>`})():''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+        return p.vm.play&&p.mailbox&&(p.vm.new||p.vm.old)?`<button class="vmline" data-mb="${esc(p.mailbox)}" data-label="${esc(p.label)}">${t} ›</button>`:`<div class="vmline">${t}</div>`})():''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}${p.firmware?`<div class="model">fw ${esc(p.firmware)}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;
@@ -1240,7 +1336,7 @@ function render(){
   const ev=s.events||[];
   $('log').innerHTML=ev.length?ev.map(e=>`<li><span class="dot ${e.kind}"></span><time>${fmtTime(e.t)}</time><span>${esc(e.text)}</span></li>`).join('')
     :'<li class="empty">Nog geen gebeurtenissen</li>';
-  tick();
+  renderInfo();tick();
 }
 
 function tick(){
@@ -1287,7 +1383,37 @@ async function loadVm(){
 }
 function openVm(mb,label){vmOpen=mb;$('vmtitle').textContent='Voicemail · '+label;$('vmlist').innerHTML='<div class="empty">Laden…</div>';$('vmdlg').hidden=false;loadVm();$('vmclose').focus()}
 function closeVm(){vmOpen=null;$('vmdlg').hidden=true;$('vmlist').querySelectorAll('audio').forEach(a=>a.pause());$('vmlist').innerHTML=''}
-$('peers').addEventListener('click',e=>{const b=e.target.closest('button.vmline');if(b)openVm(b.dataset.mb,b.dataset.label)});
+// ---------- toesteldetails ----------
+let infoOpen=null;
+const fmtRel=t=>{if(!t)return'';const d=Math.round(t-Date.now()/1000+offset);const a=Math.abs(d),u=a<90?`${a} s`:a<5400?`${Math.round(a/60)} min`:`${Math.round(a/3600)} u`;return d>=0?`over ${u}`:`${u} geleden`};
+function kvBlock(title,rows){rows=rows.filter(r=>r[1]!==undefined&&r[1]!==null&&r[1]!=='');
+  return rows.length?`<div class="kvh">${title}</div><dl class="kv">${rows.map(([k,v,raw])=>`<dt>${esc(k)}</dt><dd>${raw?v:esc(v)}</dd>`).join('')}</dl>`:''}
+function renderInfo(){
+  if(!infoOpen||!snap)return;
+  const p=(snap.peers||[]).find(x=>x.name===infoOpen);
+  if(!p){$('infobody').innerHTML='<div class="empty">Toestel niet meer gevonden</div>';return}
+  const d=p.details||{},[,st]=STATE[p.state]||['',p.status];
+  $('infotitle').textContent=`${p.label} · ${p.tech}/${p.name}`;
+  $('infobody').innerHTML=
+    kvBlock('Toestel',[['Model',p.model],['Basisstation',p.via],[p.via?'Firmware basisstation':'Firmware',p.firmware],
+      ['MAC-adres',p.mac],['User-Agent',p.useragent?`<code>${esc(p.useragent)}</code>`:'',true]])+
+    kvBlock('Verbinding',[['Status',st+(p.in_call?' · in gesprek':'')],['Latency',p.latency!=null?p.latency+' ms':d.roundtrip],
+      ['Adres',d.address||p.ip],['Contact',d.contact&&d.contact!==(d.address||p.ip)?d.contact:''],['Transport',d.transport],
+      ['Registratie verloopt',d.reg_expires?fmtRel(d.reg_expires):''],['Bereikbaarheidscheck',d.qualify],['NAT',d.nat]])+
+    kvBlock('Instellingen in Asterisk',[['Caller-ID',d.callerid],['Context',d.context],['Codecs',d.codecs],['DTMF',d.dtmf],
+      ['Video',d.video],['Versleuteling (SRTP)',d.encryption],['Direct media',d.directmedia],['Call-limit',d.call_limit],
+      ['Voicemailbox',d.mailbox],['Taal',d.language]])+
+    (p.details&&p.details.age!=null?`<div class="vmnote">Toestelgegevens ${p.details.age<60?'zojuist':fmtRel(Date.now()/1000-offset-p.details.age)} opgehaald (elke 15 minuten ververst).</div>`
+      :'<div class="vmnote">Nog geen toestelgegevens: die worden opgehaald zodra het toestel online is.</div>');
+}
+function openInfo(name){infoOpen=name;$('infodlg').hidden=false;renderInfo();$('infoclose').focus()}
+function closeInfo(){infoOpen=null;$('infodlg').hidden=true}
+$('infoclose').addEventListener('click',closeInfo);
+$('infodlg').addEventListener('click',e=>{if(e.target.id==='infodlg')closeInfo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&infoOpen)closeInfo()});
+$('peers').addEventListener('click',e=>{const b=e.target.closest('button.vmline');if(b){openVm(b.dataset.mb,b.dataset.label);return}
+  const c=e.target.closest('.peer[data-peer]');if(c)openInfo(c.dataset.peer)});
+$('peers').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.peer[data-peer]')){e.preventDefault();openInfo(e.target.dataset.peer)}});
 $('vmclose').addEventListener('click',closeVm);
 $('vmdlg').addEventListener('click',e=>{if(e.target.id==='vmdlg')closeVm()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vmOpen)closeVm()});
