@@ -21,6 +21,7 @@ import logging
 import os
 import re
 import shutil
+import tempfile
 import time
 import urllib.parse
 from collections import deque
@@ -392,6 +393,56 @@ MBX_RE = re.compile(r"^[a-z0-9_.+-]+@[a-z0-9_.-]+$")
 CID_RE = re.compile(r'^\s*"?([^"<]*?)"?\s*<([^>]*)>\s*$')
 
 
+# --------------------------------------------------------------------------- #
+# Belgeschiedenis uit CDR (MariaDB/MySQL via cdr_odbc / cdr_adaptive_odbc)
+# --------------------------------------------------------------------------- #
+
+CDR_FIELDS = ("accountcode", "src", "dst", "dcontext", "clid", "channel", "dstchannel", "lastapp",
+              "lastdata", "start", "answer", "end", "duration", "billsec", "disposition", "amaflags")
+CDR_DISPOSITIONS = {"0": "NO ANSWER", "1": "NO ANSWER", "2": "FAILED", "4": "BUSY", "8": "ANSWERED",
+                    "16": "CONGESTION"}   # cdr_odbc zonder dispositionstring=yes schrijft getallen
+IDENT_RE = re.compile(r"^[A-Za-z0-9_]+$")
+
+
+def cdr_db_row(d):
+    """Normaliseer een rij uit de CDR-tabel."""
+    r = {k: ("" if d.get(k) is None else str(d.get(k))) for k in CDR_FIELDS}
+    start = d.get("start") or d.get("calldate")
+    if isinstance(start, datetime):
+        t = start.timestamp()
+    else:
+        try:
+            t = datetime.strptime(str(start)[:19], "%Y-%m-%d %H:%M:%S").timestamp()
+        except (TypeError, ValueError):
+            return None
+    r["start"], r["t"] = str(start)[:19], t
+    r["disposition"] = CDR_DISPOSITIONS.get(r["disposition"], r["disposition"].upper())
+    try:
+        r["billsec"] = int(float(d.get("billsec") or 0))
+    except (TypeError, ValueError):
+        r["billsec"] = 0
+    r["uniqueid"] = str(d.get("uniqueid") or "")
+    r["linkedid"] = str(d.get("linkedid") or "")
+    return r
+
+
+def parse_mysql_batch(text):
+    """Parse uitvoer van `mariadb --batch` (tab-gescheiden, eerste regel kolomnamen)."""
+    def unesc(v):
+        if v == "NULL":
+            return None
+        return re.sub(r"\\(.)", lambda m: {"t": "\t", "n": "\n", "0": "\0", "\\": "\\"}.get(m.group(1), m.group(1)), v)
+    lines = text.split("\n")
+    if not lines or not lines[0]:
+        return []
+    cols = lines[0].split("\t")
+    return [dict(zip(cols, (unesc(v) for v in ln.split("\t")))) for ln in lines[1:] if ln]
+
+
+class CDRError(Exception):
+    pass
+
+
 class AudioError(Exception):
     pass
 
@@ -423,6 +474,16 @@ class Dashboard:
         # Voicemail: mailbox per toestel = <peer>@<context>, tenzij anders in [mailboxes]
         self.vm_enabled = cfg.getboolean("voicemail", "enabled", fallback=True)
         self.vm_context = cfg.get("voicemail", "context", fallback="default")
+        self.cdr_enabled = cfg.getboolean("cdr", "enabled", fallback=True)
+        self.cdr_db = {k: cfg.get("cdr", k, fallback=d) for k, d in (
+            ("host", "localhost"), ("port", "3306"), ("socket", ""), ("database", "asteriskcdrdb"),
+            ("table", "cdr"), ("username", ""), ("password", ""))}
+        self.cdr_db["password"] = os.environ.get("CDR_DB_PASSWORD") or self.cdr_db["password"]
+        self.cdr_days = cfg.getint("cdr", "days", fallback=31)
+        self._cdr_cols = None
+        self._cdr_at = 0
+        self.cdr_limit = cfg.getint("cdr", "limit", fallback=30)
+        self._cdr_key, self._cdr = None, None
         self.vm_playback = cfg.getboolean("voicemail", "playback", fallback=True)
         self.vm_spool = cfg.get("voicemail", "spool", fallback="/var/spool/asterisk/voicemail")
         self._audio_cache = {}   # (pad, mtime) -> wav-bytes
@@ -860,7 +921,20 @@ class Dashboard:
             "ivr": await self.ivr_status(ami, calls),
             "wakeups": wk,
             "peers": peers, "registrations": regs, "calls": calls, "events": list(self.events),
+            "history": await self._history_for(peers),
         }
+
+    async def _history_for(self, peers):
+        try:
+            h = await self.cdr_summary()
+        except Exception as e:   # belgeschiedenis mag het dashboard nooit laten vastlopen
+            log.exception("CDR lezen mislukt")
+            h = {"error": f"CDR lezen mislukt: {e}", "calls": [], "stats": {}}
+        if h is None:
+            return None
+        for p in peers:
+            p["cdr"] = h.get("stats", {}).get(p["name"])
+        return {k: v for k, v in h.items() if k != "stats"}
 
     def publish(self, snap):
         self.snapshot = snap
@@ -908,6 +982,200 @@ class Dashboard:
                 await ami.close()
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, 30)
+
+    # ---------- belgeschiedenis ----------
+    def _peer_of(self, channel):
+        m = CHAN_RE.match(channel or "")
+        if not m or m.group("tech").upper() == "LOCAL":
+            return None
+        return m.group("res")
+
+    def _summarize_call(self, rows):
+        rows.sort(key=lambda r: r["t"])
+        real = [r for r in rows if self._peer_of(r["channel"])] or rows
+        first = real[0]
+        a_peer = self._peer_of(first["channel"])
+        m = CID_RE.match(first.get("clid", ""))
+        cid_name, cid_num = (m.group(1).strip(), m.group(2).strip()) if m else ("", first.get("src", ""))
+        cid_num = cid_num or first.get("src", "")
+        dst_peers = [self._peer_of(r["dstchannel"]) for r in rows]
+        if a_peer in self.trunks:
+            direction = "in"
+            caller = cid_name if cid_name and cid_name != cid_num else ""
+            caller = f"{caller} ({cid_num})" if caller and cid_num else (caller or cid_num or "Onbekend nummer")
+        else:
+            direction = "out" if any(d in self.trunks for d in dst_peers if d) else "intern"
+            caller = self.label(a_peer) if a_peer else (cid_name or cid_num or "?")
+        targets = []
+        for d in dst_peers:
+            if d and d not in self.trunks and d != a_peer and d not in targets:
+                targets.append(d)
+        answered = [r for r in rows if r["disposition"] == "ANSWERED" and self._peer_of(r["dstchannel"])
+                    and self._peer_of(r["dstchannel"]) != a_peer]
+        talk = max((r["billsec"] for r in answered), default=0)
+        vm = any(r["lastapp"].lower() == "voicemail" for r in rows)
+        if direction == "out":
+            callee = next((r["dst"] for r in rows if self._peer_of(r["dstchannel"]) in self.trunks), first["dst"])
+            to = callee
+            if answered:
+                status, kind = "gesprek", "ok"
+            else:
+                disp = next((r["disposition"] for r in reversed(rows) if self._peer_of(r["dstchannel"]) in self.trunks),
+                            rows[-1]["disposition"])
+                status, kind = {"BUSY": ("bezet", "warn"), "NO ANSWER": ("niet opgenomen", "warn")}.get(
+                    disp, ("mislukt", "bad"))
+        else:
+            who = [self._peer_of(r["dstchannel"]) for r in answered]
+            if answered:
+                to = self.label(who[0])
+                status, kind = "beantwoord", "ok"
+            else:
+                to = ", ".join(self.label(t) for t in targets) or ("voicemail" if vm else "keuzemenu")
+                if vm:
+                    status, kind = "voicemail", "vm"
+                elif targets:
+                    status, kind = "gemist", "bad"
+                else:
+                    status, kind = "opgehangen in menu", "info"
+        return {"t": first["t"], "dir": direction, "from": caller, "number": cid_num if direction == "in" else "",
+                "to": to, "status": status, "kind": kind, "talk": talk, "a_peer": a_peer,
+                "answered_by": [self._peer_of(r["dstchannel"]) for r in answered], "targets": targets}
+
+    async def cdr_summary(self):
+        if not self.cdr_enabled:
+            return None
+        return await self._cdr_from_db()
+
+    # --- MariaDB/MySQL (cdr_odbc / cdr_adaptive_odbc) ---
+    def _db_query_pymysql(self, sql, args):
+        import pymysql   # apt install python3-pymysql
+        db = self.cdr_db
+        kw = dict(user=db["username"], password=db["password"], database=db["database"],
+                  connect_timeout=5, read_timeout=15, cursorclass=pymysql.cursors.DictCursor, charset="utf8mb4")
+        if db["socket"]:
+            kw["unix_socket"] = db["socket"]
+        else:
+            kw.update(host=db["host"], port=int(db["port"]))
+        conn = pymysql.connect(**kw)
+        try:
+            with conn.cursor() as cur:
+                cur.execute(sql, args)
+                return list(cur.fetchall())
+        finally:
+            conn.close()
+
+    async def _db_query_cli(self, sql):
+        exe = shutil.which("mariadb") or shutil.which("mysql")
+        if not exe:
+            raise CDRError("python3-pymysql of de mariadb-client is niet geïnstalleerd")
+        db = self.cdr_db
+        lines = ["[client]", f"user={db['username']}", f"password={db['password']}"]
+        lines += [f"socket={db['socket']}"] if db["socket"] else [f"host={db['host']}", f"port={db['port']}"]
+        # Wachtwoord via een tijdelijk bestand (0600), niet op de opdrachtregel
+        fd, path = tempfile.mkstemp(prefix="dash-cdr-", suffix=".cnf")
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write("\n".join(lines) + "\n")
+            proc = await asyncio.create_subprocess_exec(
+                exe, f"--defaults-extra-file={path}", "--batch", "--connect-timeout=5",
+                "--default-character-set=utf8mb4", "-e", sql, db["database"],
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            out, err = await asyncio.wait_for(proc.communicate(), 20)
+        finally:
+            os.unlink(path)
+        if proc.returncode:
+            raise CDRError(err.decode(errors="replace").strip().splitlines()[-1] if err.strip() else "query mislukt")
+        return parse_mysql_batch(out.decode("utf-8", "replace"))
+
+    async def _db_query(self, sql, args=()):
+        try:
+            import pymysql  # noqa: F401
+        except ImportError:
+            # Geen pymysql: argumenten zijn bij ons altijd getallen, dus veilig in te vullen
+            return await self._db_query_cli(sql % tuple(int(a) for a in args))
+        return await asyncio.to_thread(self._db_query_pymysql, sql, args)
+
+    async def _cdr_from_db(self):
+        now = time.time()
+        today = datetime.now().date()
+        if self._cdr is not None and now - self._cdr_at < 10 and self._cdr_key == today:
+            return self._cdr
+        db = self.cdr_db
+        if not (IDENT_RE.match(db["table"]) and IDENT_RE.match(db["database"])):
+            return {"error": "Ongeldige tabel- of databasenaam in [cdr]", "calls": [], "stats": {}}
+        try:
+            if self._cdr_cols is None:
+                cols = await self._db_query(f"SHOW COLUMNS FROM `{db['table']}`")
+                self._cdr_cols = {(c.get("Field") or "").lower() for c in cols}
+            tcol = "start" if "start" in self._cdr_cols else "calldate"
+            if tcol not in self._cdr_cols:
+                return {"error": f"Tabel {db['table']} heeft geen kolom 'calldate' of 'start'", "calls": [], "stats": {}}
+            want = [c for c in CDR_FIELDS + ("calldate", "uniqueid", "linkedid") if c in self._cdr_cols]
+            day0 = datetime.combine(today, datetime.min.time()).timestamp()
+            since = min(day0 - today.weekday() * 86400, now - self.cdr_days * 86400)
+            sql = (f"SELECT {', '.join(f'`{c}`' for c in want)} FROM `{db['table']}` "
+                   f"WHERE `{tcol}` >= FROM_UNIXTIME(%s) ORDER BY `{tcol}` LIMIT 20000")
+            raw = await self._db_query(sql, (int(since),))
+        except Exception as e:
+            self._cdr_cols = None
+            msg = str(e.args[1]) if isinstance(e.args, tuple) and len(e.args) > 1 else str(e)
+            return {"error": f"CDR-database niet bereikbaar: {msg}", "calls": [], "stats": {}}
+        rows = [r for r in (cdr_db_row(d) for d in raw) if r]
+        self._cdr = self._summarize_cdr(rows, today)
+        self._cdr_at, self._cdr_key = now, today
+        return self._cdr
+
+    def _summarize_cdr(self, rows, today):
+        # Rijen groeperen tot gesprekken: op linkedid, anders op uniqueid;
+        # Local-kanalen zonder linkedid worden bij het gesprek van dezelfde beller gezet.
+        groups, order = {}, []
+        for r in rows:
+            gid = r["linkedid"] or r["uniqueid"] or f"{r['channel']}|{r['start']}"
+            if not r["linkedid"] and not self._peer_of(r["channel"]) and order:
+                for g in reversed(order[-10:]):
+                    g0 = groups[g][0]
+                    if g0["src"] == r["src"] and -2 <= r["t"] - g0["t"] <= 120:
+                        gid = g
+                        break
+            if gid not in groups:
+                groups[gid] = []
+                order.append(gid)
+            groups[gid].append(r)
+        calls = [self._summarize_call(groups[g]) for g in order]
+        calls.sort(key=lambda c: c["t"])
+
+        day0 = datetime.combine(today, datetime.min.time()).timestamp()
+        week0 = day0 - today.weekday() * 86400
+        stats = {}
+        def bump(peer, c, missed=False):
+            if not peer:
+                return
+            s_ = stats.setdefault(peer, {"today": {"calls": 0, "talk": 0, "missed": 0},
+                                         "week": {"calls": 0, "talk": 0, "missed": 0}})
+            for span, t0 in (("today", day0), ("week", week0)):
+                if c["t"] >= t0:
+                    if missed:
+                        s_[span]["missed"] += 1
+                    else:
+                        s_[span]["calls"] += 1
+                        s_[span]["talk"] += c["talk"]
+        missed_today = 0
+        for c in calls:
+            if c["t"] < week0:
+                continue
+            if c["dir"] != "in":
+                bump(c["a_peer"], c)
+            for p_ in c["answered_by"]:
+                if p_ != c["a_peer"]:
+                    bump(p_, c)
+            if c["kind"] in ("bad", "vm") and c["dir"] != "out":
+                for p_ in c["targets"]:
+                    bump(p_, c, missed=True)
+                if c["t"] >= day0:
+                    missed_today += 1
+        recent = [{k: v for k, v in c.items() if k not in ("a_peer", "answered_by", "targets")}
+                  for c in reversed(calls[-self.cdr_limit:])]
+        return {"error": None, "calls": recent, "stats": stats, "missed_today": missed_today}
 
     # ---------- voicemail ----------
     def vm_allowed(self, mb):
@@ -1207,6 +1475,18 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
 .vmnote{font-size:12px;color:var(--mute);margin-top:10px}
 .peer[data-peer]{cursor:pointer}.peer[data-peer]:hover{border-color:color-mix(in srgb,var(--text) 30%,var(--line))}
 .peer[data-peer]:focus-visible{outline:2px solid var(--call);outline-offset:2px}
+.hhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hhead h2{margin:0;flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;font-size:12.5px;padding:3px 10px;color:var(--mute)}
+.seg button.on{background:var(--line);color:var(--text)}
+.hrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.hrow:first-child{border-top:0}
+.hdir{flex:none;width:18px;text-align:center;color:var(--mute);font-weight:700}
+.hrow.bad .hdir,.hrow.bad .hst{color:var(--bad)}.hrow.vm .hdir,.hrow.vm .hst{color:var(--warn)}
+.hrow .grow>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow a{color:inherit}
+.htime{flex:none;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right}
+#hist{max-height:520px;overflow:auto}
 .kvh{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:14px 0 4px;font-weight:600}
 .kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:5px 12px;font-size:13.5px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -1233,6 +1513,7 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
     <div class="stat"><b id="s-online">–</b><span>Toestellen online</span></div>
     <div class="stat"><b id="s-calls">–</b><span>Actieve gesprekken</span></div>
     <div class="stat"><b id="s-trunks">–</b><span>Trunks in orde</span></div>
+    <div class="stat" id="s-missed-tile" style="display:none"><b id="s-missed">–</b><span>Gemist vandaag</span></div>
     <div class="stat"><b id="s-uptime">–</b><span>Uptime</span></div>
   </div>
   <div class="cols">
@@ -1243,7 +1524,12 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
       <section><h2>Toestellen</h2><div class="peers" id="peers"></div></section>
       <section id="regsec"><h2>Trunks / registraties</h2><div id="regs"></div></section>
     </div>
-    <section><h2>Gebeurtenissen</h2><ul class="log" id="log"></ul></section>
+    <div class="stack">
+      <section id="histsec" style="display:none"><div class="hhead"><h2>Belgeschiedenis</h2>
+        <div class="seg" id="histfilter"><button data-f="all" class="on">Alle</button><button data-f="missed">Gemist</button></div></div>
+        <div id="hist"></div></section>
+      <section><h2>Gebeurtenissen</h2><ul class="log" id="log"></ul></section>
+    </div>
   </div>
 </main>
 <div class="sheet" id="infodlg" hidden><div class="sheet-box" role="dialog" aria-modal="true" aria-labelledby="infotitle">
@@ -1294,7 +1580,7 @@ function render(){
       <div class="meta">${esc(p.tech)}/${esc(p.name)} · ${esc(t)}${p.latency!=null?' · '+p.latency+' ms':''}</div>
       ${p.ip?`<div class="meta">${esc(p.ip)}</div>`:''}
       ${p.vm?(()=>{const t=`Voicemail: ${p.vm.new?`<b>${p.vm.new} nieuw</b>`:'geen nieuwe'}${p.vm.old?` · ${p.vm.old} oud`:''}`;
-        return p.vm.play&&p.mailbox&&(p.vm.new||p.vm.old)?`<button class="vmline" data-mb="${esc(p.mailbox)}" data-label="${esc(p.label)}">${t} ›</button>`:`<div class="vmline">${t}</div>`})():''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}${p.firmware?`<div class="model">fw ${esc(p.firmware)}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
+        return p.vm.play&&p.mailbox&&(p.vm.new||p.vm.old)?`<button class="vmline" data-mb="${esc(p.mailbox)}" data-label="${esc(p.label)}">${t} ›</button>`:`<div class="vmline">${t}</div>`})():''}${p.wakeup?`<div class="wkline">⏰ Wekker ${esc(p.wakeup.when)}</div>`:''}${p.model?`<div class="model">${esc(p.model)}</div>`:''}${p.via?`<div class="model">via ${esc(p.via.replace(/^Gigaset /,''))}</div>`:''}${p.firmware?`<div class="model">fw ${esc(p.firmware.replace(/(\.0+)+$/,''))}</div>`:''}</div></div>`}).join(''):'<div class="empty">Geen toestellen gevonden</div>';
 
   const calls=s.calls||[];
   $('s-calls').textContent=calls.length;
@@ -1336,7 +1622,7 @@ function render(){
   const ev=s.events||[];
   $('log').innerHTML=ev.length?ev.map(e=>`<li><span class="dot ${e.kind}"></span><time>${fmtTime(e.t)}</time><span>${esc(e.text)}</span></li>`).join('')
     :'<li class="empty">Nog geen gebeurtenissen</li>';
-  renderInfo();tick();
+  renderHist();renderInfo();tick();
 }
 
 function tick(){
@@ -1383,9 +1669,38 @@ async function loadVm(){
 }
 function openVm(mb,label){vmOpen=mb;$('vmtitle').textContent='Voicemail · '+label;$('vmlist').innerHTML='<div class="empty">Laden…</div>';$('vmdlg').hidden=false;loadVm();$('vmclose').focus()}
 function closeVm(){vmOpen=null;$('vmdlg').hidden=true;$('vmlist').querySelectorAll('audio').forEach(a=>a.pause());$('vmlist').innerHTML=''}
+// ---------- belgeschiedenis ----------
+let histFilter='all';
+const DIR={in:['↙','Inkomend'],out:['↗','Uitgaand'],intern:['↔','Intern']};
+function fmtCallTime(t){const d=new Date(t*1000),n=new Date();
+  const sameDay=d.toDateString()===n.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);
+  const hm=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+  return sameDay?hm:d.toDateString()===y.toDateString()?'gisteren '+hm:d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+hm}
+function renderHist(){
+  const h=snap.history;
+  $('histsec').style.display=h?'':'none';
+  $('s-missed-tile').style.display=h&&!h.error?'':'none';
+  if(!h)return;
+  $('s-missed').textContent=h.missed_today??0;
+  if(h.error){$('hist').innerHTML=`<div class="empty">${esc(h.error)}</div>`;return}
+  let cs=h.calls||[];
+  if(histFilter==='missed')cs=cs.filter(c=>c.kind==='bad'||c.kind==='vm');
+  $('hist').innerHTML=cs.length?cs.map(c=>{const[ic,dt]=DIR[c.dir]||DIR.intern;
+    const from=c.number?`<a href="tel:${esc(c.number)}" title="Terugbellen met je mobiel">${esc(c.from)}</a>`:esc(c.from);
+    return `<div class="hrow ${c.kind}"><span class="hdir" title="${dt}">${ic}</span><div class="grow">
+      <div><b>${from}</b> → ${esc(c.to)}</div>
+      <div class="meta"><span class="hst">${esc(c.status)}</span>${c.talk?' · '+fmtDur(c.talk):''}</div></div>
+      <span class="htime">${esc(fmtCallTime(c.t))}</span></div>`}).join('')
+    :`<div class="empty">${histFilter==='missed'?'Geen gemiste oproepen':'Nog geen gesprekken'}</div>`;
+}
+$('histfilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;histFilter=b.dataset.f;
+  $('histfilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderHist()});
+
 // ---------- toesteldetails ----------
 let infoOpen=null;
 const fmtRel=t=>{if(!t)return'';const d=Math.round(t-Date.now()/1000+offset);const a=Math.abs(d),u=a<90?`${a} s`:a<5400?`${Math.round(a/60)} min`:`${Math.round(a/3600)} u`;return d>=0?`over ${u}`:`${u} geleden`};
+const fmtStat=s=>{const t=s.talk>=3600?`${Math.floor(s.talk/3600)}u ${Math.floor(s.talk%3600/60)}m`:fmtDur(s.talk);
+  return [`${s.calls} ${s.calls===1?'gesprek':'gesprekken'}`+(s.calls?` · ${t}`:''),s.missed?`${s.missed} gemist`:''].filter(Boolean).join(' · ')};
 function kvBlock(title,rows){rows=rows.filter(r=>r[1]!==undefined&&r[1]!==null&&r[1]!=='');
   return rows.length?`<div class="kvh">${title}</div><dl class="kv">${rows.map(([k,v,raw])=>`<dt>${esc(k)}</dt><dd>${raw?v:esc(v)}</dd>`).join('')}</dl>`:''}
 function renderInfo(){
@@ -1397,6 +1712,7 @@ function renderInfo(){
   $('infobody').innerHTML=
     kvBlock('Toestel',[['Model',p.model],['Basisstation',p.via],[p.via?'Firmware basisstation':'Firmware',p.firmware],
       ['MAC-adres',p.mac],['User-Agent',p.useragent?`<code>${esc(p.useragent)}</code>`:'',true]])+
+    (p.cdr?kvBlock('Gesprekken',[['Vandaag',fmtStat(p.cdr.today)],['Deze week',fmtStat(p.cdr.week)]]):'')+
     kvBlock('Verbinding',[['Status',st+(p.in_call?' · in gesprek':'')],['Latency',p.latency!=null?p.latency+' ms':d.roundtrip],
       ['Adres',d.address||p.ip],['Contact',d.contact&&d.contact!==(d.address||p.ip)?d.contact:''],['Transport',d.transport],
       ['Registratie verloopt',d.reg_expires?fmtRel(d.reg_expires):''],['Bereikbaarheidscheck',d.qualify],['NAT',d.nat]])+

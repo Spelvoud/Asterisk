@@ -34,6 +34,26 @@ hide =
 204 = Maud
 205 = Kantoor
 
+[cdr]
+; Belgeschiedenis uit het gespreksverslag (CDR) in MariaDB/MySQL
+; (cdr_odbc / cdr_adaptive_odbc)
+enabled = yes
+; Aantal gesprekken in de lijst
+limit = 30
+
+; Gebruik een gebruiker met alleen SELECT-rechten op de CDR-tabel (zie README).
+host = localhost
+port = 3306
+; Of via de lokale socket (dan worden host/port genegeerd):
+socket =
+database = asteriskcdrdb
+table = cdr
+username = dashboard
+; Mag ook via de omgevingsvariabele CDR_DB_PASSWORD
+password = verander-mij
+; Hoeveel dagen terug er wordt opgehaald (minimaal de huidige week)
+days = 31
+
 [voicemail]
 ; Aantal voicemailberichten per toestel tonen (via app_voicemail)
 enabled = yes

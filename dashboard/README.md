@@ -7,6 +7,7 @@ Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk
 - **Voicemail per toestel**: aantal nieuwe en oude berichten, en een melding in het logboek zodra er een nieuw bericht binnenkomt. Standaard hoort bij toestel `201` de mailbox `201@default`; wijkt dat af, zet het dan onder `[mailboxes]` in de config
 - **Toestelmodel met icoon**: automatisch herkend uit de User-Agent (videotoestel zoals de Cisco 8865, bureautoestel, DECT, softphone of adapter). Overschrijven kan per toestel onder `[models]`. DECT-handsets achter een Gigaset-basisstation (N510/N670/N720/N870 IP PRO) melden zich aan met de User-Agent van de basis; het dashboard toont dan het handsetmodel uit `[dect] handset` (bijv. Gigaset S650H PRO) met een handset-icoon en eronder "via N510 IP PRO"
 - **Keuzemenu (IVR)**: of het volledige menu of de avondmodus actief is en tot wanneer, of kantoor open is, en hoeveel bellers er nu in het menu zitten. De tijden komen rechtstreeks uit de `[globals]` van `extensions_ivr.conf`, dus het dashboard klopt altijd met de IVR
+- **Belgeschiedenis**: de laatste gesprekken uit het CDR-gespreksverslag (MariaDB/MySQL via ODBC): inkomend, uitgaand en intern, wie opnam, gespreksduur, en gemiste oproepen, voicemail en bellers die in het keuzemenu ophingen. Filter op 'Gemist'; een tegel toont het aantal gemiste oproepen van vandaag en bij een toestel zie je hoeveel er vandaag en deze week is gebeld. Inkomende nummers zijn klikbaar om terug te bellen met je mobiel. Zie *Belgeschiedenis instellen* hieronder
 - **Toesteldetails**: klik op een toestel voor model, firmwareversie en MAC-adres (uit de User-Agent), adres, transport, wanneer de registratie verloopt, NAT-instellingen en de Asterisk-instellingen (codecs, DTMF, context, caller-ID, call-limit, voicemailbox). Bij DECT-handsets is de firmware die van het basisstation. Wordt elke 15 minuten ververst
 - **Voicemail beluisteren**: klik bij een toestel op de voicemailregel voor een lijst met berichten (beller, tijdstip, duur, nieuw/beluisterd) die je in de browser afspeelt of downloadt. Leest de berichten rechtstreeks uit `/var/spool/asterisk/voicemail` (alleen lezen: een bericht blijft 'nieuw' tot je het op het toestel afluistert). Berichten in `wav`-formaat spelen direct af; `gsm`, `wav49` (WAV), `ulaw` en `alaw` worden omgezet met `ffmpeg` (of `sox` voor gsm/wav49) als dat geïnstalleerd is. Uitzetten met `playback = no` onder `[voicemail]`
 - **Wekoproepen**: alle met *77 geplande wekoproepen met tijd en dag (en of het een snooze is), plus een regel "Wekker morgen 06:30" bij het toestel. Leest de call files van `wakeup.py` in `/var/spool/asterisk/outgoing`; de service draait als gebruiker `asterisk` en mag die dus lezen
@@ -91,3 +92,18 @@ journalctl -u asterisk-dashboard -f
 Basic-auth over gewone HTTP is prima binnen je thuisnetwerk.
 Wil je het dashboard van buitenaf bereiken? Zet het dan achter een reverse proxy met HTTPS (Caddy of nginx), of gebruik een VPN zoals Tailscale of WireGuard.
 Bij nginx moet je `proxy_buffering off;` zetten voor `/api/stream`.
+
+## Belgeschiedenis instellen (CDR in MariaDB/MySQL)
+
+1. Maak een databasegebruiker die alleen mag lezen:
+   ```sql
+   CREATE USER 'dashboard'@'localhost' IDENTIFIED BY 'een-lang-wachtwoord';
+   GRANT SELECT ON asteriskcdrdb.cdr TO 'dashboard'@'localhost';
+   ```
+   Pas database- en tabelnaam aan als die bij jou anders zijn (zie `/etc/asterisk/cdr_adaptive_odbc.conf` of `cdr_odbc.conf` en `/etc/odbc.ini`).
+2. Installeer een MySQL-koppeling voor Python: `apt install python3-pymysql`. Zonder die module gebruikt het dashboard de `mariadb`/`mysql`-client als die geïnstalleerd is.
+3. Vul onder `[cdr]` in de config host (of socket), database, tabel, gebruiker en wachtwoord.
+
+Het dashboard leest de kolommen `calldate` (of `start`), `clid`, `src`, `dst`, `channel`, `dstchannel`, `lastapp`, `billsec`, `disposition` en, als ze bestaan, `uniqueid` en `linkedid`. Met `linkedid` in de tabel worden gesprekken via het keuzemenu betrouwbaar samengevoegd. Een getal als `disposition` (cdr_odbc zonder `dispositionstring=yes`) wordt automatisch vertaald.
+
+Voor gemiste oproepen moet in `cdr.conf` onder `[general]` `unanswered = yes` staan.
