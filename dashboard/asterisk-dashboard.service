@@ -12,6 +12,8 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
+# Schrijfbare map voor de latency-geschiedenis (/var/lib/asterisk-dashboard)
+StateDirectory=asterisk-dashboard
 
 [Install]
 WantedBy=multi-user.target

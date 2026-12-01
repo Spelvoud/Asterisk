@@ -19,6 +19,8 @@ password = kies-een-wachtwoord
 title = Telefooncentrale
 ; Seconden tussen volledige verversingen (events zorgen daarnaast voor directe updates)
 poll_interval = 5
+; Map voor de latency-geschiedenis van de trunks (systemd maakt hem aan via StateDirectory)
+state_dir = /var/lib/asterisk-dashboard
 ; Peers die trunks zijn (naar je provider); die komen in de trunksectie i.p.v. bij de toestellen
 trunks =
 ; Peers die je niet wilt zien, kommagescheiden

@@ -484,6 +484,13 @@ class Dashboard:
         self._cdr_at = 0
         self.cdr_limit = cfg.getint("cdr", "limit", fallback=30)
         self._cdr_key, self._cdr = None, None
+        # Latency-geschiedenis van trunks: per minuut [tijd, gemiddeld, max, onbereikbaar]
+        self.state_dir = cfg.get("web", "state_dir", fallback="/var/lib/asterisk-dashboard")
+        self.lat = {}            # trunk -> deque van minuutpunten (24 uur)
+        self._lat_cur = {}       # trunk -> [minuut, som, n, max, down, samples]
+        self._lat_saved = 0
+        self._lat_save_warned = False
+        self._load_latency()
         self.vm_playback = cfg.getboolean("voicemail", "playback", fallback=True)
         self.vm_spool = cfg.get("voicemail", "spool", fallback="/var/spool/asterisk/voicemail")
         self._audio_cache = {}   # (pad, mtime) -> wav-bytes
@@ -860,6 +867,7 @@ class Dashboard:
         except AMIError:
             pass
 
+        self.record_latency(trunk_peers)
         for p in trunk_peers:
             st = {"ok": "ok", "warn": "warn"}.get(p["state"], "down")
             txt = {"ok": "Bereikbaar", "warn": "Vertraagd", "down": "Onbereikbaar"}.get(p["state"], "Niet aangemeld")
@@ -935,6 +943,78 @@ class Dashboard:
         for p in peers:
             p["cdr"] = h.get("stats", {}).get(p["name"])
         return {k: v for k, v in h.items() if k != "stats"}
+
+    # ---------- latency-geschiedenis trunks ----------
+    def _lat_file(self):
+        return os.path.join(self.state_dir, "latency.json")
+
+    def _load_latency(self):
+        try:
+            with open(self._lat_file(), encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return
+        cutoff = time.time() - 86400
+        for name, pts in (data.get("trunks") or {}).items():
+            self.lat[name] = deque((p for p in pts if p and p[0] >= cutoff), maxlen=1440)
+
+    def _save_latency(self, now):
+        if now - self._lat_saved < 300:
+            return
+        self._lat_saved = now
+        path = self._lat_file()
+        try:
+            os.makedirs(self.state_dir, exist_ok=True)
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"trunks": {k: list(v) for k, v in self.lat.items()}}, f)
+            os.replace(tmp, path)
+        except OSError as e:
+            if not self._lat_save_warned:
+                log.warning("Latency-geschiedenis niet opgeslagen in %s (%s); blijft alleen in geheugen",
+                            self.state_dir, e.strerror)
+                self._lat_save_warned = True
+
+    def _flush_minute(self, name, cur):
+        minute, total, n, mx, down, samples = cur
+        avg = round(total / n, 1) if n else None
+        # Een minuut telt als onbereikbaar als de helft of meer van de metingen 'down' was
+        self.lat.setdefault(name, deque(maxlen=1440)).append(
+            [minute, avg, mx if n else None, 1 if samples and down * 2 >= samples else 0])
+
+    def record_latency(self, trunk_peers):
+        now = time.time()
+        minute = int(now // 60) * 60
+        for p in trunk_peers:
+            name = p["name"]
+            cur = self._lat_cur.get(name)
+            if cur and cur[0] != minute:
+                self._flush_minute(name, cur)
+                cur = None
+            if not cur:
+                cur = self._lat_cur[name] = [minute, 0.0, 0, 0, 0, 0]
+            cur[5] += 1
+            if p["state"] in ("down", "offline"):
+                cur[4] += 1
+            elif p["latency"] is not None:
+                cur[1] += p["latency"]
+                cur[2] += 1
+                cur[3] = max(cur[3], p["latency"])
+        self._save_latency(now)
+
+    def latency_history(self):
+        out = []
+        cutoff = time.time() - 86400
+        names = [n for n in self.trunks if n in self.lat or n in self._lat_cur] + \
+                [n for n in self.lat if n not in self.trunks]
+        for name in names:
+            pts = [p for p in self.lat.get(name, ()) if p[0] >= cutoff]
+            cur = self._lat_cur.get(name)
+            if cur and cur[5]:
+                avg = round(cur[1] / cur[2], 1) if cur[2] else None
+                pts.append([cur[0], avg, cur[3] if cur[2] else None, 1 if cur[4] * 2 >= cur[5] else 0])
+            out.append({"name": name, "label": self.label(name), "points": pts})
+        return {"now": time.time(), "trunks": out}
 
     def publish(self, snap):
         self.snapshot = snap
@@ -1392,6 +1472,9 @@ class Dashboard:
                                  "application/json; charset=utf-8")
             elif path == "/api/stream":
                 await self._sse(writer)
+            elif path == "/api/latency":
+                await self._send(writer, 200, json.dumps(self.latency_history()).encode(),
+                                 "application/json; charset=utf-8")
             elif path == "/api/voicemail":
                 mb = q.get("mb", "").lower()
                 if not self.vm_allowed(mb):
@@ -1506,7 +1589,12 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:0 0 8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-#chart{position:relative}
+#chart,.lchart{position:relative}
+.lchart svg{display:block;width:100%;overflow:visible}
+.lchart .grid{stroke:var(--line);stroke-width:1}
+.lchart .axis{fill:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
+.lchart .xh{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.lchart .downband{fill:var(--bad);opacity:.16}
 #chart svg{display:block;width:100%;overflow:visible}
 #chart .grid{stroke:var(--line);stroke-width:1}
 #chart .axis{fill:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
@@ -1557,6 +1645,9 @@ table.ct thead th{color:var(--mute);font-weight:600;border-top:0}
       <section><h2>Gesprekken</h2><div id="calls"></div></section>
       <section><h2>Toestellen</h2><div class="peers" id="peers"></div></section>
       <section id="regsec"><h2>Trunks / registraties</h2><div id="regs"></div></section>
+      <section id="latsec" style="display:none"><div class="hhead"><h2>Latency trunks (ms)</h2>
+        <div class="seg" id="latrange"><button data-h="1">1 uur</button><button data-h="6">6 uur</button><button data-h="24" class="on">24 uur</button></div></div>
+        <div class="legend" id="latlegend"></div><div id="latchart" class="lchart"></div><div class="vmnote" id="latsum"></div></section>
     </div>
     <div class="stack">
       <section id="chartsec" style="display:none"><div class="hhead"><h2>Gesprekken per dag</h2>
@@ -1768,6 +1859,76 @@ function renderChart(force){
 $('chartview').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chartView=b.dataset.v;
   $('chartview').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderChart(true)});
 window.addEventListener('resize',()=>{if(snap)renderChart()});
+
+// ---------- grafiek: latency trunks ----------
+let latData=null,latHours=24,latKey='';
+async function loadLatency(){
+  try{const r=await fetch('api/latency',{cache:'no-store'});latData=await r.json();latKey='';renderLatency()}catch(e){}
+}
+function renderLatency(){
+  const sec=$('latsec'),el=$('latchart');
+  const trunks=(latData&&latData.trunks||[]).filter(t=>t.points.length);
+  sec.style.display=trunks.length?'':'none';
+  if(!trunks.length)return;
+  const key=latHours+'|'+el.clientWidth+'|'+(latData.now|0);
+  if(key===latKey)return;latKey=key;
+  const W=Math.max(260,el.clientWidth),H=180,ml=40,mr=6,mt=10,mb=22,iw=W-ml-mr,ih=H-mt-mb;
+  const t1=latData.now,t0=t1-latHours*3600,x=t=>ml+(t-t0)/(t1-t0)*iw;
+  // terugbrengen naar ongeveer 1 punt per 2 pixels: gemiddelde en max per bucket, onbereikbaar als een minuut down was
+  const bucket=Math.max(60,Math.ceil((t1-t0)/(iw/2)/60)*60);
+  const series=trunks.map((tr,si)=>{const m=new Map();
+    tr.points.forEach(([t,avg,mx,down])=>{if(t<t0-60)return;const b=Math.floor(t/bucket)*bucket;
+      const e=m.get(b)||{t:b,sum:0,n:0,max:null,down:0};if(avg!=null){e.sum+=avg;e.n++;e.max=Math.max(e.max??0,mx??avg)}if(down)e.down=1;m.set(b,e)});
+    const pts=[...m.values()].sort((a,b)=>a.t-b.t).map(e=>({t:e.t,v:e.n?e.sum/e.n:null,max:e.max,down:e.down}));
+    return {label:tr.label,color:`var(--s${si%3+1})`,pts}});
+  const all=series.flatMap(s=>s.pts.map(p=>p.v).filter(v=>v!=null));
+  const vmax=Math.max(10,...all);
+  const step=[5,10,20,25,50,100,200,250,500,1000].find(s=>vmax/s<=4)||Math.ceil(vmax/4/1000)*1000,top=Math.ceil(vmax/step)*step;
+  const y=v=>mt+ih-v/top*ih;
+  let g='';
+  for(let v=0;v<=top;v+=step)g+=`<line class="grid" x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${ml-6}" y="${y(v)+3.5}" text-anchor="end">${v}</text>`;
+  // tijdas
+  const tickH=latHours<=1?0.25:latHours<=6?1:4;
+  const first=Math.ceil(t0/(tickH*3600))*tickH*3600;
+  for(let t=first;t<=t1;t+=tickH*3600){const d=new Date(t*1000);
+    g+=`<text class="axis" x="${x(t)}" y="${H-6}" text-anchor="middle">${d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</text>`}
+  // onbereikbaar-banden (per trunk samengevoegd)
+  let anyDown=false;
+  series.forEach(s=>s.pts.forEach(p=>{if(p.down){anyDown=true;g+=`<rect class="downband" x="${x(p.t)}" y="${mt}" width="${Math.max(1.5,x(p.t+bucket)-x(p.t))}" height="${ih}"/>`}}));
+  // lijnen, met onderbrekingen bij ontbrekende metingen
+  series.forEach(s=>{let d='',prev=null;
+    s.pts.forEach(p=>{if(p.v==null||p.down){prev=null;return}
+      const gap=prev&&p.t-prev.t>bucket*2.5;d+=`${!prev||gap?'M':'L'}${x(p.t+bucket/2).toFixed(1)},${y(p.v).toFixed(1)}`;prev=p});
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`});
+  g+=`<line class="xh" id="latxh" y1="${mt}" y2="${mt+ih}" visibility="hidden"/>`;
+  g+=`<rect id="lathit" x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Latency van de trunks, laatste ${latHours} uur">${g}</svg><div class="tip" hidden></div>`;
+  $('latlegend').innerHTML=(series.length>1?series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join(''):'')+
+    (anyDown?`<span><i style="background:var(--bad);opacity:.45"></i>Onbereikbaar</span>`:'');
+  // samenvatting per trunk
+  $('latsum').innerHTML=series.map(s=>{const vs=s.pts.filter(p=>p.v!=null&&!p.down&&p.t>=t0);
+    const avg=vs.length?vs.reduce((a,p)=>a+p.v,0)/vs.length:null,mx=vs.length?Math.max(...vs.map(p=>p.max??p.v)):null;
+    const downMin=trunks.find(t=>t.label===s.label).points.filter(p=>p[0]>=t0&&p[3]).length;
+    return `${series.length>1?esc(s.label)+': ':''}gemiddeld ${avg!=null?Math.round(avg)+' ms':'–'} · hoogste ${mx!=null?Math.round(mx)+' ms':'–'} · ${downMin?`<b style="color:var(--bad)">${downMin} min onbereikbaar</b>`:'altijd bereikbaar'}`}).join('<br>');
+  // crosshair + tooltip
+  const tip=el.querySelector('.tip'),xh=el.querySelector('#latxh'),hit=el.querySelector('#lathit'),svg=el.querySelector('svg');
+  const move=ev=>{const r=svg.getBoundingClientRect(),cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;
+    const t=t0+(cx-ml)/iw*(t1-t0),b=Math.floor(t/bucket)*bucket;
+    xh.setAttribute('x1',x(b+bucket/2));xh.setAttribute('x2',x(b+bucket/2));xh.setAttribute('visibility','visible');
+    const rows=series.map(s=>{const p=s.pts.find(q=>q.t===b);
+      const v=!p?'geen meting':p.down?'onbereikbaar':p.v==null?'geen meting':`${Math.round(p.v)} ms${p.max!=null&&p.max>p.v+1?` (max ${Math.round(p.max)})`:''}`;
+      return `<div><i style="background:${s.color}"></i>${esc(s.label)}<span class="n">${v}</span></div>`}).join('');
+    const d=new Date(b*1000),d2=new Date((b+bucket)*1000),f=o=>o.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    tip.innerHTML=`<b>${bucket>60?f(d)+'–'+f(d2):f(d)}</b>${rows}`;tip.hidden=false;
+    const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(0,x(b)+12),W-tw)+'px';tip.style.top='4px'};
+  const leave=()=>{tip.hidden=true;xh.setAttribute('visibility','hidden')};
+  hit.addEventListener('mousemove',move);hit.addEventListener('mouseleave',leave);
+  hit.addEventListener('touchstart',move,{passive:true});hit.addEventListener('touchmove',move,{passive:true});
+}
+$('latrange').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;latHours=+b.dataset.h;
+  $('latrange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));latKey='';renderLatency()});
+window.addEventListener('resize',()=>{latKey='';renderLatency()});
+loadLatency();setInterval(loadLatency,60000);
 
 function renderHist(){
   const h=snap.history;
