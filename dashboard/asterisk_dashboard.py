@@ -25,7 +25,7 @@ import tempfile
 import time
 import urllib.parse
 from collections import deque
-from datetime import datetime
+from datetime import datetime, timedelta
 
 log = logging.getLogger("asterisk-dashboard")
 
@@ -1175,7 +1175,21 @@ class Dashboard:
                     missed_today += 1
         recent = [{k: v for k, v in c.items() if k not in ("a_peer", "answered_by", "targets")}
                   for c in reversed(calls[-self.cdr_limit:])]
-        return {"error": None, "calls": recent, "stats": stats, "missed_today": missed_today}
+        # Gesprekken per dag (laatste 14 dagen) voor de grafiek
+        days = [today - timedelta(days=i) for i in range(13, -1, -1)]
+        daily = {d: {"date": d.isoformat(), "answered": 0, "missed": 0, "out": 0} for d in days}
+        for c in calls:
+            d = datetime.fromtimestamp(c["t"]).date()
+            if d not in daily:
+                continue
+            if c["dir"] == "out":
+                daily[d]["out"] += 1
+            elif c["kind"] == "ok":
+                daily[d]["answered"] += 1
+            elif c["kind"] in ("bad", "vm"):
+                daily[d]["missed"] += 1
+        return {"error": None, "calls": recent, "stats": stats, "missed_today": missed_today,
+                "daily": [daily[d] for d in days]}
 
     # ---------- voicemail ----------
     def vm_allowed(self, mb):
@@ -1412,9 +1426,11 @@ INDEX_HTML = r"""<!doctype html>
 <title>Telefooncentrale</title>
 <style>
 :root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e6e8ee;--mute:#8b93a7;
---ok:#3ecf8e;--warn:#f5b546;--bad:#f26d6d;--off:#5b6273;--call:#6aa8ff}
+--ok:#3ecf8e;--warn:#f5b546;--bad:#f26d6d;--off:#5b6273;--call:#6aa8ff;
+--s1:#338ced;--s2:#e76624;--s3:#00a888}
 @media (prefers-color-scheme:light){:root{--bg:#f4f5f8;--panel:#fff;--line:#e3e6ec;--text:#1b1f29;
---mute:#667085;--ok:#12a36a;--warn:#c98400;--bad:#d64545;--off:#a0a7b6;--call:#2f6fdb}}
+--mute:#667085;--ok:#12a36a;--warn:#c98400;--bad:#d64545;--off:#a0a7b6;--call:#2f6fdb;
+--s1:#257de0;--s2:#f47230;--s3:#00b894}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -1487,6 +1503,24 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
 .hrow a{color:inherit}
 .htime{flex:none;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right}
 #hist{max-height:520px;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#chart{position:relative}
+#chart svg{display:block;width:100%;overflow:visible}
+#chart .grid{stroke:var(--line);stroke-width:1}
+#chart .axis{fill:var(--mute);font-size:11px;font-variant-numeric:tabular-nums}
+#chart .hit{fill:transparent;cursor:default}
+#chart .col.dim{opacity:.35}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:7px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap;z-index:5}
+.tip b{display:block;margin-bottom:3px}
+.tip div{display:flex;align-items:center;gap:6px}.tip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.tip .n{margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums}
+table.ct{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.ct th,table.ct td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)}
+table.ct th:first-child,table.ct td:first-child{text-align:left}
+table.ct thead th{color:var(--mute);font-weight:600;border-top:0}
 .kvh{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:14px 0 4px;font-weight:600}
 .kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:5px 12px;font-size:13.5px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -1525,6 +1559,9 @@ button.vmline:hover,button.vmline:focus-visible{color:var(--text);text-decoratio
       <section id="regsec"><h2>Trunks / registraties</h2><div id="regs"></div></section>
     </div>
     <div class="stack">
+      <section id="chartsec" style="display:none"><div class="hhead"><h2>Gesprekken per dag</h2>
+        <div class="seg" id="chartview"><button data-v="chart" class="on">Grafiek</button><button data-v="table">Tabel</button></div></div>
+        <div class="legend" id="legend"></div><div id="chart"></div></section>
       <section id="histsec" style="display:none"><div class="hhead"><h2>Belgeschiedenis</h2>
         <div class="seg" id="histfilter"><button data-f="all" class="on">Alle</button><button data-f="missed">Gemist</button></div></div>
         <div id="hist"></div></section>
@@ -1622,7 +1659,7 @@ function render(){
   const ev=s.events||[];
   $('log').innerHTML=ev.length?ev.map(e=>`<li><span class="dot ${e.kind}"></span><time>${fmtTime(e.t)}</time><span>${esc(e.text)}</span></li>`).join('')
     :'<li class="empty">Nog geen gebeurtenissen</li>';
-  renderHist();renderInfo();tick();
+  renderChart();renderHist();renderInfo();tick();
 }
 
 function tick(){
@@ -1676,6 +1713,62 @@ function fmtCallTime(t){const d=new Date(t*1000),n=new Date();
   const sameDay=d.toDateString()===n.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);
   const hm=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
   return sameDay?hm:d.toDateString()===y.toDateString()?'gisteren '+hm:d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' '+hm}
+// ---------- grafiek: gesprekken per dag ----------
+const SERIES=[['answered','Beantwoord','--s1'],['missed','Gemist','--s2'],['out','Uitgaand','--s3']];
+let chartView='chart',chartKey='';
+const dayLabel=(iso,long)=>{const d=new Date(iso+'T12:00');return d.toLocaleDateString('nl-NL',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric'})};
+function renderChart(force){
+  const h=snap.history,el=$('chart');
+  const daily=h&&!h.error&&h.daily;
+  $('chartsec').style.display=daily?'':'none';
+  if(!daily)return;
+  const key=JSON.stringify(daily)+chartView+el.clientWidth;
+  if(key===chartKey&&!force)return;   // niet onnodig opnieuw tekenen (tooltip blijft staan)
+  chartKey=key;
+  $('legend').innerHTML=SERIES.map(([,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('');
+  if(chartView==='table'){
+    el.innerHTML=`<table class="ct"><thead><tr><th>Dag</th>${SERIES.map(s=>`<th>${s[1]}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>${
+      daily.slice().reverse().map(d=>`<tr><td>${esc(dayLabel(d.date))}</td>${SERIES.map(([k])=>`<td>${d[k]}</td>`).join('')}<td>${d.answered+d.missed+d.out}</td></tr>`).join('')}</tbody></table>`;
+    return;
+  }
+  const W=Math.max(260,el.clientWidth),H=170,ml=26,mr=4,mt=8,mb=22,iw=W-ml-mr,ih=H-mt-mb;
+  const tot=daily.map(d=>d.answered+d.missed+d.out),max=Math.max(1,...tot);
+  const step=max<=4?1:max<=8?2:max<=20?5:max<=40?10:Math.ceil(max/4/10)*10,top=Math.ceil(max/step)*step;
+  const y=v=>mt+ih-v/top*ih,bw=iw/daily.length,barW=Math.max(6,Math.min(22,bw*0.62));
+  let g='';
+  for(let v=0;v<=top;v+=step)g+=`<line class="grid" x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${ml-6}" y="${y(v)+3.5}" text-anchor="end">${v}</text>`;
+  daily.forEach((d,i)=>{
+    const cx=ml+bw*i+bw/2,x=cx-barW/2;let acc=0,segs=[];
+    SERIES.forEach(([k,,c])=>{if(d[k])segs.push([acc,acc+d[k],c]);acc+=d[k]});
+    let col='';
+    segs.forEach(([a,b,c],j)=>{
+      // 2px oppervlakte-spleet tussen segmenten; alleen het bovenste segment krijgt afgeronde hoeken
+      const yb=y(a)-(j>0?2:0),yt=y(b),last=j===segs.length-1;
+      if(yb-yt<=0.5)return;
+      const r=Math.min(4,(yb-yt),barW/2);
+      col+=last?`<path d="M${x},${yb}V${yt+r}Q${x},${yt} ${x+r},${yt}H${x+barW-r}Q${x+barW},${yt} ${x+barW},${yt+r}V${yb}Z" fill="var(${c})"/>`
+               :`<rect x="${x}" y="${yt}" width="${barW}" height="${yb-yt}" fill="var(${c})"/>`;
+    });
+    g+=`<g class="col" data-i="${i}">${col}</g>`;
+    if(i%2===(daily.length-1)%2)g+=`<text class="axis" x="${cx}" y="${H-6}" text-anchor="middle">${esc(dayLabel(d.date).replace('.',''))}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="${ml+bw*i}" y="${mt}" width="${bw}" height="${ih}"/>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Gesprekken per dag, laatste 14 dagen">${g}</svg><div class="tip" hidden></div>`;
+  const tip=el.querySelector('.tip'),cols=el.querySelectorAll('.col');
+  el.querySelectorAll('.hit').forEach(r=>{
+    const show=()=>{const i=+r.dataset.i,d=daily[i];cols.forEach(c=>c.classList.toggle('dim',+c.dataset.i!==i));
+      tip.innerHTML=`<b>${esc(dayLabel(d.date,true))}</b>${SERIES.map(([k,n,c])=>`<div><i style="background:var(${c})"></i>${n}<span class="n">${d[k]}</span></div>`).join('')}<div style="border-top:1px solid var(--line);margin-top:3px;padding-top:3px">Totaal<span class="n">${tot[i]}</span></div>`;
+      tip.hidden=false;const bx=ml+bw*i+bw/2,tw=tip.offsetWidth;
+      tip.style.left=Math.min(Math.max(0,bx-tw/2),W-tw)+'px';tip.style.top=Math.max(0,y(tot[i])-tip.offsetHeight-8)+'px'};
+    const hide=()=>{tip.hidden=true;cols.forEach(c=>c.classList.remove('dim'))};
+    r.addEventListener('mouseenter',show);r.addEventListener('mouseleave',hide);
+    r.addEventListener('touchstart',show,{passive:true});
+  });
+}
+$('chartview').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chartView=b.dataset.v;
+  $('chartview').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderChart(true)});
+window.addEventListener('resize',()=>{if(snap)renderChart()});
+
 function renderHist(){
   const h=snap.history;
   $('histsec').style.display=h?'':'none';
