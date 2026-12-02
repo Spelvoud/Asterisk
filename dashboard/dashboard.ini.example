@@ -30,11 +30,11 @@ hide =
 ; peernaam (zoals in sip.conf / pjsip.conf) = weergavenaam
 ; De volgorde hier bepaalt ook de volgorde op het dashboard.
 ; Zelfde toestellen als in extensions_ivr.conf — pas aan als je peers anders heten:
-201 = Michiel / huiskamer
-202 = Berbel
-203 = Irven
-204 = Maud
-205 = Kantoor
+402 = Huiskamer
+400 = Michiel (slaapkamer)
+200 = Berbel
+300 = Irven & Maud
+600 = Kantoor
 
 [cdr]
 ; Belgeschiedenis uit het gespreksverslag (CDR) in MariaDB/MySQL
@@ -59,7 +59,7 @@ days = 31
 [voicemail]
 ; Aantal voicemailberichten per toestel tonen (via app_voicemail)
 enabled = yes
-; Standaard is de mailbox van toestel 201 gelijk aan 201@<context>
+; Standaard is de mailbox van toestel 400 gelijk aan 400@<context>
 context = default
 ; Berichten beluisteren en downloaden via het dashboard (alleen lezen)
 playback = yes
@@ -69,7 +69,7 @@ spool = /var/spool/asterisk/voicemail
 [mailboxes]
 ; Alleen nodig als de mailbox van een toestel anders heet dan het toestel zelf:
 ; peernaam = mailbox@context
-; 201 = 201@default
+; 402 = 400@default
 
 [models]
 ; Het toestelmodel wordt automatisch herkend uit de User-Agent (bijv. Cisco 8865,
