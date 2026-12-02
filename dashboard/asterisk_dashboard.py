@@ -871,6 +871,21 @@ class Dashboard:
                 except AMIError:
                     self._pj_contacts = []
                 self._apply_pjsip_contacts(pj, self._pj_contacts)
+                # Vaste contacten (contact= op de AOR, typisch trunks) staan niet in
+                # PJSIPShowContacts. Haal die per trunk op via PJSIPShowEndpoint.
+                for p in pj:
+                    if p["name"] not in self.trunks or p["latency"] is not None:
+                        continue
+                    try:
+                        _, det = await ami.action("PJSIPShowEndpoint", Endpoint=p["name"])
+                    except AMIError:
+                        continue
+                    extra = [{"Endpoint": p["name"], "Status": d.get("Status", ""),
+                              "RoundtripUsec": d.get("RoundtripUsec", ""), "Uri": d.get("URI", ""),
+                              "ObjectName": (d.get("AOR") or p["name"]) + "@@"}
+                             for d in det if d.get("Event") == "ContactStatusDetail"]
+                    if extra:
+                        self._apply_pjsip_contacts([p], extra)
             peers += pj
         except AMIError:
             pass  # PJSIP niet geladen
