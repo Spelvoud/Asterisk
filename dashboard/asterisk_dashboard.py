@@ -299,7 +299,12 @@ def ua_details(ua):
 
 def _contact_endpoint(c):
     """Endpointnaam van een PJSIP-contact ('Endpoint', anders het AOR-deel van ObjectName)."""
-    return c.get("Endpoint") or c.get("EndpointName") or (c.get("ObjectName") or "").split(";", 1)[0]
+    return c.get("Endpoint") or c.get("EndpointName") or _contact_aor(c)
+
+
+def _contact_aor(c):
+    """AOR van een contact. ObjectName is 'aor;@hash' (aangemeld) of 'aor@@hash' (vast contact)."""
+    return c.get("Aor") or re.split(r";@|@@", c.get("ObjectName") or "", maxsplit=1)[0]
 
 
 def _rtt_ms(c):
@@ -646,16 +651,24 @@ class Dashboard:
         ds = e.get("DeviceState", "")
         state = "offline" if ds in ("Unavailable", "Invalid", "") else "ok"
         in_call = ("PJSIP", name) in busy or ds in ("In use", "Busy", "Ringing", "Ring+Inuse", "On Hold")
+        aors = [a.strip() for a in (e.get("Aor") or "").split(",") if a.strip()]
         return {"tech": "PJSIP", "name": name, "label": self.label(name), "model": "", "icon": "desk", "state": state,
-                "status": ds, "latency": None, "ip": "", "in_call": in_call}
+                "status": ds, "latency": None, "ip": "", "in_call": in_call, "aors": aors}
 
     def _apply_pjsip_contacts(self, pj_peers, contacts):
         """Status, latency en adres van PJSIP-endpoints uit hun contacten (qualify_frequency op de AOR)."""
-        by_ep = {}
+        # Vaste contacten van trunks (contact= op de AOR) hebben geen endpoint en een
+        # ObjectName als 'aor@@hash'; koppel daarom zowel op endpoint als op AOR.
+        by_ep, by_aor = {}, {}
         for c in contacts:
-            by_ep.setdefault(_contact_endpoint(c), []).append(c)
+            if c.get("Endpoint"):
+                by_ep.setdefault(c["Endpoint"], []).append(c)
+            by_aor.setdefault(_contact_aor(c), []).append(c)
         for p in pj_peers:
-            cs = by_ep.get(p["name"])
+            cs, seen = [], set()
+            for c in by_ep.get(p["name"], []) + [c for a in (p.get("aors") or []) + [p["name"]] for c in by_aor.get(a, [])]:
+                if id(c) not in seen:
+                    seen.add(id(c)); cs.append(c)
             if not cs:
                 continue
             ok = [c for c in cs if c.get("Status", "") in ("Reachable", "Avail")]
