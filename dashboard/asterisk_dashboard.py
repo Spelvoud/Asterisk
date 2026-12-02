@@ -297,6 +297,16 @@ def ua_details(ua):
     return (f.group(1) if f else ""), mac
 
 
+def _contact_endpoint(c):
+    """Endpointnaam van een PJSIP-contact ('Endpoint', anders het AOR-deel van ObjectName)."""
+    return c.get("Endpoint") or c.get("EndpointName") or (c.get("ObjectName") or "").split(";", 1)[0]
+
+
+def _rtt_ms(c):
+    v = c.get("RoundtripUsec", "")
+    return max(1, round(int(v) / 1000)) if v.isdigit() and int(v) > 0 else None
+
+
 def _contact_info(uri):
     """'sip:101@192.168.1.21:5060;transport=TCP;ob' -> ('192.168.1.21:5060', 'TCP')"""
     if not uri:
@@ -514,6 +524,7 @@ class Dashboard:
         self.ivr_globals_at = 0
         self.ua_ttl = 900
         self.peer_info = {}    # peer -> details uit SIPshowpeer / PJSIPShowContacts
+        self._pj_contacts = None
         self.descriptions = {}
         self.events = deque(maxlen=60)
         self.snapshot = None
@@ -638,14 +649,38 @@ class Dashboard:
         return {"tech": "PJSIP", "name": name, "label": self.label(name), "model": "", "icon": "desk", "state": state,
                 "status": ds, "latency": None, "ip": "", "in_call": in_call}
 
+    def _apply_pjsip_contacts(self, pj_peers, contacts):
+        """Status, latency en adres van PJSIP-endpoints uit hun contacten (qualify_frequency op de AOR)."""
+        by_ep = {}
+        for c in contacts:
+            by_ep.setdefault(_contact_endpoint(c), []).append(c)
+        for p in pj_peers:
+            cs = by_ep.get(p["name"])
+            if not cs:
+                continue
+            ok = [c for c in cs if c.get("Status", "") in ("Reachable", "Avail")]
+            best = min(ok, key=lambda c: _rtt_ms(c) if _rtt_ms(c) is not None else 1e9) if ok else cs[0]
+            st = best.get("Status", "")
+            if st in ("Reachable", "Avail"):
+                p["state"] = "ok"
+                p["latency"] = _rtt_ms(best)
+            elif st in ("Unreachable", "Unavail"):
+                p["state"], p["latency"] = "down", None
+            elif p["state"] == "offline" and st in ("NonQualified", "Unknown", "Created"):
+                p["state"] = "ok"   # contact bekend maar zonder qualify: geen latency
+            p["status"] = st or p["status"]
+            via = best.get("ViaAddress", "")
+            p["ip"] = via.rsplit(":", 1)[0] if via.count(":") == 1 else (via or _contact_info(best.get("Uri", ""))[0])
+
     async def update_models(self, ami, peers):
         """Vult per toestel 'model' en 'icon' in. User-Agents worden gecachet."""
         now = time.time()
         if any(p["tech"] == "PJSIP" for p in peers):
             try:
-                _, ents = await ami.action("PJSIPShowContacts")
+                ents = self._pj_contacts if self._pj_contacts is not None else \
+                    (await ami.action("PJSIPShowContacts"))[1]
                 for e in ents:
-                    ep, ua = e.get("Endpoint") or "", e.get("UserAgent") or ""
+                    ep, ua = _contact_endpoint(e), e.get("UserAgent") or ""
                     if ep and ua:
                         self.ua_cache[ep] = (ua, now)
                     if ep:
@@ -811,9 +846,19 @@ class Dashboard:
             peers += [self._sip_peer(e, busy) for e in ents if e.get("Event") == "PeerEntry"]
         except AMIError:
             pass  # chan_sip niet geladen
+        self._pj_contacts = None
         try:
             _, ents = await ami.action("PJSIPShowEndpoints")
-            peers += [self._pjsip_ep(e, busy) for e in ents if e.get("Event") == "EndpointList"]
+            pj = [self._pjsip_ep(e, busy) for e in ents if e.get("Event") == "EndpointList"]
+            if pj:
+                # Contacten (één keer per verversing) voor bereikbaarheid en latency (qualify)
+                try:
+                    _, cts = await ami.action("PJSIPShowContacts")
+                    self._pj_contacts = [c for c in cts if c.get("Event") == "ContactList"]
+                except AMIError:
+                    self._pj_contacts = []
+                self._apply_pjsip_contacts(pj, self._pj_contacts)
+            peers += pj
         except AMIError:
             pass  # PJSIP niet geladen
         peers = [p for p in peers if p["name"] not in self.hidden]
@@ -1005,8 +1050,7 @@ class Dashboard:
     def latency_history(self):
         out = []
         cutoff = time.time() - 86400
-        names = [n for n in self.trunks if n in self.lat or n in self._lat_cur] + \
-                [n for n in self.lat if n not in self.trunks]
+        names = [n for n in self.trunks if n in self.lat or n in self._lat_cur]
         for name in names:
             pts = [p for p in self.lat.get(name, ()) if p[0] >= cutoff]
             cur = self._lat_cur.get(name)
