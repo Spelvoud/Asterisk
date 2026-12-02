@@ -2054,7 +2054,7 @@ connect();setInterval(tick,1000);
 # --------------------------------------------------------------------------- #
 
 def load_config(path):
-    cfg = configparser.ConfigParser(interpolation=None)
+    cfg = configparser.ConfigParser(interpolation=None, strict=False)  # dubbele regels: laatste telt
     cfg.optionxform = str  # toestelnamen hoofdlettergevoelig houden
     if not cfg.read(path, encoding="utf-8"):
         raise SystemExit(f"Configuratiebestand niet gevonden: {path}")
