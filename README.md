@@ -5,6 +5,7 @@ IVR-configuratie (chan_sip) en Nederlandse spraakprompts in één stem via Deepg
 ## Bestanden
 - `extensions_ivr.conf` – dialplan: welkom, keuzemenu (Michiel, Berbel, Irven, Maud, kantoor), avondmodus elke dag van 20:00 tot 07:00 alleen huiskamer; kantoor ma–vr 08:30–17:00 en in het weekend bereikbaar.
 - `maak_prompts.sh` – genereert alle prompts uit `nl-prompts.txt` als 8 kHz mono WAV in `/var/lib/asterisk/sounds/nl-sanne/` (andere map: `LANGDIR=...`) en maakt `ontbrekend.txt` met standaardprompts die nog geen NL-tekst hebben.
+- `musiconhold_radio.conf` – wachtmuziek Radio 10 (live stream via ffmpeg); laden met `#include "musiconhold_radio.conf"` in `musiconhold.conf`.
 - `nl-prompts.txt` – teksten, formaat `pad: tekst`.
 - `wakeup.py` + `extensions_wakeup.conf` – hotel-wekoproep (zie hieronder).
 
