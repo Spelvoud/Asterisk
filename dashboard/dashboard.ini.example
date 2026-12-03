@@ -69,7 +69,7 @@ spool = /var/spool/asterisk/voicemail
 [mailboxes]
 ; Alleen nodig als de mailbox van een toestel anders heet dan het toestel zelf:
 ; peernaam = mailbox@context
-; 402 = 400@default
+; 402 = 402@default
 
 [models]
 ; Het toestelmodel wordt automatisch herkend uit de User-Agent (bijv. Cisco 8865,
