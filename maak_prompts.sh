@@ -20,7 +20,8 @@ set -euo pipefail
 
 VOICE="${VOICE:-flux-sanne-nl}"   # anouk, bram, fleur, irene, luuk, monique, ruben, sanne, yvonne
 SOUNDS="${SOUNDS:-/var/lib/asterisk/sounds}"
-OUTDIR="$SOUNDS/nl"
+LANGDIR="${LANGDIR:-nl-sanne}"     # map onder sounds/ = taalcode in Asterisk (language=nl-sanne)
+OUTDIR="$SOUNDS/$LANGDIR"
 SCRIPTDIR="$(cd "$(dirname "$0")" && pwd)"
 PROMPTS="$SCRIPTDIR/nl-prompts.txt"
 MISSING="$SCRIPTDIR/ontbrekend.txt"

@@ -4,7 +4,7 @@ IVR-configuratie (chan_sip) en Nederlandse spraakprompts in één stem via Deepg
 
 ## Bestanden
 - `extensions_ivr.conf` – dialplan: welkom, keuzemenu (Michiel, Berbel, Irven, Maud, kantoor), avondmodus elke dag van 20:00 tot 07:00 alleen huiskamer; kantoor ma–vr 08:30–17:00 en in het weekend bereikbaar.
-- `maak_prompts.sh` – genereert alle prompts uit `nl-prompts.txt` als 8 kHz mono WAV in `/var/lib/asterisk/sounds/nl/` en maakt `ontbrekend.txt` met standaardprompts die nog geen NL-tekst hebben.
+- `maak_prompts.sh` – genereert alle prompts uit `nl-prompts.txt` als 8 kHz mono WAV in `/var/lib/asterisk/sounds/nl-sanne/` (andere map: `LANGDIR=...`) en maakt `ontbrekend.txt` met standaardprompts die nog geen NL-tekst hebben.
 - `nl-prompts.txt` – teksten, formaat `pad: tekst`.
 - `wakeup.py` + `extensions_wakeup.conf` – hotel-wekoproep (zie hieronder).
 
@@ -28,7 +28,7 @@ bash maak_prompts.sh
 VOICE=flux-bram-nl FORCE=1 bash maak_prompts.sh   # alles opnieuw met andere stem
 asterisk -rx "dialplan reload"
 ```
-Zet `language=nl` in `[general]` van `sip.conf`.
+Zet `language=nl-sanne` in `[general]` van `sip.conf` (en bij PJSIP-endpoints in `pjsip.conf`).
 
 ## Statusdashboard
 In `dashboard/` staat een live webdashboard (toestellen, gesprekken, trunks, gebeurtenissen) via de Asterisk Manager Interface. Zie `dashboard/README.md`. Je ingevulde `dashboard/dashboard.ini` staat in `.gitignore`.
