@@ -1951,3 +1951,24 @@ you-sound-cute: Zo, jij klinkt schattig.
 you-wish-to-join: waaraan u wilt deelnemen
 zip-code: postcode
 zombies: Vanwege de aanwezigheid van zombies op de locatie die u belt, is het kantoor ontruimd. Laat een bericht achter, dan bellen we u zo snel mogelijk terug, tenzij de apocalyps natuurlijk eerder komt. In dat geval hebben we waarschijnlijk andere prioriteiten.
+
+# =====================================================================
+#  Aanvullingen na vergelijking met het DialXS-pakket (2013)
+#  - nl-specifieke bestanden die Asterisk gebruikt bij taal nl
+#  - enkelvoud voor de voicemail ("1 nieuw bericht" / "1 oud bericht")
+# =====================================================================
+digits/nl-om: om
+digits/nl-uur: uur
+vm-INBOXs: nieuw
+vm-Olds: oud
+phonetic/niner: negen
+after-the-tone: na de toon
+at-tone-time-exactly: Bij de toon is het precies
+pls-enter-num-message-after-tone: Voer het nummer in, of spreek na de toon een bericht in.
+pls-rcrd-name-at-tone: Spreek na de toon uw naam in.
+test-tones-follow: Er volgen nu testtonen.
+dollars: dollar
+plus: plus
+slash: schuine streep
+space: spatie
+asterisk: sterretje
