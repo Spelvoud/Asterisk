@@ -59,7 +59,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   body=$(printf '%s' "$tekst" | python3 -c 'import json,sys; print(json.dumps({"text": sys.stdin.read()}))')
   mp3="$TMP/out.mp3"
 
-  if curl -sS --fail --retry 2 "https://api.deepgram.com/v2/speak?model=${VOICE}" \
+  if curl -sS --fail --http1.1 --retry 4 --retry-delay 2 --retry-all-errors --max-time 60 "https://api.deepgram.com/v2/speak?model=${VOICE}" \
        -H "Authorization: Token ${DEEPGRAM_API_KEY}" \
        -H "Content-Type: application/json" \
        -d "$body" --output "$mp3" \
