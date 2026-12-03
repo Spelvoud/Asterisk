@@ -1,0 +1,56 @@
+# Genereert de Nederlandse Asterisk-prompts met Deepgram (Sanne en Bram)
+# en zet ze als downloadpakket in een GitHub-release.
+#
+# Eenmalig: Settings -> Secrets and variables -> Actions -> New repository secret
+#           naam DEEPGRAM_API_KEY, waarde = je Deepgram-key
+# Starten:  Actions -> "Stempakketten maken" -> Run workflow
+name: Stempakketten maken
+
+on:
+  workflow_dispatch:
+    inputs:
+      stemmen:
+        description: "Stemmen (komma-gescheiden): sanne, bram, anouk, fleur, irene, luuk, monique, ruben, yvonne"
+        default: "sanne,bram"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  bouw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg installeren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Prompts genereren
+        env:
+          DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+          STEMMEN: ${{ github.event.inputs.stemmen }}
+        run: |
+          set -euo pipefail
+          [ -n "$DEEPGRAM_API_KEY" ] || { echo "::error::Secret DEEPGRAM_API_KEY ontbreekt"; exit 1; }
+          mkdir -p dist
+          for stem in $(echo "$STEMMEN" | tr ',' ' '); do
+            echo "::group::Stem $stem"
+            rm -rf build
+            SOUNDS="$PWD/build" LANGDIR="nl-$stem" VOICE="flux-$stem-nl" bash maak_prompts.sh
+            n=$(find "build/nl-$stem" -name '*.wav' | wc -l)
+            echo "$n bestanden voor nl-$stem"
+            [ "$n" -gt 0 ] || { echo "::error::Geen bestanden voor $stem"; exit 1; }
+            tar -C build -czf "dist/asterisk-sounds-nl-$stem.tar.gz" "nl-$stem"
+            echo "::endgroup::"
+          done
+          ls -lh dist
+
+      - name: Release maken
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="stemmen-$(date +%Y%m%d-%H%M)"
+          gh release create "$tag" dist/*.tar.gz \
+            --title "Stempakketten $(date +%d-%m-%Y)" \
+            --notes "Nederlandse Asterisk-prompts uit nl-prompts.txt (commit ${GITHUB_SHA::7}), 8 kHz mono WAV. Installeren: zie README."

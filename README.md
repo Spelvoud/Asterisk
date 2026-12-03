@@ -33,3 +33,12 @@ Zet `language=nl-sanne` in `[general]` van `sip.conf` (en bij PJSIP-endpoints in
 
 ## Statusdashboard
 In `dashboard/` staat een live webdashboard (toestellen, gesprekken, trunks, gebeurtenissen) via de Asterisk Manager Interface. Zie `dashboard/README.md`. Je ingevulde `dashboard/dashboard.ini` staat in `.gitignore`.
+
+## Stempakketten (Sanne, Bram, ...)
+De geluidsbestanden staan niet in de repo zelf, maar als downloadpakket bij een release.
+
+1. Eenmalig: zet je Deepgram-key als secret `DEEPGRAM_API_KEY` (Settings → Secrets and variables → Actions).
+2. Actions → **Stempakketten maken** → *Run workflow* (standaard `sanne,bram`). Dat maakt een release met `asterisk-sounds-nl-sanne.tar.gz` en `asterisk-sounds-nl-bram.tar.gz`.
+3. Op de server: `bash installeer_stem.sh sanne` (of `bram`). De bestanden komen in `/var/lib/asterisk/sounds/nl-<stem>/`.
+
+Wisselen van stem: zet `language=nl-bram` bij de toestellen en `Set(CHANNEL(language)=nl-bram)` in de IVR.
