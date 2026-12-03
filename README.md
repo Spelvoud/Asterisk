@@ -42,3 +42,5 @@ De geluidsbestanden staan niet in de repo zelf, maar als downloadpakket bij een 
 3. Op de server: `bash installeer_stem.sh sanne` (of `bram`). De bestanden komen in `/var/lib/asterisk/sounds/nl-<stem>/`.
 
 Wisselen van stem: zet `language=nl-bram` bij de toestellen en `Set(CHANNEL(language)=nl-bram)` in de IVR.
+
+**Herkomst en licentie:** de stemmen zijn door AI gegenereerd (Deepgram Flux TTS); de teksten zijn grotendeels vertaald uit de Asterisk core/extra sounds en vallen onder CC BY-SA 3.0. Zie [LICENTIE-STEMMEN.md](LICENTIE-STEMMEN.md). Elk pakket bevat dit bestand ook.

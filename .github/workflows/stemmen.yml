@@ -41,6 +41,7 @@ jobs:
             n=$(find "build/nl-$stem" -name '*.wav' | wc -l)
             echo "$n bestanden voor nl-$stem"
             [ "$n" -gt 0 ] || { echo "::error::Geen bestanden voor $stem"; exit 1; }
+            cp LICENTIE-STEMMEN.md "build/nl-$stem/LICENTIE.md"
             tar -C build -czf "dist/asterisk-sounds-nl-$stem.tar.gz" "nl-$stem"
             echo "::endgroup::"
           done
@@ -53,4 +54,6 @@ jobs:
           tag="stemmen-$(date +%Y%m%d-%H%M)"
           gh release create "$tag" dist/*.tar.gz \
             --title "Stempakketten $(date +%d-%m-%Y)" \
-            --notes "Nederlandse Asterisk-prompts uit nl-prompts.txt (commit ${GITHUB_SHA::7}), 8 kHz mono WAV. Installeren: zie README."
+            --notes "Nederlandse Asterisk-prompts uit nl-prompts.txt (commit ${GITHUB_SHA::7}), 8 kHz mono WAV. Installeren: zie README.
+
+          **Door AI gegenereerde stemmen** (Deepgram Flux TTS), niet ingesproken door een mens. Teksten grotendeels vertaald uit de Asterisk core/extra sounds; gedeeld onder CC BY-SA 3.0. Zie LICENTIE-STEMMEN.md (ook in elk pakket als LICENTIE.md)."
