@@ -16,7 +16,10 @@ import argparse
 import asyncio
 import logging
 import os
+import shutil
 import smtplib
+import socket
+import subprocess
 import ssl
 import sys
 from datetime import date, datetime
@@ -484,17 +487,37 @@ def mail_pdf(cfg, pad, jaar, maand, tot):
 
 
 def verstuur(cfg, to, onderwerp, tekst, pad):
+    """Mailt de PDF. Zonder smtp_host via de mailserver van de server zelf: eerst SMTP op localhost:25
+    (Postfix/Exim), anders het sendmail-programma (bijv. msmtp of ssmtp), net als Asterisk-voicemail."""
     g = lambda k, d="": cfg.get("rapport", k, fallback=d).strip()  # noqa: E731
-    host = g("smtp_host")
-    if not (to and host):
+    if not to:
         return False
+    host = g("smtp_host")
     msg = EmailMessage()
     msg["Subject"] = onderwerp
-    msg["From"] = g("mail_from") or g("smtp_user") or f"telefooncentrale@{host}"
+    msg["From"] = g("mail_from") or g("smtp_user") or f"Telefooncentrale <asterisk@{socket.getfqdn()}>"
     msg["To"] = ", ".join(to)
     msg.set_content(tekst)
     with open(pad, "rb") as f:
         msg.add_attachment(f.read(), maintype="application", subtype="pdf", filename=os.path.basename(pad))
+
+    if not host:
+        try:
+            with smtplib.SMTP("localhost", 25, timeout=15) as s:
+                s.send_message(msg)
+            return True
+        except OSError as e:
+            sm = shutil.which("sendmail") or next(
+                (p for p in ("/usr/sbin/sendmail", "/usr/lib/sendmail") if os.path.exists(p)), None)
+            if not sm:
+                raise OSError(f"geen mailserver op localhost:25 ({e}) en geen sendmail gevonden; "
+                              f"vul smtp_host in onder [rapport]")
+            r = subprocess.run([sm, "-t", "-oi"], input=msg.as_bytes(), capture_output=True, timeout=60)
+            if r.returncode:
+                raise OSError(f"sendmail gaf fout {r.returncode}: "
+                              f"{r.stderr.decode(errors='replace').strip()[:200]}")
+            return True
+
     port = int(g("smtp_port", "587"))
     mode = g("smtp_tls", "starttls").lower()
     pw = os.environ.get("SMTP_PASSWORD") or g("smtp_password")

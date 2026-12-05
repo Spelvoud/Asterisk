@@ -64,9 +64,12 @@ titel = Telefooncentrale
 logo =
 ; Waar de PDF's komen; het dashboard toont ze onder de belgeschiedenis
 map = /var/lib/asterisk-dashboard/rapporten
-; Optioneel mailen. Laat mail_to leeg om niet te mailen.
+; Mailen: laat mail_to leeg om niet te mailen.
 mail_to =
+; Afzender (standaard Telefooncentrale <asterisk@servernaam>)
 mail_from =
+; Leeg = via de mailserver van deze server zelf (localhost:25, anders sendmail), net als
+; Asterisk-voicemail. Alleen invullen om via een externe SMTP-server te versturen.
 smtp_host =
 smtp_port = 587
 ; starttls, ssl of none
