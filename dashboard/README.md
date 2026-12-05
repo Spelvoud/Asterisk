@@ -135,7 +135,10 @@ Zet onder `[rapport_persoonlijk]` per toestel het e-mailadres van degene die het
 [rapport_persoonlijk]
 200 = berbel@example.nl
 300 = irven@example.nl, maud@example.nl
+402 = michiel@example.nl | Michiel
+600 = michiel@example.nl | Michiel
 ```
+Met ` | Aanhef` erachter is het overzicht voor iemand anders dan de gebruiker van het toestel (zoals de huiskamer of het kantoor): de PDF heet dan *Telefoonoverzicht Huiskamer* en de mail begint met *Hoi Michiel*.
 Elke maand krijgt die dan een eigen PDF met alleen de cijfers van dat toestel: telefoontjes, belminuten (ook per dag), gemist, vergelijking met vorige maand en met wie het meest gebeld is. Ze gebruiken de SMTP-instellingen van `[rapport]` en worden bewaard in `rapporten/persoonlijk/`. Met `--geen-persoonlijk` sla je ze over, met `--alleen-persoonlijk` mail je alleen de persoonlijke (bijvoorbeeld om ze opnieuw te versturen).
 
 Via de knop *Overzicht maken* in het dashboard maak je op verzoek een overzicht van een van de laatste 13 maanden (ook de lopende maand tot nu toe); dat wordt niet gemaild maar meteen als link getoond.

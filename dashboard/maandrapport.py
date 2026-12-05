@@ -130,7 +130,9 @@ def persoonlijk(dash, calls, peer):
     return s, per_dag, top
 
 
-def maak_persoonlijk_pdf(pad, titel, jaar, maand, dash, peer, s, s_vorig, per_dag, top, logo_pad=""):
+def maak_persoonlijk_pdf(pad, titel, jaar, maand, dash, peer, s, s_vorig, per_dag, top, logo_pad="", eigen=True):
+    """eigen=True: 'Jouw telefoonoverzicht' voor de gebruiker van het toestel; anders zakelijk
+    ('Telefoonoverzicht Huiskamer') voor iemand die het overzicht van een gedeeld toestel ontvangt."""
     from reportlab.graphics.charts.barcharts import VerticalBarChart
     from reportlab.graphics.shapes import Drawing
     from reportlab.lib import colors
@@ -157,9 +159,10 @@ def maak_persoonlijk_pdf(pad, titel, jaar, maand, dash, peer, s, s_vorig, per_da
     lopend = eind > date.today()
 
     beeld = _kop_logo(logo_pad)
-    kop = Table([[beeld, [Paragraph(f"Jouw telefoonoverzicht {maandnaam}", st["h1"]), Spacer(1, 1.5 * mm),
-                          Paragraph(f"{naam} · toestel {peer} · {titel}"
-                                    f"{' · lopende maand' if lopend else ''}", st["sub"])]]],
+    kopje = f"Jouw telefoonoverzicht {maandnaam}" if eigen else f"Telefoonoverzicht {naam}"
+    onder = (f"{naam} · toestel {peer} · {titel}" if eigen else f"{maandnaam} · toestel {peer} · {titel}")
+    onder += " · lopende maand" if lopend else ""
+    kop = Table([[beeld, [Paragraph(kopje, st["h1"]), Spacer(1, 1.5 * mm), Paragraph(onder, st["sub"])]]],
                 colWidths=[beeld.width + 5 * mm, None])
     kop.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")] +
                             [(k, (0, 0), (-1, -1), 0) for k in ("LEFTPADDING", "RIGHTPADDING", "TOPPADDING",
@@ -218,7 +221,7 @@ def maak_persoonlijk_pdf(pad, titel, jaar, maand, dash, peer, s, s_vorig, per_da
 
     # Met wie het meest
     if top:
-        story.append(Paragraph("Met wie je het meest belde", st["h2"]))
+        story.append(Paragraph("Met wie je het meest belde" if eigen else "Met wie het meest gebeld is", st["h2"]))
         rows = [["", "Telefoontjes", "Minuten"]] + [[w, n, nl_getal(minuten(sec))] for w, (n, sec) in top]
         t = Table(rows, colWidths=[110 * mm, 30 * mm, 30 * mm], hAlign="LEFT")
         t.setStyle(TableStyle([
@@ -233,9 +236,10 @@ def maak_persoonlijk_pdf(pad, titel, jaar, maand, dash, peer, s, s_vorig, per_da
         story.append(Paragraph("Deze maand is er met dit toestel niet gebeld.", st["sub"]))
 
     story.append(Paragraph(
-        "<b>Belminuten</b>: tijd dat er echt gesproken werd. <b>Gemist</b>: jouw toestel ging over maar er werd "
-        "niet opgenomen (ook als de beller daarna naar de voicemail ging). Uitgaand telt alle nummers die je "
-        "belde, ook als er niet werd opgenomen.", st["small"]))
+        "<b>Belminuten</b>: tijd dat er echt gesproken werd. <b>Gemist</b>: "
+        f"{'jouw' if eigen else 'het'} toestel ging over maar er werd "
+        "niet opgenomen (ook als de beller daarna naar de voicemail ging). Uitgaand telt alle nummers die "
+        f"{'je belde' if eigen else 'vanaf dit toestel gebeld zijn'}, ook als er niet werd opgenomen.", st["small"]))
 
     _bouw(pad, story, f"Telefoonoverzicht {naam} {maandnaam}", titel, f"{naam} · {maandnaam}")
 
@@ -547,25 +551,36 @@ async def main_async(args, cfg):
         return fout
     pmap = os.path.join(map_, "persoonlijk")
     os.makedirs(pmap, exist_ok=True)
-    for peer, adres in cfg.items("rapport_persoonlijk"):
-        peer, to = peer.strip(), adressen(adres)
+    for peer, waarde in cfg.items("rapport_persoonlijk"):
+        # "adres[, adres]" of "adres[, adres] | Aanhef": met aanhef is het overzicht voor iemand anders dan
+        # de gebruiker van het toestel (bijv. Huiskamer of Kantoor naar Michiel)
+        adres, _, aanhef = waarde.partition("|")
+        peer, to, aanhef = peer.strip(), adressen(adres), aanhef.strip()
+        eigen = not aanhef
         s_, per_dag, top = persoonlijk(dash, deze, peer)
         s_v, _, _ = persoonlijk(dash, vorige, peer)
         ppad = os.path.join(pmap, f"telefoonoverzicht-{jaar}-{maand:02d}-{peer}.pdf")
         maak_persoonlijk_pdf(ppad, titel, jaar, maand, dash, peer, s_, s_v, per_dag, top,
-                             logo_pad=cfg.get("rapport", "logo", fallback="").strip())
+                             logo_pad=cfg.get("rapport", "logo", fallback="").strip(), eigen=eigen)
         log.info("Persoonlijk overzicht %s: %s", dash.label(peer), ppad)
         if args.geen_mail or not to:
             continue
         naam = dash.label(peer)
         maandnaam = f"{MAANDEN[maand - 1]} {jaar}"
         tel = s_["in"] + s_["out"] + s_["intern"]
-        tekst = (f"Hoi {naam},\n\nHierbij jouw telefoonoverzicht van {maandnaam}.\n\n"
-                 f"Je had {tel} telefoontje{'s' if tel != 1 else ''} en belde in totaal "
-                 f"{minuten(s_['sec'])} minuten.\n"
-                 f"Inkomend {s_['in']}, uitgaand {s_['out']}, intern {s_['intern']}, gemist {s_['missed']}.\n")
+        regel2 = f"Inkomend {s_['in']}, uitgaand {s_['out']}, intern {s_['intern']}, gemist {s_['missed']}.\n"
+        if eigen:
+            onderwerp = f"Jouw telefoonoverzicht {maandnaam}"
+            tekst = (f"Hoi {naam},\n\nHierbij jouw telefoonoverzicht van {maandnaam}.\n\n"
+                     f"Je had {tel} telefoontje{'s' if tel != 1 else ''} en belde in totaal "
+                     f"{minuten(s_['sec'])} minuten.\n" + regel2)
+        else:
+            onderwerp = f"Telefoonoverzicht {naam} {maandnaam}"
+            tekst = (f"Hoi {aanhef},\n\nHierbij het telefoonoverzicht van {naam} (toestel {peer}) over "
+                     f"{maandnaam}.\n\n{tel} telefoontje{'s' if tel != 1 else ''}, samen "
+                     f"{minuten(s_['sec'])} belminuten.\n" + regel2)
         try:
-            if verstuur(cfg, to, f"Jouw telefoonoverzicht {maandnaam}", tekst, ppad):
+            if verstuur(cfg, to, onderwerp, tekst, ppad):
                 log.info("Verstuurd naar %s (%s)", ", ".join(to), naam)
         except (OSError, smtplib.SMTPException) as e:
             log.error("Mailen naar %s mislukt: %s", ", ".join(to), e)

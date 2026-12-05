@@ -81,6 +81,10 @@ smtp_password =
 ; Voorbeeld:
 ; 200 = berbel@example.nl
 ; 300 = irven@example.nl, maud@example.nl   (gedeeld toestel: één overzicht naar beiden)
+; Overzicht van een toestel naar iemand anders: zet " | Aanhef" erachter. Dan wordt het
+; "Telefoonoverzicht Huiskamer" met "Hoi Michiel" in plaats van "Jouw telefoonoverzicht".
+; 402 = michiel@example.nl | Michiel
+; 600 = michiel@example.nl | Michiel
 
 [voicemail]
 ; Aantal voicemailberichten per toestel tonen (via app_voicemail)
