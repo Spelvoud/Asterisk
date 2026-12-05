@@ -133,8 +133,8 @@ Voor gemiste oproepen moet in `cdr.conf` onder `[general]` `unanswered = yes` st
 Zet onder `[rapport_persoonlijk]` per toestel het e-mailadres van degene die het gebruikt:
 ```ini
 [rapport_persoonlijk]
-202 = berbel@example.nl
-203 = irven@example.nl
+200 = berbel@example.nl
+300 = irven@example.nl, maud@example.nl
 ```
 Elke maand krijgt die dan een eigen PDF met alleen de cijfers van dat toestel: telefoontjes, belminuten (ook per dag), gemist, vergelijking met vorige maand en met wie het meest gebeld is. Ze gebruiken de SMTP-instellingen van `[rapport]` en worden bewaard in `rapporten/persoonlijk/`. Met `--geen-persoonlijk` sla je ze over, met `--alleen-persoonlijk` mail je alleen de persoonlijke (bijvoorbeeld om ze opnieuw te versturen).
 

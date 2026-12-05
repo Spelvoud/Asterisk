@@ -79,9 +79,8 @@ smtp_password =
 ; Persoonlijk maandoverzicht per toestel, los gemaild naar degene van dat toestel.
 ; toestel (peernaam) = e-mailadres (meerdere met komma's). Gebruikt de SMTP-instellingen van [rapport].
 ; Voorbeeld:
-; 202 = berbel@example.nl
-; 203 = irven@example.nl
-; 204 = maud@example.nl
+; 200 = berbel@example.nl
+; 300 = irven@example.nl, maud@example.nl   (gedeeld toestel: één overzicht naar beiden)
 
 [voicemail]
 ; Aantal voicemailberichten per toestel tonen (via app_voicemail)
