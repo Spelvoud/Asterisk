@@ -21,6 +21,7 @@ import logging
 import os
 import re
 import shutil
+import sys
 import tempfile
 import time
 import urllib.parse
@@ -417,6 +418,7 @@ CDR_FIELDS = ("accountcode", "src", "dst", "dcontext", "clid", "channel", "dstch
 CDR_DISPOSITIONS = {"0": "NO ANSWER", "1": "NO ANSWER", "2": "FAILED", "4": "BUSY", "8": "ANSWERED",
                     "16": "CONGESTION"}   # cdr_odbc zonder dispositionstring=yes schrijft getallen
 IDENT_RE = re.compile(r"^[A-Za-z0-9_]+$")
+RAPPORT_RE = re.compile(r"^telefoonoverzicht-(\d{4})-(\d{2})\.pdf$")
 
 
 def cdr_db_row(d):
@@ -501,6 +503,9 @@ class Dashboard:
         self._cdr_key, self._cdr = None, None
         # Latency-geschiedenis van trunks: per minuut [tijd, gemiddeld, max, onbereikbaar]
         self.state_dir = cfg.get("web", "state_dir", fallback="/var/lib/asterisk-dashboard")
+        self.rapport_dir = cfg.get("rapport", "map", fallback=os.path.join(self.state_dir, "rapporten"))
+        self.config_path = getattr(cfg, "path", None)
+        self._rapport_bezig = False
         self.lat = {}            # trunk -> deque van minuutpunten (24 uur)
         self._lat_cur = {}       # trunk -> [minuut, som, n, max, down, samples]
         self._lat_saved = 0
@@ -1017,6 +1022,50 @@ class Dashboard:
             p["cdr"] = h.get("stats", {}).get(p["name"])
         return {k: v for k, v in h.items() if k != "stats"}
 
+    # ---------- maandoverzichten ----------
+    def rapporten(self):
+        try:
+            namen = sorted((n for n in os.listdir(self.rapport_dir) if RAPPORT_RE.match(n)), reverse=True)
+        except OSError:
+            return []
+        out = []
+        for n in namen[:24]:
+            m = RAPPORT_RE.match(n)
+            out.append({"file": n, "year": int(m.group(1)), "month": int(m.group(2))})
+        return out
+
+    async def maak_rapport(self, maand):
+        """Maakt op verzoek het maandoverzicht (zonder mailen) met maandrapport.py."""
+        m = re.match(r"^(\d{4})-(\d{2})$", maand or "")
+        if not m or not 1 <= int(m.group(2)) <= 12:
+            return 400, {"error": "Ongeldige maand"}
+        if not self.config_path:
+            return 500, {"error": "Configuratiepad onbekend"}
+        if self._rapport_bezig:
+            return 409, {"error": "Er wordt al een overzicht gemaakt"}
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "maandrapport.py")
+        self._rapport_bezig = True
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                sys.executable, script, "-c", self.config_path, "-m", maand, "--geen-mail",
+                "--map", self.rapport_dir, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+            try:
+                _, err = await asyncio.wait_for(proc.communicate(), 180)
+            except asyncio.TimeoutError:
+                proc.kill()
+                return 500, {"error": "Maken duurde te lang"}
+        finally:
+            self._rapport_bezig = False
+        if proc.returncode:
+            regels = [l for l in err.decode(errors="replace").strip().splitlines() if l.strip()]
+            msg = regels[-1] if regels else "onbekende fout"
+            if "No module named 'reportlab'" in msg:
+                msg = "python3-reportlab is niet geïnstalleerd (apt install python3-reportlab)"
+            msg = re.sub(r"^\S+ \S+ (ERROR|INFO|WARNING) ", "", msg)
+            return 500, {"error": msg}
+        naam = f"telefoonoverzicht-{maand}.pdf"
+        return 200, {"file": naam}
+
     # ---------- latency-geschiedenis trunks ----------
     def _lat_file(self):
         return os.path.join(self.state_dir, "latency.json")
@@ -1252,34 +1301,48 @@ class Dashboard:
         today = datetime.now().date()
         if self._cdr is not None and now - self._cdr_at < 10 and self._cdr_key == today:
             return self._cdr
+        day0 = datetime.combine(today, datetime.min.time()).timestamp()
+        since = min(day0 - today.weekday() * 86400, now - self.cdr_days * 86400)
+        try:
+            rows = await self.cdr_rows_between(since, None, limit=20000)
+        except CDRError as e:
+            return {"error": str(e), "calls": [], "stats": {}}
+        self._cdr = self._summarize_cdr(rows, today)
+        self._cdr_at, self._cdr_key = now, today
+        return self._cdr
+
+    async def cdr_rows_between(self, t0, t1=None, limit=200000):
+        """CDR-rijen met begintijd in [t0, t1). Gooit CDRError met een leesbare melding."""
         db = self.cdr_db
         if not (IDENT_RE.match(db["table"]) and IDENT_RE.match(db["database"])):
-            return {"error": "Ongeldige tabel- of databasenaam in [cdr]", "calls": [], "stats": {}}
+            raise CDRError("Ongeldige tabel- of databasenaam in [cdr]")
         try:
             if self._cdr_cols is None:
                 cols = await self._db_query(f"SHOW COLUMNS FROM `{db['table']}`")
                 self._cdr_cols = {(c.get("Field") or "").lower() for c in cols}
             tcol = "start" if "start" in self._cdr_cols else "calldate"
             if tcol not in self._cdr_cols:
-                return {"error": f"Tabel {db['table']} heeft geen kolom 'calldate' of 'start'", "calls": [], "stats": {}}
+                raise CDRError(f"Tabel {db['table']} heeft geen kolom 'calldate' of 'start'")
             want = [c for c in CDR_FIELDS + ("calldate", "uniqueid", "linkedid") if c in self._cdr_cols]
-            day0 = datetime.combine(today, datetime.min.time()).timestamp()
-            since = min(day0 - today.weekday() * 86400, now - self.cdr_days * 86400)
+            where = f"`{tcol}` >= FROM_UNIXTIME(%s)"
+            args = [int(t0)]
+            if t1 is not None:
+                where += f" AND `{tcol}` < FROM_UNIXTIME(%s)"
+                args.append(int(t1))
             sql = (f"SELECT {', '.join(f'`{c}`' for c in want)} FROM `{db['table']}` "
-                   f"WHERE `{tcol}` >= FROM_UNIXTIME(%s) ORDER BY `{tcol}` LIMIT 20000")
-            raw = await self._db_query(sql, (int(since),))
+                   f"WHERE {where} ORDER BY `{tcol}` LIMIT {int(limit)}")
+            raw = await self._db_query(sql, tuple(args))
+        except CDRError:
+            self._cdr_cols = None
+            raise
         except Exception as e:
             self._cdr_cols = None
             msg = str(e.args[1]) if isinstance(e.args, tuple) and len(e.args) > 1 else str(e)
-            return {"error": f"CDR-database niet bereikbaar: {msg}", "calls": [], "stats": {}}
-        rows = [r for r in (cdr_db_row(d) for d in raw) if r]
-        self._cdr = self._summarize_cdr(rows, today)
-        self._cdr_at, self._cdr_key = now, today
-        return self._cdr
+            raise CDRError(f"CDR-database niet bereikbaar: {msg}")
+        return [r for r in (cdr_db_row(d) for d in raw) if r]
 
-    def _summarize_cdr(self, rows, today):
-        # Rijen groeperen tot gesprekken: op linkedid, anders op uniqueid;
-        # Local-kanalen zonder linkedid worden bij het gesprek van dezelfde beller gezet.
+    def group_calls(self, rows):
+        """Groepeert CDR-rijen tot gesprekken (zie _summarize_call), oplopend in tijd."""
         groups, order = {}, []
         for r in rows:
             gid = r["linkedid"] or r["uniqueid"] or f"{r['channel']}|{r['start']}"
@@ -1295,6 +1358,12 @@ class Dashboard:
             groups[gid].append(r)
         calls = [self._summarize_call(groups[g]) for g in order]
         calls.sort(key=lambda c: c["t"])
+        return calls
+
+    def _summarize_cdr(self, rows, today):
+        # Rijen groeperen tot gesprekken: op linkedid, anders op uniqueid;
+        # Local-kanalen zonder linkedid worden bij het gesprek van dezelfde beller gezet.
+        calls = self.group_calls(rows)
 
         day0 = datetime.combine(today, datetime.min.time()).timestamp()
         week0 = day0 - today.weekday() * 86400
@@ -1487,7 +1556,8 @@ class Dashboard:
 
     # ---------- HTTP ----------
     async def _send(self, w, code, body, ctype, extra=None):
-        reason = {200: "OK", 206: "Partial Content", 401: "Unauthorized", 404: "Not Found",
+        reason = {200: "OK", 206: "Partial Content", 400: "Bad Request", 403: "Forbidden", 409: "Conflict",
+                  500: "Internal Server Error", 401: "Unauthorized", 404: "Not Found",
                   405: "Method Not Allowed", 415: "Unsupported Media Type",
                   416: "Range Not Satisfiable"}.get(code, "OK")
         hdr = [f"HTTP/1.1 {code} {reason}", f"Content-Type: {ctype}", f"Content-Length: {len(body)}",
@@ -1535,7 +1605,15 @@ class Dashboard:
                 await self._send(writer, 401, b"Inloggen vereist", "text/plain; charset=utf-8",
                                  {"WWW-Authenticate": 'Basic realm="Asterisk dashboard", charset="UTF-8"'})
                 return
-            if method != "GET":
+            if method == "POST" and path == "/api/rapporten/maak":
+                # Alleen vanuit het dashboard zelf (eigen header), niet via een formulier van een andere site
+                if headers.get("x-dashboard") != "1":
+                    await self._send(writer, 403, b"Niet toegestaan", "text/plain")
+                else:
+                    code, res = await self.maak_rapport(q.get("maand", ""))
+                    await self._send(writer, code, json.dumps(res, ensure_ascii=False).encode(),
+                                     "application/json; charset=utf-8")
+            elif method != "GET":
                 await self._send(writer, 405, b"", "text/plain")
             elif path in ("/", "/index.html"):
                 await self._send(writer, 200, INDEX_HTML.encode(), "text/html; charset=utf-8")
@@ -1544,6 +1622,20 @@ class Dashboard:
                                  "application/json; charset=utf-8")
             elif path == "/api/stream":
                 await self._sse(writer)
+            elif path == "/api/rapporten":
+                await self._send(writer, 200, json.dumps(self.rapporten()).encode(),
+                                 "application/json; charset=utf-8")
+            elif path.startswith("/rapporten/"):
+                naam = path.rsplit("/", 1)[-1]
+                f = os.path.join(self.rapport_dir, naam)
+                if RAPPORT_RE.match(naam) and os.path.isfile(f):
+                    with open(f, "rb") as fh:
+                        body = fh.read()
+                    disp = "attachment" if q.get("dl") else "inline"
+                    await self._send(writer, 200, body, "application/pdf",
+                                     {"Content-Disposition": f'{disp}; filename="{naam}"'})
+                else:
+                    await self._send(writer, 404, b"Niet gevonden", "text/plain; charset=utf-8")
             elif path == "/api/latency":
                 await self._send(writer, 200, json.dumps(self.latency_history()).encode(),
                                  "application/json; charset=utf-8")
@@ -1681,6 +1773,12 @@ table.ct{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numer
 table.ct th,table.ct td{padding:4px 6px;text-align:right;border-top:1px solid var(--line)}
 table.ct th:first-child,table.ct td:first-child{text-align:left}
 table.ct thead th{color:var(--mute);font-weight:600;border-top:0}
+.rap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.rap a{color:var(--text)}
+.rapmaak{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.rapmaak select,.rapmaak button{font:inherit;font-size:12.5px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.rapmaak button{cursor:pointer;background:var(--line)}.rapmaak button:disabled{opacity:.6;cursor:progress}
+#rapstatus{flex-basis:100%}#rapstatus.err{color:var(--bad)}
 .kvh{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:14px 0 4px;font-weight:600}
 .kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:5px 12px;font-size:13.5px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -1727,7 +1825,10 @@ table.ct thead th{color:var(--mute);font-weight:600;border-top:0}
         <div class="legend" id="legend"></div><div id="chart"></div></section>
       <section id="histsec" style="display:none"><div class="hhead"><h2>Belgeschiedenis</h2>
         <div class="seg" id="histfilter"><button data-f="all" class="on">Alle</button><button data-f="missed">Gemist</button></div></div>
-        <div id="hist"></div></section>
+        <div id="hist"></div>
+        <div class="rap"><span id="rapporten"></span>
+          <span class="rapmaak"><select id="rapmaand" aria-label="Maand"></select><button id="rapknop">Overzicht maken</button></span>
+          <span id="rapstatus"></span></div></section>
       <section><h2>Gebeurtenissen</h2><ul class="log" id="log"></ul></section>
     </div>
   </div>
@@ -2001,6 +2102,28 @@ $('latrange').addEventListener('click',e=>{const b=e.target.closest('button');if
   $('latrange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));latKey='';renderLatency()});
 window.addEventListener('resize',()=>{latKey='';renderLatency()});
 loadLatency();setInterval(loadLatency,60000);
+const MAANDEN=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+async function loadRapporten(){
+  try{const r=await fetch('api/rapporten',{cache:'no-store'});const l=await r.json();
+    $('rapporten').innerHTML=l.length?'Maandoverzicht (PDF): '+l.slice(0,6).map(x=>`<a href="rapporten/${encodeURIComponent(x.file)}" target="_blank" rel="noopener">${MAANDEN[x.month-1]} ${x.year}</a>`).join(' · '):'Nog geen maandoverzichten'}catch(e){}
+}
+(function(){const sel=$('rapmaand'),n=new Date();
+  for(let i=0;i<13;i++){const d=new Date(n.getFullYear(),n.getMonth()-i,1),v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    sel.add(new Option(`${MAANDEN[d.getMonth()]} ${d.getFullYear()}${i===0?' (tot nu)':''}`,v))}
+  sel.selectedIndex=1;   // standaard de vorige maand
+})();
+$('rapknop').addEventListener('click',async()=>{
+  const b=$('rapknop'),st=$('rapstatus'),m=$('rapmaand').value,label=$('rapmaand').selectedOptions[0].text;
+  b.disabled=true;st.className='';st.textContent=`Overzicht van ${label} wordt gemaakt…`;
+  try{const r=await fetch('api/rapporten/maak?maand='+m,{method:'POST',headers:{'X-Dashboard':'1'}});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.statusText);
+    st.innerHTML=`Klaar: <a href="rapporten/${encodeURIComponent(d.file)}?v=${Date.now()}" target="_blank" rel="noopener">overzicht ${esc(label)} openen</a>`;
+    loadRapporten();
+  }catch(e){st.className='err';st.textContent='Maken mislukt: '+e.message}
+  finally{b.disabled=false}
+});
+loadRapporten();setInterval(loadRapporten,3600000);
 
 function renderHist(){
   const h=snap.history;
@@ -2071,6 +2194,7 @@ connect();setInterval(tick,1000);
 def load_config(path):
     cfg = configparser.ConfigParser(interpolation=None, strict=False)  # dubbele regels: laatste telt
     cfg.optionxform = str  # toestelnamen hoofdlettergevoelig houden
+    cfg.path = os.path.abspath(path)
     if not cfg.read(path, encoding="utf-8"):
         raise SystemExit(f"Configuratiebestand niet gevonden: {path}")
     for sec, key in (("ami", "username"),):

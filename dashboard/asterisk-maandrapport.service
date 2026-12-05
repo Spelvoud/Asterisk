@@ -1,0 +1,15 @@
+[Unit]
+Description=Maandoverzicht telefooncentrale (PDF)
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=asterisk
+ExecStart=/usr/bin/python3 /opt/asterisk-dashboard/maandrapport.py -c /etc/asterisk-dashboard.ini
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Zelfde map als het dashboard; de PDF's komen in /var/lib/asterisk-dashboard/rapporten
+StateDirectory=asterisk-dashboard

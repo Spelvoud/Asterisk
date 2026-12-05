@@ -10,6 +10,7 @@ Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk
 - **Belgeschiedenis**: de laatste gesprekken uit het CDR-gespreksverslag (MariaDB/MySQL via ODBC): inkomend, uitgaand en intern, wie opnam, gespreksduur, en gemiste oproepen, voicemail en bellers die in het keuzemenu ophingen. Filter op 'Gemist'; een tegel toont het aantal gemiste oproepen van vandaag en bij een toestel zie je hoeveel er vandaag en deze week is gebeld. Inkomende nummers zijn klikbaar om terug te bellen met je mobiel. Zie *Belgeschiedenis instellen* hieronder
 - **Gesprekken per dag**: grafiek van de laatste 14 dagen (beantwoord, gemist, uitgaand) uit dezelfde CDR-tabel, met details per dag bij aanwijzen en een tabelweergave
 - **Latency trunks**: lijngrafiek van de latency van je trunks over het laatste uur, 6 of 24 uur, met onbereikbare periodes gemarkeerd en per trunk gemiddelde, hoogste waarde en minuten onbereikbaar. Het dashboard meet zelf (per minuut) en bewaart de laatste 24 uur in `/var/lib/asterisk-dashboard/latency.json`, zodat een herstart de geschiedenis niet wist. Werkt voor trunks die onder `trunks =` in de config staan: bij chan_sip met `qualify=yes`, bij PJSIP met `qualify_frequency` (bijv. `60`) op de AOR van de trunk; status en latency komen dan uit `PJSIPShowContacts`
+- **Maandoverzicht (PDF)**: per toestel het aantal telefoontjes (inkomend, uitgaand, intern, gemist) en de belminuten, met vergelijking met de vorige maand en een grafiek. Wordt op de 1e van elke maand automatisch gemaakt (en desgewenst gemaild), en kan via de knop *Overzicht maken* onder de belgeschiedenis voor elke maand op verzoek gemaakt worden. Zie *Maandoverzicht instellen*
 - **Toesteldetails**: klik op een toestel voor model, firmwareversie en MAC-adres (uit de User-Agent), adres, transport, wanneer de registratie verloopt, NAT-instellingen en de Asterisk-instellingen (codecs, DTMF, context, caller-ID, call-limit, voicemailbox). Bij DECT-handsets is de firmware die van het basisstation. Wordt elke 15 minuten ververst
 - **Voicemail beluisteren**: klik bij een toestel op de voicemailregel voor een lijst met berichten (beller, tijdstip, duur, nieuw/beluisterd) die je in de browser afspeelt of downloadt. Leest de berichten rechtstreeks uit `/var/spool/asterisk/voicemail` (alleen lezen: een bericht blijft 'nieuw' tot je het op het toestel afluistert). Berichten in `wav`-formaat spelen direct af; `gsm`, `wav49` (WAV), `ulaw` en `alaw` worden omgezet met `ffmpeg` (of `sox` voor gsm/wav49) als dat geïnstalleerd is. Uitzetten met `playback = no` onder `[voicemail]`
 - **Wekoproepen**: alle met *77 geplande wekoproepen met tijd en dag (en of het een snooze is), plus een regel "Wekker morgen 06:30" bij het toestel. Leest de call files van `wakeup.py` in `/var/spool/asterisk/outgoing`; de service draait als gebruiker `asterisk` en mag die dus lezen
@@ -109,3 +110,23 @@ Bij nginx moet je `proxy_buffering off;` zetten voor `/api/stream`.
 Het dashboard leest de kolommen `calldate` (of `start`), `clid`, `src`, `dst`, `channel`, `dstchannel`, `lastapp`, `billsec`, `disposition` en, als ze bestaan, `uniqueid` en `linkedid`. Met `linkedid` in de tabel worden gesprekken via het keuzemenu betrouwbaar samengevoegd. Een getal als `disposition` (cdr_odbc zonder `dispositionstring=yes`) wordt automatisch vertaald.
 
 Voor gemiste oproepen moet in `cdr.conf` onder `[general]` `unanswered = yes` staan.
+
+## Maandoverzicht instellen (PDF)
+
+1. Installeer de PDF-bibliotheek: `apt install python3-reportlab`.
+2. Kopieer het script naast het dashboard: `cp dashboard/maandrapport.py /opt/asterisk-dashboard/`.
+3. Vul eventueel de sectie `[rapport]` in de config in. Zonder `mail_to` wordt er niet gemaild; de PDF's staan dan alleen in het dashboard (onder de belgeschiedenis) en in `/var/lib/asterisk-dashboard/rapporten`.
+4. Zet de maandelijkse timer aan (1e van de maand, 07:00, over de vorige maand):
+   ```bash
+   cp dashboard/asterisk-maandrapport.service dashboard/asterisk-maandrapport.timer /etc/systemd/system/
+   systemctl daemon-reload
+   systemctl enable --now asterisk-maandrapport.timer
+   ```
+5. Testen, bijvoorbeeld voor november zonder te mailen:
+   ```bash
+   sudo -u asterisk python3 /opt/asterisk-dashboard/maandrapport.py -c /etc/asterisk-dashboard.ini -m 2026-11 --geen-mail
+   ```
+   Of met de echte timer-dienst (maakt en mailt de vorige maand): `systemctl start asterisk-maandrapport.service`.
+
+Via de knop *Overzicht maken* in het dashboard maak je op verzoek een overzicht van een van de laatste 13 maanden (ook de lopende maand tot nu toe); dat wordt niet gemaild maar meteen als link getoond.
+

@@ -56,6 +56,23 @@ password = verander-mij
 ; Hoeveel dagen terug er wordt opgehaald (minimaal de huidige week)
 days = 31
 
+[rapport]
+; Maandoverzicht per toestel als PDF (maandrapport.py, via de timer op de 1e van de maand)
+; Titel bovenaan het overzicht (standaard de titel van het dashboard)
+titel = Telefooncentrale
+; Waar de PDF's komen; het dashboard toont ze onder de belgeschiedenis
+map = /var/lib/asterisk-dashboard/rapporten
+; Optioneel mailen. Laat mail_to leeg om niet te mailen.
+mail_to =
+mail_from =
+smtp_host =
+smtp_port = 587
+; starttls, ssl of none
+smtp_tls = starttls
+smtp_user =
+; Mag ook via de omgevingsvariabele SMTP_PASSWORD
+smtp_password =
+
 [voicemail]
 ; Aantal voicemailberichten per toestel tonen (via app_voicemail)
 enabled = yes

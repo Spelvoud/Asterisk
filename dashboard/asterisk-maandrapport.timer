@@ -1,0 +1,10 @@
+[Unit]
+Description=Maandoverzicht telefooncentrale op de 1e van de maand
+
+[Timer]
+# 1e van elke maand om 07:00 (over de vorige maand); ingehaald als de server toen uit stond
+OnCalendar=*-*-01 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
