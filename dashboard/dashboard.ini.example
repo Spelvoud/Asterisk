@@ -66,10 +66,11 @@ logo =
 map = /var/lib/asterisk-dashboard/rapporten
 ; Mailen: laat mail_to leeg om niet te mailen.
 mail_to =
-; Afzender (standaard Telefooncentrale <asterisk@servernaam>)
+; Afzender (standaard de serveremail uit voicemail.conf, net als de voicemailmails)
 mail_from =
-; Leeg = via de mailserver van deze server zelf (localhost:25, anders sendmail), net als
-; Asterisk-voicemail. Alleen invullen om via een externe SMTP-server te versturen.
+; Leeg = op dezelfde manier als Asterisk-voicemail: met het mailcmd uit voicemail.conf
+; (standaard /usr/sbin/sendmail -t), anders via localhost:25.
+; Alleen invullen om via een externe SMTP-server te versturen.
 smtp_host =
 smtp_port = 587
 ; starttls, ssl of none

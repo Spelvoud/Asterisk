@@ -7,8 +7,10 @@ Wants=network-online.target
 Type=oneshot
 User=asterisk
 ExecStart=/usr/bin/python3 /opt/asterisk-dashboard/maandrapport.py -c /etc/asterisk-dashboard.ini
-NoNewPrivileges=yes
+# Geen NoNewPrivileges: sendmail van Postfix gebruikt het setgid-programma postdrop
 ProtectSystem=strict
+# Mailwachtrij van Postfix/Exim beschrijfbaar houden (het '-' negeert mappen die niet bestaan)
+ReadWritePaths=-/var/spool/postfix -/var/spool/exim4
 ProtectHome=yes
 PrivateTmp=yes
 # Zelfde map als het dashboard; de PDF's komen in /var/lib/asterisk-dashboard/rapporten

@@ -486,37 +486,60 @@ def mail_pdf(cfg, pad, jaar, maand, tot):
                     f"Telefoonoverzicht {maandnaam}", tekst, pad)
 
 
+def asterisk_mailinstellingen(cfg):
+    """mailcmd en serveremail uit voicemail.conf: zo mailt Asterisk zelf (voicemail-naar-mail)."""
+    import configparser
+    pad = cfg.get("rapport", "voicemail_conf", fallback="/etc/asterisk/voicemail.conf")
+    vm = configparser.ConfigParser(interpolation=None, strict=False, delimiters=("=",),
+                                   inline_comment_prefixes=(";",), comment_prefixes=(";", "#"))
+    try:
+        with open(pad, encoding="utf-8", errors="replace") as f:
+            # voicemail.conf gebruikt ook '=>' en dubbele secties; alleen [general] is nodig
+            tekst = f.read().replace("=>", "=")
+        vm.read_string(tekst)
+        g = vm["general"]
+        return (g.get("mailcmd", "").strip() or "/usr/sbin/sendmail -t"), g.get("serveremail", "").strip()
+    except (OSError, configparser.Error, KeyError):
+        return "/usr/sbin/sendmail -t", ""
+
+
 def verstuur(cfg, to, onderwerp, tekst, pad):
-    """Mailt de PDF. Zonder smtp_host via de mailserver van de server zelf: eerst SMTP op localhost:25
-    (Postfix/Exim), anders het sendmail-programma (bijv. msmtp of ssmtp), net als Asterisk-voicemail."""
+    """Mailt de PDF. Zonder smtp_host op dezelfde manier als Asterisk-voicemail: met het mailcmd uit
+    voicemail.conf (standaard /usr/sbin/sendmail -t) en als afzender de serveremail; lukt dat niet,
+    dan via SMTP op localhost:25."""
+    import shlex
     g = lambda k, d="": cfg.get("rapport", k, fallback=d).strip()  # noqa: E731
     if not to:
         return False
     host = g("smtp_host")
+    mailcmd, serveremail = asterisk_mailinstellingen(cfg)
+    afzender = g("mail_from") or g("smtp_user")
+    if not afzender:
+        adres = serveremail if "@" in serveremail else f"{serveremail or 'asterisk'}@{socket.getfqdn()}"
+        afzender = f"Telefooncentrale <{adres}>"
     msg = EmailMessage()
     msg["Subject"] = onderwerp
-    msg["From"] = g("mail_from") or g("smtp_user") or f"Telefooncentrale <asterisk@{socket.getfqdn()}>"
+    msg["From"] = afzender
     msg["To"] = ", ".join(to)
     msg.set_content(tekst)
     with open(pad, "rb") as f:
         msg.add_attachment(f.read(), maintype="application", subtype="pdf", filename=os.path.basename(pad))
 
     if not host:
-        try:
-            with smtplib.SMTP("localhost", 25, timeout=15) as s:
-                s.send_message(msg)
-            return True
-        except OSError as e:
-            sm = shutil.which("sendmail") or next(
-                (p for p in ("/usr/sbin/sendmail", "/usr/lib/sendmail") if os.path.exists(p)), None)
-            if not sm:
-                raise OSError(f"geen mailserver op localhost:25 ({e}) en geen sendmail gevonden; "
-                              f"vul smtp_host in onder [rapport]")
-            r = subprocess.run([sm, "-t", "-oi"], input=msg.as_bytes(), capture_output=True, timeout=60)
-            if r.returncode:
-                raise OSError(f"sendmail gaf fout {r.returncode}: "
-                              f"{r.stderr.decode(errors='replace').strip()[:200]}")
-            return True
+        cmd = shlex.split(mailcmd)
+        if cmd and (os.path.exists(cmd[0]) or shutil.which(cmd[0])):
+            if "-t" not in cmd:
+                cmd.append("-t")
+            r = subprocess.run(cmd, input=msg.as_bytes(), capture_output=True, timeout=60)
+            if r.returncode == 0:
+                log.info("Aangeboden aan %s", " ".join(cmd))
+                return True
+            log.warning("%s gaf fout %d: %s; probeer localhost:25", cmd[0], r.returncode,
+                        r.stderr.decode(errors="replace").strip()[:300])
+        with smtplib.SMTP("localhost", 25, timeout=15) as s:
+            s.send_message(msg)
+        log.info("Aangeboden aan de mailserver op localhost:25")
+        return True
 
     port = int(g("smtp_port", "587"))
     mode = g("smtp_tls", "starttls").lower()
