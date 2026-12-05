@@ -60,6 +60,8 @@ days = 31
 ; Maandoverzicht per toestel als PDF (maandrapport.py, via de timer op de 1e van de maand)
 ; Titel bovenaan het overzicht (standaard de titel van het dashboard)
 titel = Telefooncentrale
+; Eigen logo (PNG of JPG) in plaats van het standaardlogo; leeg = standaardlogo
+logo =
 ; Waar de PDF's komen; het dashboard toont ze onder de belgeschiedenis
 map = /var/lib/asterisk-dashboard/rapporten
 ; Optioneel mailen. Laat mail_to leeg om niet te mailen.

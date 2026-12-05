@@ -115,7 +115,7 @@ Voor gemiste oproepen moet in `cdr.conf` onder `[general]` `unanswered = yes` st
 
 1. Installeer de PDF-bibliotheek: `apt install python3-reportlab`.
 2. Kopieer het script naast het dashboard: `cp dashboard/maandrapport.py /opt/asterisk-dashboard/`.
-3. Vul eventueel de sectie `[rapport]` in de config in. Zonder `mail_to` wordt er niet gemaild; de PDF's staan dan alleen in het dashboard (onder de belgeschiedenis) en in `/var/lib/asterisk-dashboard/rapporten`.
+3. Vul eventueel de sectie `[rapport]` in de config in (titel, eigen logo, mailen). Zonder `mail_to` wordt er niet gemaild; de PDF's staan dan alleen in het dashboard (onder de belgeschiedenis) en in `/var/lib/asterisk-dashboard/rapporten`.
 4. Zet de maandelijkse timer aan (1e van de maand, 07:00, over de vorige maand):
    ```bash
    cp dashboard/asterisk-maandrapport.service dashboard/asterisk-maandrapport.timer /etc/systemd/system/

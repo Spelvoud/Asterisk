@@ -98,7 +98,34 @@ def minuten(sec):
     return round(sec / 60)
 
 
-def maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash):
+def _boog(cx, cy, r, a0, a1, breedte, kleur, n=40):
+    import math
+    from reportlab.graphics.shapes import Path
+    p = Path(strokeColor=kleur, strokeWidth=breedte, fillColor=None, strokeLineCap=1, strokeLineJoin=1)
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n)
+        (p.moveTo if i == 0 else p.lineTo)(cx + r * math.cos(a), cy + r * math.sin(a))
+    return p
+
+
+def logo(grootte, kleur="#257de0"):
+    """Het logo: een telefoonhoorn met geluidsgolven op een afgerond vlak (vector, dus altijd scherp)."""
+    from reportlab.graphics.shapes import Drawing, Rect
+    from reportlab.lib import colors
+    u = grootte / 16.0
+    wit = colors.white
+    d = Drawing(grootte, grootte)
+    d.add(Rect(0, 0, grootte, grootte, rx=4 * u, ry=4 * u, fillColor=colors.HexColor(kleur), strokeColor=None))
+    cx, cy, r = 7.8 * u, 7.5 * u, 4.3 * u
+    d.add(_boog(cx, cy, r, 150, 300, 2.3 * u, wit))           # hoorn
+    d.add(_boog(cx, cy, r, 138, 166, 3.9 * u, wit, 8))        # oorstuk
+    d.add(_boog(cx, cy, r, 284, 312, 3.9 * u, wit, 8))        # spreekstuk
+    d.add(_boog(cx + u, cy + u, 2.6 * u, 12, 78, 1.4 * u, wit, 12))   # geluidsgolven
+    d.add(_boog(cx + u, cy + u, 5.0 * u, 15, 75, 1.4 * u, wit, 12))
+    return d
+
+
+def maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash, logo_pad=""):
     from reportlab.graphics.charts.barcharts import HorizontalBarChart
     from reportlab.graphics.shapes import Drawing, String
     from reportlab.lib import colors
@@ -130,13 +157,24 @@ def maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash):
     namen = [n for n in dash.names if n not in dash.trunks and n not in dash.hidden]
     namen += sorted((n for n in per if n not in namen), key=lambda n: dash.label(n).lower())
 
-    story = [
-        Paragraph(f"Telefoonoverzicht {maandnaam}", st["h1"]),
-        Spacer(1, 2 * mm),
-        Paragraph(f"{titel} · 1 t/m {laatste} {maandnaam}{' (lopende maand)' if lopend else ''} · gemaakt op "
-                  f"{datetime.now().strftime('%d-%m-%Y %H:%M')}", st["sub"]),
-        Spacer(1, 7 * mm),
-    ]
+    # Kop: logo links, titel en periode rechts daarvan. Eigen logo (PNG/JPG) via [rapport] logo.
+    beeld = logo(17 * mm)
+    if logo_pad:
+        try:
+            from reportlab.lib.utils import ImageReader
+            from reportlab.platypus import Image
+            iw, ih = ImageReader(logo_pad).getSize()
+            beeld = Image(logo_pad, width=17 * mm * min(2.5, iw / ih), height=17 * mm)
+        except Exception as e:
+            log.warning("Eigen logo %s niet bruikbaar (%s); standaardlogo gebruikt", logo_pad, e)
+    kop = Table([[beeld, [Paragraph(f"Telefoonoverzicht {maandnaam}", st["h1"]), Spacer(1, 1.5 * mm),
+                          Paragraph(f"{titel} · 1 t/m {laatste} {maandnaam}{' (lopende maand)' if lopend else ''}"
+                                    f" · gemaakt op {datetime.now().strftime('%d-%m-%Y %H:%M')}", st["sub"])]]],
+                colWidths=[(beeld.width if hasattr(beeld, "width") else 17 * mm) + 5 * mm, None])
+    kop.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                             ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0),
+                             ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
+    story = [kop, Spacer(1, 8 * mm)]
 
     # Kerncijfers
     totaal = tot["in"] + tot["out"] + tot["intern"]
@@ -305,7 +343,8 @@ async def main_async(args, cfg):
     os.makedirs(map_, exist_ok=True)
     pad = os.path.join(map_, f"telefoonoverzicht-{jaar}-{maand:02d}.pdf")
     titel = cfg.get("rapport", "titel", fallback=dash.title)
-    maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash)
+    maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash,
+             logo_pad=cfg.get("rapport", "logo", fallback="").strip())
     log.info("PDF gemaakt: %s (%d gesprekken)", pad, len(deze))
     if not args.geen_mail:
         try:
