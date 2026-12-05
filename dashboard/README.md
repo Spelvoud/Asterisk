@@ -128,5 +128,15 @@ Voor gemiste oproepen moet in `cdr.conf` onder `[general]` `unanswered = yes` st
    ```
    Of met de echte timer-dienst (maakt en mailt de vorige maand): `systemctl start asterisk-maandrapport.service`.
 
+### Persoonlijke overzichten (bijv. voor de kinderen)
+
+Zet onder `[rapport_persoonlijk]` per toestel het e-mailadres van degene die het gebruikt:
+```ini
+[rapport_persoonlijk]
+202 = berbel@example.nl
+203 = irven@example.nl
+```
+Elke maand krijgt die dan een eigen PDF met alleen de cijfers van dat toestel: telefoontjes, belminuten (ook per dag), gemist, vergelijking met vorige maand en met wie het meest gebeld is. Ze gebruiken de SMTP-instellingen van `[rapport]` en worden bewaard in `rapporten/persoonlijk/`. Met `--geen-persoonlijk` sla je ze over, met `--alleen-persoonlijk` mail je alleen de persoonlijke (bijvoorbeeld om ze opnieuw te versturen).
+
 Via de knop *Overzicht maken* in het dashboard maak je op verzoek een overzicht van een van de laatste 13 maanden (ook de lopende maand tot nu toe); dat wordt niet gemaild maar meteen als link getoond.
 

@@ -90,6 +90,192 @@ def tel_per_toestel(dash, calls):
     return per, tot
 
 
+def persoonlijk(dash, calls, peer):
+    """Cijfers van één toestel: totalen, belminuten per dag en met wie het meest gebeld is."""
+    s = leeg()
+    per_dag = {}
+    contacten = {}
+
+    def contact(wie, sec):
+        c = contacten.setdefault(wie, [0, 0])
+        c[0] += 1
+        c[1] += sec
+
+    for c in calls:
+        dag = datetime.fromtimestamp(c["t"]).day
+        betrokken = False
+        if c["dir"] == "out" and c["a_peer"] == peer:
+            s["out"] += 1
+            s["sec"] += c["talk"]
+            s["sec_out"] += c["talk"]
+            contact(c["to"], c["talk"])
+            betrokken = True
+        elif c["dir"] == "in" and peer in c["answered_by"]:
+            s["in"] += 1
+            s["sec"] += c["talk"]
+            contact(c["from"], c["talk"])
+            betrokken = True
+        elif c["dir"] == "intern" and (c["a_peer"] == peer or peer in c["answered_by"]):
+            s["intern"] += 1
+            s["sec"] += c["talk"]
+            contact(c["to"] if c["a_peer"] == peer else c["from"], c["talk"])
+            betrokken = True
+        if c["kind"] in ("bad", "vm") and c["dir"] != "out" and peer in c["targets"]:
+            s["missed"] += 1
+        if betrokken:
+            d = per_dag.setdefault(dag, [0, 0])
+            d[0] += 1
+            d[1] += c["talk"]
+    top = sorted(contacten.items(), key=lambda kv: (-kv[1][0], -kv[1][1], kv[0]))[:5]
+    return s, per_dag, top
+
+
+def maak_persoonlijk_pdf(pad, titel, jaar, maand, dash, peer, s, s_vorig, per_dag, top, logo_pad=""):
+    from reportlab.graphics.charts.barcharts import VerticalBarChart
+    from reportlab.graphics.shapes import Drawing
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    ink, mute, line, accent = (colors.HexColor(x) for x in ("#1b1f29", "#667085", "#e3e6ec", "#257de0"))
+    bad = colors.HexColor("#d64545")
+    st = {
+        "h1": ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=20, leading=24, textColor=ink),
+        "sub": ParagraphStyle("sub", fontName="Helvetica", fontSize=10, leading=14, textColor=mute),
+        "h2": ParagraphStyle("h2", fontName="Helvetica-Bold", fontSize=11, leading=14, textColor=ink,
+                             spaceBefore=6, spaceAfter=6),
+        "small": ParagraphStyle("small", fontName="Helvetica", fontSize=8.5, leading=11.5, textColor=mute),
+        "kpi": ParagraphStyle("kpi", fontName="Helvetica-Bold", fontSize=18, leading=21, textColor=ink),
+        "kpil": ParagraphStyle("kpil", fontName="Helvetica", fontSize=8.5, leading=11, textColor=mute),
+    }
+    naam = dash.label(peer)
+    maandnaam = f"{MAANDEN[maand - 1]} {jaar}"
+    begin, eind = maand_grenzen(jaar, maand)
+    dagen = (eind - begin).days
+    lopend = eind > date.today()
+
+    beeld = _kop_logo(logo_pad)
+    kop = Table([[beeld, [Paragraph(f"Jouw telefoonoverzicht {maandnaam}", st["h1"]), Spacer(1, 1.5 * mm),
+                          Paragraph(f"{naam} · toestel {peer} · {titel}"
+                                    f"{' · lopende maand' if lopend else ''}", st["sub"])]]],
+                colWidths=[beeld.width + 5 * mm, None])
+    kop.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")] +
+                            [(k, (0, 0), (-1, -1), 0) for k in ("LEFTPADDING", "RIGHTPADDING", "TOPPADDING",
+                                                                 "BOTTOMPADDING")]))
+    story = [kop, Spacer(1, 8 * mm)]
+
+    tel, tel_v = s["in"] + s["out"] + s["intern"], s_vorig["in"] + s_vorig["out"] + s_vorig["intern"]
+    m, m_v = minuten(s["sec"]), minuten(s_vorig["sec"])
+
+    def vgl(nu, toen, eenheid):
+        if not (nu or toen):
+            return "vorige maand ook 0"
+        if nu == toen:
+            return "net als vorige maand"
+        return f"{'meer' if nu > toen else 'minder'} dan vorige maand ({nl_getal(toen)}{' ' + eenheid if eenheid else ''})"
+    kpis = [(nl_getal(tel), "telefoontjes", vgl(tel, tel_v, "")),
+            (nl_getal(m), "belminuten", vgl(m, m_v, "min")),
+            (f"{s['in']} / {s['out']} / {s['intern']}", "inkomend / uitgaand / intern", ""),
+            (nl_getal(s["missed"]), "gemist", "")]
+    kt = Table([[Paragraph(v, st["kpi"]) for v, _, _ in kpis], [Paragraph(l, st["kpil"]) for _, l, _ in kpis],
+                [Paragraph(x, st["kpil"]) for _, _, x in kpis]], colWidths=[42.5 * mm] * 4)
+    kt.setStyle(TableStyle([
+        ("BOX", (0, 0), (-1, -1), 0.6, line), ("LINEAFTER", (0, 0), (-2, -1), 0.6, line),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, 0), 8),
+        ("BOTTOMPADDING", (0, 2), (-1, 2), 8), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
+    story += [kt, Spacer(1, 8 * mm)]
+
+    # Belminuten per dag (één reeks)
+    waarden = [minuten(per_dag.get(d, [0, 0])[1]) for d in range(1, dagen + 1)]
+    if any(waarden) or any(per_dag.get(d, [0])[0] for d in range(1, dagen + 1)):
+        story.append(Paragraph("Belminuten per dag", st["h2"]))
+        dr = Drawing(170 * mm, 52 * mm)
+        ch = VerticalBarChart()
+        ch.x, ch.y, ch.width, ch.height = 10 * mm, 8 * mm, 158 * mm, 40 * mm
+        ch.data = [waarden]
+        ch.categoryAxis.categoryNames = [str(d) if d == 1 or d % 5 == 0 else "" for d in range(1, dagen + 1)]
+        for ax in (ch.categoryAxis.labels, ch.valueAxis.labels):
+            ax.fontName, ax.fontSize, ax.fillColor = "Helvetica", 7.5, mute
+        ch.categoryAxis.strokeColor = line
+        ch.categoryAxis.tickDown = 0
+        ch.valueAxis.valueMin = 0
+        top_v = max(waarden) or 1
+        stap = next(x for x in (5, 10, 15, 20, 30, 60, 120, 240, 600) if top_v / x <= 4)
+        ch.valueAxis.valueMax = -(-top_v // stap) * stap
+        ch.valueAxis.valueStep = stap
+        ch.valueAxis.strokeColor = None
+        ch.valueAxis.visibleGrid = True
+        ch.valueAxis.gridStrokeColor = line
+        ch.valueAxis.gridStrokeWidth = 0.5
+        ch.bars[0].fillColor = accent
+        ch.bars[0].strokeColor = None
+        ch.barSpacing, ch.groupSpacing = 0, 2.2
+        dr.add(ch)
+        story += [dr, Spacer(1, 4 * mm)]
+
+    # Met wie het meest
+    if top:
+        story.append(Paragraph("Met wie je het meest belde", st["h2"]))
+        rows = [["", "Telefoontjes", "Minuten"]] + [[w, n, nl_getal(minuten(sec))] for w, (n, sec) in top]
+        t = Table(rows, colWidths=[110 * mm, 30 * mm, 30 * mm], hAlign="LEFT")
+        t.setStyle(TableStyle([
+            ("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 8.5), ("TEXTCOLOR", (0, 0), (-1, 0), mute),
+            ("FONT", (0, 1), (-1, -1), "Helvetica", 9.5), ("TEXTCOLOR", (0, 1), (-1, -1), ink),
+            ("ALIGN", (1, 0), (-1, -1), "RIGHT"), ("LINEBELOW", (0, 0), (-1, 0), 0.8, ink),
+            ("LINEBELOW", (0, 1), (-1, -2), 0.4, line),
+            ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ]))
+        story += [t, Spacer(1, 6 * mm)]
+    elif not tel:
+        story.append(Paragraph("Deze maand is er met dit toestel niet gebeld.", st["sub"]))
+
+    story.append(Paragraph(
+        "<b>Belminuten</b>: tijd dat er echt gesproken werd. <b>Gemist</b>: jouw toestel ging over maar er werd "
+        "niet opgenomen (ook als de beller daarna naar de voicemail ging). Uitgaand telt alle nummers die je "
+        "belde, ook als er niet werd opgenomen.", st["small"]))
+
+    _bouw(pad, story, f"Telefoonoverzicht {naam} {maandnaam}", titel, f"{naam} · {maandnaam}")
+
+
+def _kop_logo(logo_pad):
+    from reportlab.lib.units import mm
+    beeld = logo(17 * mm)
+    if logo_pad:
+        try:
+            from reportlab.lib.utils import ImageReader
+            from reportlab.platypus import Image
+            iw, ih = ImageReader(logo_pad).getSize()
+            beeld = Image(logo_pad, width=17 * mm * min(2.5, iw / ih), height=17 * mm)
+            beeld.width = 17 * mm * min(2.5, iw / ih)
+        except Exception as e:
+            log.warning("Eigen logo %s niet bruikbaar (%s); standaardlogo gebruikt", logo_pad, e)
+    return beeld
+
+
+def _bouw(pad, story, titel_doc, auteur, voettekst):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate
+
+    def voet(canvas, doc):
+        canvas.saveState()
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor("#667085"))
+        canvas.drawString(20 * mm, 12 * mm, voettekst)
+        canvas.drawRightString(A4[0] - 20 * mm, 12 * mm, f"Pagina {doc.page}")
+        canvas.restoreState()
+
+    tmp = pad + ".tmp"
+    doc = SimpleDocTemplate(tmp, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
+                            bottomMargin=20 * mm, title=titel_doc, author=auteur)
+    doc.build(story, onFirstPage=voet, onLaterPages=voet)
+    os.replace(tmp, pad)
+
+
 def nl_getal(n):
     return f"{n:,}".replace(",", ".")
 
@@ -158,15 +344,7 @@ def maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash, logo_pad=""):
     namen += sorted((n for n in per if n not in namen), key=lambda n: dash.label(n).lower())
 
     # Kop: logo links, titel en periode rechts daarvan. Eigen logo (PNG/JPG) via [rapport] logo.
-    beeld = logo(17 * mm)
-    if logo_pad:
-        try:
-            from reportlab.lib.utils import ImageReader
-            from reportlab.platypus import Image
-            iw, ih = ImageReader(logo_pad).getSize()
-            beeld = Image(logo_pad, width=17 * mm * min(2.5, iw / ih), height=17 * mm)
-        except Exception as e:
-            log.warning("Eigen logo %s niet bruikbaar (%s); standaardlogo gebruikt", logo_pad, e)
+    beeld = _kop_logo(logo_pad)
     kop = Table([[beeld, [Paragraph(f"Telefoonoverzicht {maandnaam}", st["h1"]), Spacer(1, 1.5 * mm),
                           Paragraph(f"{titel} · 1 t/m {laatste} {maandnaam}{' (lopende maand)' if lopend else ''}"
                                     f" · gemaakt op {datetime.now().strftime('%d-%m-%Y %H:%M')}", st["sub"])]]],
@@ -286,22 +464,31 @@ def maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash, logo_pad=""):
     os.replace(tmp, pad)
 
 
+def adressen(tekst):
+    return [a.strip() for a in (tekst or "").replace(";", ",").split(",") if a.strip()]
+
+
 def mail_pdf(cfg, pad, jaar, maand, tot):
+    """Het totaaloverzicht naar [rapport] mail_to."""
+    maandnaam = f"{MAANDEN[maand - 1]} {jaar}"
+    tekst = (f"Hierbij het telefoonoverzicht van {maandnaam}.\n\n"
+             f"Telefoontjes: {tot['in'] + tot['out'] + tot['intern']} "
+             f"(inkomend {tot['in']}, uitgaand {tot['out']}, intern {tot['intern']}, gemist {tot['missed']})\n"
+             f"Belminuten: {minuten(tot['sec'])}\n")
+    return verstuur(cfg, adressen(cfg.get("rapport", "mail_to", fallback="")),
+                    f"Telefoonoverzicht {maandnaam}", tekst, pad)
+
+
+def verstuur(cfg, to, onderwerp, tekst, pad):
     g = lambda k, d="": cfg.get("rapport", k, fallback=d).strip()  # noqa: E731
-    to = [a.strip() for a in g("mail_to").split(",") if a.strip()]
     host = g("smtp_host")
     if not (to and host):
         return False
     msg = EmailMessage()
-    maandnaam = f"{MAANDEN[maand - 1]} {jaar}"
-    msg["Subject"] = f"Telefoonoverzicht {maandnaam}"
+    msg["Subject"] = onderwerp
     msg["From"] = g("mail_from") or g("smtp_user") or f"telefooncentrale@{host}"
     msg["To"] = ", ".join(to)
-    msg.set_content(
-        f"Hierbij het telefoonoverzicht van {maandnaam}.\n\n"
-        f"Telefoontjes: {tot['in'] + tot['out'] + tot['intern']} "
-        f"(inkomend {tot['in']}, uitgaand {tot['out']}, intern {tot['intern']}, gemist {tot['missed']})\n"
-        f"Belminuten: {minuten(tot['sec'])}\n")
+    msg.set_content(tekst)
     with open(pad, "rb") as f:
         msg.add_attachment(f.read(), maintype="application", subtype="pdf", filename=os.path.basename(pad))
     port = int(g("smtp_port", "587"))
@@ -346,14 +533,44 @@ async def main_async(args, cfg):
     maak_pdf(pad, titel, jaar, maand, per, tot, per_vorig, dash,
              logo_pad=cfg.get("rapport", "logo", fallback="").strip())
     log.info("PDF gemaakt: %s (%d gesprekken)", pad, len(deze))
-    if not args.geen_mail:
+    fout = 0
+    if not args.geen_mail and not args.alleen_persoonlijk:
         try:
             if mail_pdf(cfg, pad, jaar, maand, tot):
                 log.info("Verstuurd naar %s", cfg.get("rapport", "mail_to"))
         except (OSError, smtplib.SMTPException) as e:
             log.error("Mailen mislukt: %s", e)
-            return 2
-    return 0
+            fout = 2
+
+    # Persoonlijke overzichten: [rapport_persoonlijk] toestel = e-mailadres(sen)
+    if args.geen_persoonlijk or not cfg.has_section("rapport_persoonlijk"):
+        return fout
+    pmap = os.path.join(map_, "persoonlijk")
+    os.makedirs(pmap, exist_ok=True)
+    for peer, adres in cfg.items("rapport_persoonlijk"):
+        peer, to = peer.strip(), adressen(adres)
+        s_, per_dag, top = persoonlijk(dash, deze, peer)
+        s_v, _, _ = persoonlijk(dash, vorige, peer)
+        ppad = os.path.join(pmap, f"telefoonoverzicht-{jaar}-{maand:02d}-{peer}.pdf")
+        maak_persoonlijk_pdf(ppad, titel, jaar, maand, dash, peer, s_, s_v, per_dag, top,
+                             logo_pad=cfg.get("rapport", "logo", fallback="").strip())
+        log.info("Persoonlijk overzicht %s: %s", dash.label(peer), ppad)
+        if args.geen_mail or not to:
+            continue
+        naam = dash.label(peer)
+        maandnaam = f"{MAANDEN[maand - 1]} {jaar}"
+        tel = s_["in"] + s_["out"] + s_["intern"]
+        tekst = (f"Hoi {naam},\n\nHierbij jouw telefoonoverzicht van {maandnaam}.\n\n"
+                 f"Je had {tel} telefoontje{'s' if tel != 1 else ''} en belde in totaal "
+                 f"{minuten(s_['sec'])} minuten.\n"
+                 f"Inkomend {s_['in']}, uitgaand {s_['out']}, intern {s_['intern']}, gemist {s_['missed']}.\n")
+        try:
+            if verstuur(cfg, to, f"Jouw telefoonoverzicht {maandnaam}", tekst, ppad):
+                log.info("Verstuurd naar %s (%s)", ", ".join(to), naam)
+        except (OSError, smtplib.SMTPException) as e:
+            log.error("Mailen naar %s mislukt: %s", ", ".join(to), e)
+            fout = 2
+    return fout
 
 
 def main():
@@ -361,7 +578,10 @@ def main():
     ap.add_argument("-c", "--config", default="/etc/asterisk-dashboard.ini")
     ap.add_argument("-m", "--maand", help="JJJJ-MM (standaard: vorige maand)")
     ap.add_argument("--map", help="map voor de PDF (standaard [rapport] map)")
-    ap.add_argument("--geen-mail", action="store_true", help="alleen de PDF maken, niet mailen")
+    ap.add_argument("--geen-mail", action="store_true", help="alleen de PDF's maken, niet mailen")
+    ap.add_argument("--geen-persoonlijk", action="store_true", help="geen persoonlijke overzichten maken")
+    ap.add_argument("--alleen-persoonlijk", action="store_true",
+                    help="het totaaloverzicht niet mailen (wel maken), alleen de persoonlijke versturen")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     cfg = ad.load_config(args.config)

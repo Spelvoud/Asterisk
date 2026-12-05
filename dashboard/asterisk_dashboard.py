@@ -1048,7 +1048,7 @@ class Dashboard:
         try:
             proc = await asyncio.create_subprocess_exec(
                 sys.executable, script, "-c", self.config_path, "-m", maand, "--geen-mail",
-                "--map", self.rapport_dir, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+                "--map", self.rapport_dir, "--geen-persoonlijk", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
             try:
                 _, err = await asyncio.wait_for(proc.communicate(), 180)
             except asyncio.TimeoutError:
