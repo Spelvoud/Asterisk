@@ -14,6 +14,7 @@ Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk
 - **Toesteldetails**: klik op een toestel voor model, firmwareversie en MAC-adres (uit de User-Agent), adres, transport, wanneer de registratie verloopt, NAT-instellingen en de Asterisk-instellingen (codecs, DTMF, context, caller-ID, call-limit, voicemailbox). Bij DECT-handsets is de firmware die van het basisstation. Wordt elke 15 minuten ververst
 - **Voicemail beluisteren**: klik bij een toestel op de voicemailregel voor een lijst met berichten (beller, tijdstip, duur, nieuw/beluisterd) die je in de browser afspeelt of downloadt. Leest de berichten rechtstreeks uit `/var/spool/asterisk/voicemail` (alleen lezen: een bericht blijft 'nieuw' tot je het op het toestel afluistert). Berichten in `wav`-formaat spelen direct af; `gsm`, `wav49` (WAV), `ulaw` en `alaw` worden omgezet met `ffmpeg` (of `sox` voor gsm/wav49) als dat geïnstalleerd is. Uitzetten met `playback = no` onder `[voicemail]`
 - **Wekoproepen**: alle met *77 geplande wekoproepen met tijd en dag (en of het een snooze is), plus een regel "Wekker morgen 06:30" bij het toestel. Leest de call files van `wakeup.py` in `/var/spool/asterisk/outgoing`; de service draait als gebruiker `asterisk` en mag die dus lezen
+- **Cisco-toestellen**: IVR-status als XML-dienst op het scherm van Cisco-toestellen (usecallmanager), met knoppen om de avondmodus handmatig aan of uit te zetten. Zie *Cisco-toestellen* hieronder
 - **Trunks en registraties** bij je provider
 - **Gebeurtenissen**: aan- en afmelden, wie wie belt, opnemen, ophangen en herladen
 - **Uptime**, Asterisk-versie en systeemnaam
@@ -143,3 +144,58 @@ Elke maand krijgt die dan een eigen PDF met alleen de cijfers van dat toestel: t
 
 Via de knop *Overzicht maken* in het dashboard maak je op verzoek een overzicht van een van de laatste 13 maanden (ook de lopende maand tot nu toe); dat wordt niet gemaild maar meteen als link getoond.
 
+
+## Cisco-toestellen: IVR-status op het scherm
+
+Cisco-toestellen met usecallmanager (bijv. 7975 en 8865) kunnen de status van het keuzemenu tonen als XML-dienst, en de IVR ook omzetten:
+
+- **Avond**: zet de avondmodus nu aan (alleen de huiskamer), tot het schema 's ochtends weer omslaat
+- **Dag**: zet het volledige menu nu aan, tot de avondmodus volgens het schema weer begint
+- **Auto**: terug naar het normale tijdschema
+
+Een handmatige stand loopt dus altijd vanzelf af. Hij staat in AstDB als `IVR/handmatig` (`avond:<epoch>` of `dag:<epoch>`) en wordt gelezen door `extensions_ivr.conf`. Op het dashboard zie je dan "handmatig omgezet", en in het logboek staat welk toestel het deed.
+
+### 1. Dashboard instellen
+
+Zet onder `[cisco]` in `/etc/asterisk-dashboard.ini` de IP-adressen van de toestellen:
+
+```ini
+[cisco]
+allow = 192.168.1.40, 192.168.1.41
+schakelen = yes
+```
+
+Toestellen kunnen geen wachtwoord meesturen. Daarom mogen alleen de adressen in `allow` de `/cisco/`-pagina's zonder wachtwoord openen. Geef de toestellen een vast IP-adres (DHCP-reservering). Staat het dashboard achter een reverse proxy, dan ziet het het adres van de proxy: laat de toestellen dan rechtstreeks met poort 8099 praten.
+
+Herlaad daarna de dialplan (`asterisk -rx "dialplan reload"`) en herstart het dashboard.
+
+### 2. Toestellen instellen (SEPMAC.cnf.xml)
+
+```xml
+<servicesURL>http://192.168.1.10:8099/cisco/</servicesURL>
+```
+
+Druk op de Services-knop (op de 8865: Toepassingen) en kies *Keuzemenu (IVR)*. Wil je de status vanzelf zien als het toestel even niet gebruikt wordt:
+
+```xml
+<idleURL>http://192.168.1.10:8099/cisco/ivr</idleURL>
+<idleTimeout>60</idleTimeout>
+```
+
+De pagina ververst zichzelf elke minuut. Vervang `192.168.1.10` door het adres van je PBX.
+
+### Endpoints
+
+- `/cisco/`: menu met de diensten
+- `/cisco/ivr`: IVR-status (`CiscoIPPhoneText`)
+- `/cisco/ivr/zet?modus=avond|dag|auto`: omzetten, alleen vanaf adressen in `allow` en met `schakelen = yes`
+
+### Testen zonder toestel
+
+```bash
+curl -u michiel:wachtwoord http://localhost:8099/cisco/ivr
+asterisk -rx "database show IVR"
+asterisk -rx "database del IVR handmatig"     # handmatige stand wissen
+```
+
+Het AMI-account heeft hiervoor `write = system` nodig (voor `DBPut`/`DBDel`); dat staat al in het voorbeeld bovenaan.

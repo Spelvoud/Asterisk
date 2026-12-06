@@ -124,6 +124,18 @@ enabled = yes
 avond = AVOND_1, AVOND_2
 kantoor_open = KANTOOR_OPEN_1, KANTOOR_OPEN_2
 
+[cisco]
+; XML-diensten voor Cisco-toestellen (usecallmanager): IVR-status op het scherm
+; en de IVR vanaf de telefoon omzetten. Zie README, "Cisco-toestellen".
+enabled = yes
+; IP-adressen of netwerken van de Cisco-toestellen, kommagescheiden.
+; Alleen die mogen /cisco/ zonder wachtwoord openen (toestellen kunnen geen
+; basic-auth meesturen). Leeg = /cisco/ alleen met het dashboardwachtwoord.
+; Bijv.: allow = 192.168.1.40, 192.168.1.41   of   allow = 192.168.1.0/24
+allow =
+; Mogen die toestellen de IVR omzetten (Avond / Dag / Auto)?
+schakelen = yes
+
 [wakeup]
 ; Geplande wekoproepen (*77) tonen. Ze worden gelezen uit de call files die
 ; wakeup.py in de outgoing-spool zet; het dashboard heeft daar leesrecht nodig.

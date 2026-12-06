@@ -16,6 +16,7 @@ import base64
 import configparser
 import glob
 import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -532,6 +533,17 @@ class Dashboard:
         self.wakeup_enabled = cfg.getboolean("wakeup", "enabled", fallback=True)
         self.wakeup_spool = cfg.get("wakeup", "spool", fallback="/var/spool/asterisk/outgoing")
         self.ivr_globals_at = 0
+        # Cisco XML-diensten (/cisco/...): toestellen in 'allow' mogen zonder wachtwoord
+        self.cisco_enabled = cfg.getboolean("cisco", "enabled", fallback=True)
+        self.cisco_allow = []
+        for x in cfg.get("cisco", "allow", fallback="").split(","):
+            if x.strip():
+                try:
+                    self.cisco_allow.append(ipaddress.ip_network(x.strip(), strict=False))
+                except ValueError:
+                    log.warning("[cisco] allow: ongeldig adres %r", x.strip())
+        self.cisco_schakelen = cfg.getboolean("cisco", "schakelen", fallback=True)
+        self.ami = None
         self.ua_ttl = 900
         self.peer_info = {}    # peer -> details uit SIPshowpeer / PJSIPShowContacts
         self._pj_contacts = None
@@ -803,16 +815,165 @@ class Dashboard:
         if not any(avond) and not any(kantoor):
             return {"found": False}
         now = datetime.now()
-        is_avond = any_match(avond, now)
+        schema = "avond" if any_match(avond, now) else "dag"
+        mode, until = schema, (next_change(avond, now) if any(avond) else None)
+        hm = await self.ivr_handmatig(ami)
+        if hm and hm[0] != schema:
+            mode, until = hm[0], datetime.fromtimestamp(hm[1])
+            # Neemt het schema daarna dezelfde modus over, toon dan wanneer het echt omslaat
+            if any(avond) and ("avond" if any_match(avond, until) else "dag") == mode:
+                until = next_change(avond, until) or until
         is_open = any_match(kantoor, now)
         return {
             "found": True,
-            "mode": "avond" if is_avond else "dag",
-            "mode_until": fmt_moment(next_change(avond, now), now) if any(avond) else "",
+            "mode": mode,
+            "mode_until": fmt_moment(until, now),
+            "handmatig": mode != schema,
+            "schema_mode": schema,
             "kantoor_open": is_open,
             "kantoor_until": fmt_moment(next_change(kantoor, now), now) if any(kantoor) else "",
-            "in_menu": sum(1 for c in calls if c["status"].startswith("In keuzemenu")),
+            "in_menu": sum(1 for c in calls if str(c.get("status", "")).startswith("In keuzemenu")),
         }
+
+    async def ivr_handmatig(self, ami):
+        """Handmatige IVR-modus uit AstDB (IVR/handmatig = modus:epoch), of None."""
+        try:
+            resp, _ = await ami.action("Getvar", Variable="DB_EXISTS(IVR/handmatig)")
+            if (resp.get("Value") or "").strip() != "1":
+                return None
+            resp, _ = await ami.action("Getvar", Variable="DB(IVR/handmatig)")
+        except AMIError:
+            return None
+        modus, _, tot = (resp.get("Value") or "").strip().partition(":")
+        try:
+            tot = int(tot)
+        except ValueError:
+            return None
+        if modus not in ("avond", "dag") or tot <= time.time():
+            return None
+        return modus, tot
+
+    async def ivr_zet(self, modus, door=""):
+        """Zet de IVR handmatig op 'avond' of 'dag' tot de volgende omslag in het
+        tijdschema, of terug op 'auto'. Geeft een foutmelding terug of None."""
+        ami = self.ami
+        if not (ami and ami.connected):
+            return "Geen verbinding met Asterisk"
+        if modus not in ("avond", "dag", "auto"):
+            return "Onbekende modus"
+        st = await self.ivr_status(ami, [])
+        if not st or not st.get("found"):
+            return "IVR-tijden niet gevonden"
+        if modus in ("auto", st["schema_mode"]):
+            try:
+                await ami.action("DBDel", Family="IVR", Key="handmatig")
+            except AMIError:
+                pass   # stond er niet
+            tekst = "Keuzemenu weer volgens het tijdschema"
+        else:
+            now = datetime.now()
+            avond = [self.ivr_globals.get(n, "") for n in self.ivr_vars["avond"]]
+            tot = next_change(avond, now) or (now + timedelta(hours=12))
+            try:
+                await ami.action("DBPut", Family="IVR", Key="handmatig", Val=f"{modus}:{int(tot.timestamp())}")
+            except AMIError as e:
+                return f"Opslaan mislukt: {e}"
+            st = await self.ivr_status(ami, [])
+            tekst = (f"{'Avondmodus' if modus == 'avond' else 'Volledig menu'} handmatig aangezet"
+                     + (f" tot {st['mode_until']}" if st.get("mode_until") else ""))
+        self.add_event("info", tekst + (f" (via {door})" if door else ""))
+        self.kick.set()
+        return None
+
+    # ---------- Cisco XML-diensten ----------
+    def cisco_allowed(self, ip):
+        try:
+            a = ipaddress.ip_address(ip)
+        except ValueError:
+            return False
+        if getattr(a, "ipv4_mapped", None):
+            a = a.ipv4_mapped
+        return any(a in n for n in self.cisco_allow)
+
+    def peer_by_ip(self, ip):
+        for p in (self.snapshot or {}).get("peers", []):
+            if p.get("ip") == ip:
+                return self.label(p.get("name", ""))
+        return ip
+
+    @staticmethod
+    def _x(s):
+        """XML-escape en beperken tot Latin-1 (oudere 79xx-firmware)."""
+        s = (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
+        return s.encode("latin-1", "replace").decode("latin-1")
+
+    def _softkeys(self, keys):
+        return "".join(f"<SoftKeyItem><Name>{self._x(n)}</Name><URL>{self._x(u)}</URL>"
+                       f"<Position>{i}</Position></SoftKeyItem>" for i, (n, u) in enumerate(keys, 1))
+
+    def cisco_menu(self, base):
+        return (f"<CiscoIPPhoneMenu><Title>{self._x(self.title[:32])}</Title><Prompt>Maak een keuze</Prompt>"
+                f"<MenuItem><Name>Keuzemenu (IVR)</Name><URL>{self._x(base)}/cisco/ivr</URL></MenuItem>"
+                f"</CiscoIPPhoneMenu>")
+
+    def cisco_tekst(self, titel, tekst, keys=None):
+        return (f"<CiscoIPPhoneText><Title>{self._x(titel[:32])}</Title>"
+                f"<Prompt>Bijgewerkt {datetime.now():%H:%M}</Prompt><Text>{self._x(tekst)}</Text>"
+                f"{self._softkeys(keys or [('Sluit', 'SoftKey:Exit')])}</CiscoIPPhoneText>")
+
+    async def cisco_ivr(self, base, ip, melding=""):
+        ami = self.ami
+        st = None
+        if ami and ami.connected:
+            st = await self.ivr_status(ami, (self.snapshot or {}).get("calls", []))
+        if not st:
+            return self.cisco_tekst("Keuzemenu (IVR)", melding or "Geen verbinding met Asterisk",
+                                    [("Ververs", "SoftKey:Update"), ("Sluit", "SoftKey:Exit")])
+        if not st.get("found"):
+            return self.cisco_tekst("Keuzemenu (IVR)", "IVR-tijden niet gevonden in de dialplan")
+        avond = st["mode"] == "avond"
+        regels = []
+        if melding:
+            regels += [melding, ""]
+        regels.append("AVONDMODUS" if avond else "VOLLEDIG MENU")
+        regels.append("Alle bellers gaan naar de huiskamer." if avond
+                      else "Bellers kiezen zelf wie ze spreken.")
+        if st["mode_until"]:
+            regels.append(f"Tot {st['mode_until']}" + (" (handmatig)" if st["handmatig"] else ""))
+        regels.append("")
+        k = "Kantoor: " + ("open" if st["kantoor_open"] else "gesloten")
+        if st["kantoor_until"]:
+            k += f" ({'tot' if st['kantoor_open'] else 'opent'} {st['kantoor_until']})"
+        regels.append(k)
+        n = st["in_menu"]
+        regels.append("In het menu: " + ("niemand" if not n else f"{n} beller" + ("" if n == 1 else "s")))
+        keys = []
+        if self.cisco_schakelen and self.cisco_allowed(ip):
+            keys.append(("Dag", f"{base}/cisco/ivr/zet?modus=dag") if avond
+                        else ("Avond", f"{base}/cisco/ivr/zet?modus=avond"))
+            if st["handmatig"]:
+                keys.append(("Auto", f"{base}/cisco/ivr/zet?modus=auto"))
+        keys += [("Ververs", f"{base}/cisco/ivr"), ("Sluit", "SoftKey:Exit")]
+        return self.cisco_tekst("Keuzemenu (IVR)", "\n".join(regels), keys)
+
+    async def handle_cisco(self, writer, path, q, headers, ip):
+        base = "http://" + (headers.get("host") or "localhost")
+        extra = {"Refresh": f"60; url={base}/cisco/ivr"}
+        if path in ("/cisco", "/cisco/", "/cisco/menu"):
+            body, extra = self.cisco_menu(base), None
+        elif path == "/cisco/ivr":
+            body = await self.cisco_ivr(base, ip)
+        elif path == "/cisco/ivr/zet":
+            if not (self.cisco_schakelen and self.cisco_allowed(ip)):
+                melding = "Omzetten is vanaf dit toestel niet toegestaan."
+            else:
+                fout = await self.ivr_zet(q.get("modus", ""), self.peer_by_ip(ip))
+                melding = f"Mislukt: {fout}" if fout else "Opgeslagen."
+            body = await self.cisco_ivr(base, ip, melding)
+        else:
+            body = self.cisco_tekst("Niet gevonden", "Deze dienst bestaat niet.")
+        await self._send(writer, 200, body.encode("latin-1", "replace"),
+                         "text/xml; charset=ISO-8859-1", extra)
 
     def wakeups(self):
         """Geplande wekoproepen uit de spool: [{peer, label, t, when, snoozes, active}]."""
@@ -1159,6 +1320,7 @@ class Dashboard:
                 log.info("Verbonden met %s:%s (%s)", ami.host, ami.port, ami.banner)
                 self.add_event("ok", "Verbonden met Asterisk")
                 self.was_connected, backoff = True, 2
+                self.ami = ami
                 while ami.connected:
                     self.kick.clear()
                     self.publish(await self.build_snapshot(ami))
@@ -1180,6 +1342,7 @@ class Dashboard:
                 snap.update(connected=False, error=err, server_time=time.time(), events=list(self.events))
                 self.publish(snap)
             finally:
+                self.ami = None
                 await ami.close()
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, 30)
@@ -1601,11 +1764,17 @@ class Dashboard:
                     break
                 k, _, v = line.decode(errors="replace").partition(":")
                 headers[k.strip().lower()] = v.strip()
-            if self.auth and not hmac.compare_digest(headers.get("authorization", ""), self.auth):
+            ip = (writer.get_extra_info("peername") or ("",))[0]
+            cisco = self.cisco_enabled and (path == "/cisco" or path.startswith("/cisco/"))
+            # Cisco-toestellen kunnen geen basic-auth meesturen: die laten we toe op IP-adres
+            vrij = cisco and self.cisco_allowed(ip)
+            if self.auth and not vrij and not hmac.compare_digest(headers.get("authorization", ""), self.auth):
                 await self._send(writer, 401, b"Inloggen vereist", "text/plain; charset=utf-8",
                                  {"WWW-Authenticate": 'Basic realm="Asterisk dashboard", charset="UTF-8"'})
                 return
-            if method == "POST" and path == "/api/rapporten/maak":
+            if cisco and method == "GET":
+                await self.handle_cisco(writer, path, q, headers, ip)
+            elif method == "POST" and path == "/api/rapporten/maak":
                 # Alleen vanuit het dashboard zelf (eigen header), niet via een formulier van een andere site
                 if headers.get("x-dashboard") != "1":
                     await self._send(writer, 403, b"Niet toegestaan", "text/plain")
@@ -1896,7 +2065,7 @@ function render(){
     const avond=iv.mode==='avond';
     $('ivr').innerHTML=`<div class="row"><span class="dot ${avond?'warn':'ok'}"></span>
         <div class="grow"><div><b>${avond?'Avondmodus':'Volledig menu'}</b></div>
-        <div class="meta">${avond?'Alle bellers gaan direct naar de huiskamer':'Bellers kiezen zelf wie ze willen spreken'}${iv.mode_until?` · tot ${esc(iv.mode_until)}`:''}</div></div></div>
+        <div class="meta">${avond?'Alle bellers gaan direct naar de huiskamer':'Bellers kiezen zelf wie ze willen spreken'}${iv.mode_until?` · tot ${esc(iv.mode_until)}`:''}${iv.handmatig?' · handmatig omgezet':''}</div></div></div>
       <div class="row"><span class="dot ${iv.kantoor_open?'ok':'bad'}"></span>
         <div class="grow"><div><b>Kantoor ${iv.kantoor_open?'open':'gesloten'}</b></div>
         <div class="meta">${iv.kantoor_open?'Keuze 5 gaat over':'Keuze 5 gaat naar de voicemail'}${iv.kantoor_until?` · ${iv.kantoor_open?'tot':'opent'} ${esc(iv.kantoor_until)}`:''}</div></div></div>
