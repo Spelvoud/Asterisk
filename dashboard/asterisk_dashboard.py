@@ -476,6 +476,321 @@ def fix_wav_sizes(b):
     return bytes(b)
 
 
+# --------------------------------------------------------------------------- #
+# Home Assistant via MQTT (met automatische ontdekking)
+# --------------------------------------------------------------------------- #
+
+def _mqtt_str(t):
+    b = t.encode("utf-8") if isinstance(t, str) else t
+    return len(b).to_bytes(2, "big") + b
+
+
+def _mqtt_len(n):
+    out = bytearray()
+    while True:
+        byte, n = n % 128, n // 128
+        out.append(byte | (0x80 if n else 0))
+        if not n:
+            return bytes(out)
+
+
+def _slug(t):
+    return re.sub(r"[^a-z0-9_]+", "_", (t or "").lower()).strip("_") or "x"
+
+
+class MQTTClient:
+    """Minimale MQTT 3.1.1-client (alleen publiceren, QoS 0) met last will. Geen extra pakketten nodig."""
+
+    def __init__(self, host, port, username, password, client_id, will_topic, will_payload):
+        self.host, self.port = host, port
+        self.username, self.password = username, password
+        self.client_id, self.will_topic, self.will_payload = client_id, will_topic, will_payload
+        self.reader = self.writer = None
+        self.connected = False
+
+    async def connect(self):
+        self.reader, self.writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), 10)
+        flags = 0x02 | 0x04 | 0x20          # clean session, will, will retain
+        payload = _mqtt_str(self.client_id) + _mqtt_str(self.will_topic) + _mqtt_str(self.will_payload)
+        if self.username:
+            flags |= 0x80
+            payload += _mqtt_str(self.username)
+            if self.password:
+                flags |= 0x40
+                payload += _mqtt_str(self.password)
+        var = _mqtt_str("MQTT") + bytes([4, flags]) + (60).to_bytes(2, "big")
+        body = var + payload
+        self.writer.write(bytes([0x10]) + _mqtt_len(len(body)) + body)
+        await self.writer.drain()
+        ack = await asyncio.wait_for(self.reader.readexactly(4), 10)
+        if ack[0] != 0x20:
+            raise ConnectionError("Onverwacht antwoord van de MQTT-broker")
+        rc = ack[3]
+        if rc:
+            raise ConnectionError({1: "protocolversie geweigerd", 2: "client-id geweigerd",
+                                   3: "broker niet beschikbaar", 4: "gebruikersnaam of wachtwoord onjuist",
+                                   5: "geen toegang"}.get(rc, f"geweigerd (code {rc})"))
+        self.connected = True
+
+    async def publish(self, topic, payload, retain=False):
+        if isinstance(payload, (dict, list)):
+            payload = json.dumps(payload, ensure_ascii=False)
+        data = payload.encode("utf-8") if isinstance(payload, str) else payload
+        body = _mqtt_str(topic) + data
+        self.writer.write(bytes([0x30 | (0x01 if retain else 0)]) + _mqtt_len(len(body)) + body)
+        await self.writer.drain()
+
+    async def ping(self):
+        self.writer.write(b"\xc0\x00")
+        await self.writer.drain()
+
+    async def drain_incoming(self):
+        """Leest antwoorden (PINGRESP) weg; eindigt als de verbinding wegvalt."""
+        while True:
+            hdr = await self.reader.read(1)
+            if not hdr:
+                raise ConnectionError("verbinding door de MQTT-broker gesloten")
+            n, mult = 0, 1
+            while True:
+                b = (await self.reader.readexactly(1))[0]
+                n += (b & 0x7F) * mult
+                mult *= 128
+                if not b & 0x80:
+                    break
+            if n:
+                await self.reader.readexactly(n)
+
+    def close(self):
+        self.connected = False
+        if self.writer:
+            try:
+                self.writer.close()
+            except Exception:
+                pass
+
+
+class HomeAssistantMQTT:
+    """Publiceert de status van de centrale naar Home Assistant (MQTT discovery)."""
+
+    def __init__(self, dash, cfg):
+        g = lambda k, d="": cfg.get("mqtt", k, fallback=d).strip()  # noqa: E731
+        self.dash = dash
+        self.host, self.port = g("host"), int(g("port", "1883"))
+        self.username = g("username")
+        self.password = os.environ.get("MQTT_PASSWORD") or g("password")
+        self.prefix = g("discovery_prefix", "homeassistant")
+        self.node = _slug(g("node_id", "telefooncentrale"))
+        self.base = g("base_topic", "telefooncentrale").rstrip("/")
+        self.name = g("name", "Telefooncentrale")
+        self.url = g("dashboard_url")
+        self.avail = f"{self.base}/beschikbaar"
+        self.client = None
+        self.announced = set()      # wat al via discovery is aangemeld
+        self.last = {}               # topic -> laatst verstuurde payload
+        self.last_full = 0
+        self.wake = asyncio.Event()
+        self.error = None
+
+    # ---------- discovery ----------
+    def _device(self):
+        v = (self.dash.snapshot or {}).get("system", {}).get("version", "")
+        d = {"identifiers": [self.node], "name": self.name, "manufacturer": "Asterisk",
+             "model": "Telefooncentrale", "sw_version": v or None}
+        if self.url:
+            d["configuration_url"] = self.url
+        return {k: v for k, v in d.items() if v}
+
+    def _phone_device(self, p):
+        d = {"identifiers": [f"{self.node}_toestel_{_slug(p['name'])}"], "name": p["label"],
+             "manufacturer": (p.get("model") or "").split(" ")[0] or None, "model": p.get("model") or None,
+             "sw_version": p.get("firmware") or None, "via_device": self.node}
+        if self.url:
+            d["configuration_url"] = self.url
+        return {k: v for k, v in d.items() if v}
+
+    def _cfg(self, comp, oid, name, state_topic, key, device, **extra):
+        # default_entity_id (sinds HA 2025.10) vervangt het verouderde object_id
+        c = {"name": name, "unique_id": f"{self.node}_{oid}", "default_entity_id": f"{comp}.{self.node}_{oid}",
+             "state_topic": state_topic, "value_template": "{{ value_json." + key + " }}",
+             "availability_topic": self.avail, "device": device}
+        c.update(extra)
+        return f"{self.prefix}/{comp}/{self.node}/{oid}/config", c
+
+    def _discovery(self, snap):
+        st = f"{self.base}/status"
+        dev = self._device()
+        out = [
+            self._cfg("binary_sensor", "verbonden", "Asterisk verbonden", st, "verbonden", dev,
+                      device_class="connectivity", payload_on="ON", payload_off="OFF", entity_category="diagnostic"),
+            self._cfg("binary_sensor", "gaat_over", "Vaste lijn gaat over", st, "gaat_over", dev,
+                      payload_on="ON", payload_off="OFF", icon="mdi:phone-ring",
+                      json_attributes_topic=f"{self.base}/beller"),
+            self._cfg("sensor", "actieve_gesprekken", "Actieve gesprekken", st, "actief", dev,
+                      icon="mdi:phone-in-talk", state_class="measurement"),
+            self._cfg("sensor", "gesprekken_vandaag", "Gesprekken vandaag", st, "gesprekken_vandaag", dev,
+                      icon="mdi:phone-log", state_class="total"),
+            self._cfg("sensor", "belminuten_vandaag", "Belminuten vandaag", st, "belminuten_vandaag", dev,
+                      icon="mdi:timer-outline", unit_of_measurement="min", state_class="total"),
+            self._cfg("sensor", "gemist_vandaag", "Gemist vandaag", st, "gemist_vandaag", dev,
+                      icon="mdi:phone-missed", state_class="total"),
+            # Tijdstip als waarde (verandert ook als dezelfde beller nog eens mist); beller als attribuut
+            self._cfg("sensor", "laatste_gemiste_oproep", "Laatste gemiste oproep", st, "laatste_gemist", dev,
+                      device_class="timestamp", icon="mdi:phone-missed-outline",
+                      json_attributes_topic=f"{self.base}/laatste_gemist"),
+            self._cfg("sensor", "uptime", "Asterisk actief sinds", st, "gestart", dev,
+                      device_class="timestamp", entity_category="diagnostic"),
+        ]
+        for t in self.dash.trunk_state.values():
+            k = _slug(t["name"])
+            out.append(self._cfg("binary_sensor", f"trunk_{k}", f"Trunk {t['label']}", st, f"trunk_{k}", dev,
+                                 device_class="connectivity", payload_on="ON", payload_off="OFF"))
+            out.append(self._cfg("sensor", f"trunk_{k}_latency", f"Trunk {t['label']} latency", st,
+                                 f"trunk_{k}_ms", dev, unit_of_measurement="ms", state_class="measurement",
+                                 icon="mdi:timer-sand", suggested_display_precision=0))
+        for p in snap.get("peers", []):
+            k = _slug(p["name"])
+            pdev = self._phone_device(p)
+            pst = f"{self.base}/toestel/{k}"
+            out += [
+                self._cfg("binary_sensor", f"toestel_{k}_online", "Online", pst, "online", pdev,
+                          device_class="connectivity", payload_on="ON", payload_off="OFF"),
+                self._cfg("binary_sensor", f"toestel_{k}_in_gesprek", "In gesprek", pst, "in_gesprek", pdev,
+                          payload_on="ON", payload_off="OFF", icon="mdi:phone-in-talk"),
+                self._cfg("sensor", f"toestel_{k}_gesprekken_vandaag", "Gesprekken vandaag", pst,
+                          "gesprekken_vandaag", pdev, icon="mdi:phone-log", state_class="total"),
+                self._cfg("sensor", f"toestel_{k}_belminuten_vandaag", "Belminuten vandaag", pst,
+                          "belminuten_vandaag", pdev, unit_of_measurement="min", icon="mdi:timer-outline",
+                          state_class="total"),
+                self._cfg("sensor", f"toestel_{k}_gemist_vandaag", "Gemist vandaag", pst, "gemist_vandaag",
+                          pdev, icon="mdi:phone-missed", state_class="total"),
+                self._cfg("sensor", f"toestel_{k}_latency", "Latency", pst, "latency", pdev,
+                          unit_of_measurement="ms", state_class="measurement", entity_category="diagnostic",
+                          icon="mdi:timer-sand"),
+            ]
+            if p.get("vm") is not None:
+                out.append(self._cfg("sensor", f"toestel_{k}_voicemail", "Nieuwe voicemail", pst, "voicemail",
+                                     pdev, icon="mdi:voicemail", state_class="measurement"))
+        return out
+
+    # ---------- status ----------
+    def _states(self, snap):
+        onoff = lambda b: "ON" if b else "OFF"  # noqa: E731
+        h = snap.get("history") or {}
+        daily = (h.get("daily") or [{}])[-1] if h.get("daily") else {}
+        calls_today = sum(daily.get(k, 0) for k in ("answered", "missed", "out")) if daily else None
+        talk_today = None
+        if h.get("calls") is not None:
+            day0 = datetime.combine(datetime.now().date(), datetime.min.time()).timestamp()
+            talk_today = round(sum(c.get("talk", 0) for c in h["calls"] if c["t"] >= day0) / 60)
+        missed = next((c for c in h.get("calls", []) if c.get("kind") in ("bad", "vm") and c.get("dir") != "out"),
+                      None)
+        # Gaat de vaste lijn over: een gesprek dat overgaat met een trunk erin
+        ringing = beller = None
+        for c in snap.get("calls", []):
+            if c.get("kind") == "warn":
+                for party in c.get("parties", []):
+                    m = CHAN_RE.match(party.get("channel", ""))
+                    if m and m.group("res") in self.dash.trunks:
+                        ringing, beller = c, party.get("label")
+                        break
+            if ringing:
+                break
+        started = (snap.get("system") or {}).get("startup")
+        main = {
+            "verbonden": onoff(snap.get("connected")),
+            "actief": len(snap.get("calls", [])),
+            "gesprekken_vandaag": calls_today,
+            "belminuten_vandaag": talk_today,
+            "gemist_vandaag": h.get("missed_today"),
+            "laatste_gemist": datetime.fromtimestamp(missed["t"]).astimezone().isoformat() if missed else None,
+            "gaat_over": onoff(ringing),
+            "gestart": datetime.fromtimestamp(started).astimezone().isoformat() if started else None,
+        }
+        for t in self.dash.trunk_state.values():
+            k = _slug(t["name"])
+            main[f"trunk_{k}"] = onoff(t["state"] in ("ok", "warn"))
+            main[f"trunk_{k}_ms"] = t["latency"]
+        out = {f"{self.base}/status": main}
+        out[f"{self.base}/beller"] = {"beller": beller}
+        out[f"{self.base}/laatste_gemist"] = (
+            {"beller": missed.get("from"), "nummer": missed.get("number") or None, "status": missed.get("status"),
+             "voor": missed.get("to")} if missed else {})
+        cdr_aan = bool(h) and not h.get("error")
+        for p in snap.get("peers", []):
+            cd = (p.get("cdr") or {}).get("today") or {}
+            nul = 0 if cdr_aan else None   # zonder gesprekken vandaag: 0, zonder CDR: onbekend
+            out[f"{self.base}/toestel/{_slug(p['name'])}"] = {
+                "online": onoff(p["state"] in ("ok", "warn")),
+                "in_gesprek": onoff(p.get("in_call")),
+                "gesprekken_vandaag": cd.get("calls", nul),
+                "belminuten_vandaag": round(cd["talk"] / 60) if "talk" in cd else nul,
+                "gemist_vandaag": cd.get("missed", nul),
+                "latency": p.get("latency"),
+                "voicemail": (p.get("vm") or {}).get("new") if p.get("vm") is not None else None,
+            }
+        return out
+
+    def update(self):
+        self.wake.set()
+
+    async def _send_all(self, force=False):
+        snap = self.dash.snapshot
+        if not snap or not self.client or not self.client.connected:
+            return
+        for topic, cfg in self._discovery(snap):
+            payload = json.dumps(cfg, ensure_ascii=False)
+            if force or self.last.get(topic) != payload:
+                await self.client.publish(topic, payload, retain=True)
+                self.last[topic] = payload
+        for topic, state in self._states(snap).items():
+            payload = json.dumps(state, ensure_ascii=False)
+            if force or self.last.get(topic) != payload:
+                await self.client.publish(topic, payload, retain=True)
+                self.last[topic] = payload
+
+    async def run(self):
+        backoff = 2
+        while True:
+            self.client = MQTTClient(self.host, self.port, self.username, self.password,
+                                     f"{self.node}-{os.getpid()}", self.avail, "offline")
+            reader = None
+            try:
+                await self.client.connect()
+                log.info("MQTT: verbonden met %s:%s", self.host, self.port)
+                self.error, backoff = None, 2
+                self.last.clear()
+                await self.client.publish(self.avail, "online", retain=True)
+                await self._send_all(force=True)
+                reader = asyncio.create_task(self.client.drain_incoming())
+                last_ping = time.time()
+                while not reader.done():
+                    self.wake.clear()
+                    try:
+                        await asyncio.wait_for(self.wake.wait(), 20)
+                    except asyncio.TimeoutError:
+                        pass
+                    if reader.done():
+                        break
+                    full = time.time() - self.last_full > 300
+                    await self._send_all(force=full)
+                    if full:
+                        self.last_full = time.time()
+                    if time.time() - last_ping > 30:
+                        await self.client.ping()
+                        last_ping = time.time()
+                if reader.exception():
+                    raise reader.exception()
+            except Exception as e:
+                self.error = str(e) or e.__class__.__name__
+                log.warning("MQTT (%s:%s): %s", self.host, self.port, self.error)
+            finally:
+                if reader and not reader.done():
+                    reader.cancel()
+                self.client.close()
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, 60)
+
+
 class Dashboard:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -534,6 +849,8 @@ class Dashboard:
         self.ivr_globals_at = 0
         self.ua_ttl = 900
         self.peer_info = {}    # peer -> details uit SIPshowpeer / PJSIPShowContacts
+        self.trunk_state = {}  # trunk -> status/latency (voor MQTT)
+        self.mqtt = HomeAssistantMQTT(self, cfg) if cfg.get("mqtt", "host", fallback="").strip() else None
         self._pj_contacts = None
         self.descriptions = {}
         self.events = deque(maxlen=60)
@@ -946,6 +1263,8 @@ class Dashboard:
             pass
 
         self.record_latency(trunk_peers)
+        self.trunk_state = {p["name"]: {"name": p["name"], "label": p["label"], "state": p["state"],
+                                        "latency": p["latency"]} for p in trunk_peers}
         for p in trunk_peers:
             st = {"ok": "ok", "warn": "warn"}.get(p["state"], "down")
             txt = {"ok": "Bereikbaar", "warn": "Vertraagd", "down": "Onbereikbaar"}.get(p["state"], "Niet aangemeld")
@@ -1139,6 +1458,8 @@ class Dashboard:
 
     def publish(self, snap):
         self.snapshot = snap
+        if self.mqtt:
+            self.mqtt.update()
         data = json.dumps(snap, ensure_ascii=False)
         for q in list(self.clients):
             if q.full():
@@ -2212,7 +2533,10 @@ async def amain(cfg):
     server = await asyncio.start_server(dash.handle_http, host, port)
     log.info("Dashboard op http://%s:%s/%s", host, port, "" if dash.auth else "  (zonder wachtwoord!)")
     async with server:
-        await asyncio.gather(server.serve_forever(), dash.run_ami())
+        tasks = [server.serve_forever(), dash.run_ami()]
+        if dash.mqtt:
+            tasks.append(dash.mqtt.run())
+        await asyncio.gather(*tasks)
 
 
 def main():

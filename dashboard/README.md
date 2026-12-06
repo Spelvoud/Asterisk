@@ -11,6 +11,7 @@ Live webdashboard voor je Asterisk-centrale. Het leest de status via de Asterisk
 - **Gesprekken per dag**: grafiek van de laatste 14 dagen (beantwoord, gemist, uitgaand) uit dezelfde CDR-tabel, met details per dag bij aanwijzen en een tabelweergave
 - **Latency trunks**: lijngrafiek van de latency van je trunks over het laatste uur, 6 of 24 uur, met onbereikbare periodes gemarkeerd en per trunk gemiddelde, hoogste waarde en minuten onbereikbaar. Het dashboard meet zelf (per minuut) en bewaart de laatste 24 uur in `/var/lib/asterisk-dashboard/latency.json`, zodat een herstart de geschiedenis niet wist. Werkt voor trunks die onder `trunks =` in de config staan: bij chan_sip met `qualify=yes`, bij PJSIP met `qualify_frequency` (bijv. `60`) op de AOR van de trunk; status en latency komen dan uit `PJSIPShowContacts`
 - **Maandoverzicht (PDF)**: per toestel het aantal telefoontjes (inkomend, uitgaand, intern, gemist) en de belminuten, met vergelijking met de vorige maand en een grafiek. Wordt op de 1e van elke maand automatisch gemaakt (en desgewenst gemaild), en kan via de knop *Overzicht maken* onder de belgeschiedenis voor elke maand op verzoek gemaakt worden. Zie *Maandoverzicht instellen*
+- **Home Assistant (MQTT)**: met een `[mqtt]`-sectie meldt het dashboard zich via MQTT discovery aan bij Home Assistant. Zie *Home Assistant koppelen*
 - **Toesteldetails**: klik op een toestel voor model, firmwareversie en MAC-adres (uit de User-Agent), adres, transport, wanneer de registratie verloopt, NAT-instellingen en de Asterisk-instellingen (codecs, DTMF, context, caller-ID, call-limit, voicemailbox). Bij DECT-handsets is de firmware die van het basisstation. Wordt elke 15 minuten ververst
 - **Voicemail beluisteren**: klik bij een toestel op de voicemailregel voor een lijst met berichten (beller, tijdstip, duur, nieuw/beluisterd) die je in de browser afspeelt of downloadt. Leest de berichten rechtstreeks uit `/var/spool/asterisk/voicemail` (alleen lezen: een bericht blijft 'nieuw' tot je het op het toestel afluistert). Berichten in `wav`-formaat spelen direct af; `gsm`, `wav49` (WAV), `ulaw` en `alaw` worden omgezet met `ffmpeg` (of `sox` voor gsm/wav49) als dat geïnstalleerd is. Uitzetten met `playback = no` onder `[voicemail]`
 - **Wekoproepen**: alle met *77 geplande wekoproepen met tijd en dag (en of het een snooze is), plus een regel "Wekker morgen 06:30" bij het toestel. Leest de call files van `wakeup.py` in `/var/spool/asterisk/outgoing`; de service draait als gebruiker `asterisk` en mag die dus lezen
@@ -142,4 +143,21 @@ Met ` | Aanhef` erachter is het overzicht voor iemand anders dan de gebruiker va
 Elke maand krijgt die dan een eigen PDF met alleen de cijfers van dat toestel: telefoontjes, belminuten (ook per dag), gemist, vergelijking met vorige maand en met wie het meest gebeld is. Ze gebruiken de SMTP-instellingen van `[rapport]` en worden bewaard in `rapporten/persoonlijk/`. Met `--geen-persoonlijk` sla je ze over, met `--alleen-persoonlijk` mail je alleen de persoonlijke (bijvoorbeeld om ze opnieuw te versturen).
 
 Via de knop *Overzicht maken* in het dashboard maak je op verzoek een overzicht van een van de laatste 13 maanden (ook de lopende maand tot nu toe); dat wordt niet gemaild maar meteen als link getoond.
+
+## Home Assistant koppelen (MQTT)
+
+Vul in de config de sectie `[mqtt]` in (broker, gebruiker, wachtwoord) en herstart het dashboard. In Home Assistant verschijnt dan vanzelf het apparaat **Telefooncentrale** (Instellingen > Apparaten > MQTT), met:
+
+| Entiteit | Wat |
+|---|---|
+| `binary_sensor.telefooncentrale_verbonden` | dashboard heeft verbinding met Asterisk |
+| `binary_sensor.telefooncentrale_gaat_over` | de vaste lijn gaat over (attribuut `beller`) |
+| `sensor.telefooncentrale_actieve_gesprekken` | aantal lopende gesprekken |
+| `sensor.telefooncentrale_gesprekken_vandaag`, `..._belminuten_vandaag`, `..._gemist_vandaag` | uit de CDR |
+| `sensor.telefooncentrale_laatste_gemiste_oproep` | tijdstip, met attributen `beller`, `nummer`, `voor`, `status` |
+| `binary_sensor.telefooncentrale_trunk_<naam>` en `sensor.telefooncentrale_trunk_<naam>_latency` | per trunk bereikbaar en latency |
+
+Elk toestel wordt een eigen apparaat (met model en firmware) met: online, in gesprek, gesprekken/belminuten/gemist vandaag, nieuwe voicemail en latency, bijvoorbeeld `sensor.telefooncentrale_toestel_200_voicemail`.
+
+Staat het dashboard uit, dan worden alle entiteiten 'niet beschikbaar' (last will). Voorbeeldautomatiseringen (melding bij gemiste oproep, lamp laten knipperen als de vaste lijn overgaat, waarschuwing als de trunk wegvalt) en een kaart staan in `homeassistant-voorbeelden.yaml`.
 

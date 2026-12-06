@@ -1,0 +1,71 @@
+# Voorbeelden voor Home Assistant bij de telefooncentrale (MQTT).
+# Het dashboard maakt de entiteiten zelf aan; deze automatiseringen en kaart kun je
+# in Home Assistant plakken (Instellingen > Automatiseringen > ... > Bewerken in YAML,
+# of een dashboard > Kaart toevoegen > Handmatig). Pas notify.mobile_app_... en
+# light.... aan naar je eigen telefoon en lamp; 'voipbuster' naar je trunknaam.
+
+# --- Automatiseringen --------------------------------------------------------
+
+- alias: "Telefoon: melding bij gemiste oproep"
+  triggers:
+    - trigger: state
+      entity_id: sensor.telefooncentrale_laatste_gemiste_oproep
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.state not in ['unknown', 'unavailable', 'None'] }}"
+  actions:
+    - action: notify.mobile_app_telefoon_michiel
+      data:
+        title: "Gemiste oproep"
+        message: >-
+          {{ state_attr(trigger.entity_id, 'beller') }} belde
+          {{ state_attr(trigger.entity_id, 'voor') }}
+          ({{ state_attr(trigger.entity_id, 'status') }})
+
+- alias: "Telefoon: lamp knippert als de vaste lijn overgaat"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.telefooncentrale_gaat_over
+      to: "on"
+  actions:
+    - repeat:
+        while:
+          - condition: state
+            entity_id: binary_sensor.telefooncentrale_gaat_over
+            state: "on"
+          - condition: template
+            value_template: "{{ repeat.index <= 15 }}"
+        sequence:
+          - action: light.toggle
+            target:
+              entity_id: light.woonkamer
+          - delay: 1
+    - action: light.turn_on       # na afloop weer aan (of laat dit weg)
+      target:
+        entity_id: light.woonkamer
+
+- alias: "Telefoon: waarschuwing als de trunk wegvalt"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.telefooncentrale_trunk_voipbuster
+      to: "off"
+      for: "00:02:00"
+  actions:
+    - action: notify.mobile_app_telefoon_michiel
+      data:
+        title: "Telefooncentrale"
+        message: "De trunk voipbuster is al 2 minuten onbereikbaar."
+
+# --- Kaart (dashboard > kaart toevoegen > handmatig) --------------------------
+
+# type: entities
+# title: Telefooncentrale
+# entities:
+#   - entity: binary_sensor.telefooncentrale_verbonden
+#   - entity: binary_sensor.telefooncentrale_gaat_over
+#   - entity: sensor.telefooncentrale_actieve_gesprekken
+#   - entity: sensor.telefooncentrale_gesprekken_vandaag
+#   - entity: sensor.telefooncentrale_gemist_vandaag
+#   - entity: sensor.telefooncentrale_laatste_gemiste_oproep
+#   - entity: binary_sensor.telefooncentrale_trunk_voipbuster
+#   - entity: sensor.telefooncentrale_trunk_voipbuster_latency

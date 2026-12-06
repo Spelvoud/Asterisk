@@ -90,6 +90,22 @@ smtp_password =
 ; 402 = michiel@example.nl | Michiel
 ; 600 = michiel@example.nl | Michiel
 
+[mqtt]
+; Home Assistant via MQTT: het dashboard meldt een apparaat "Telefooncentrale" aan, met
+; per toestel een eigen apparaat. Laat host leeg om MQTT uit te zetten.
+host =
+port = 1883
+username =
+; Mag ook via de omgevingsvariabele MQTT_PASSWORD
+password =
+; Link vanuit Home Assistant naar dit dashboard (optioneel)
+dashboard_url =
+; Meestal niet aanpassen:
+; discovery_prefix = homeassistant
+; base_topic = telefooncentrale
+; node_id = telefooncentrale
+; name = Telefooncentrale
+
 [voicemail]
 ; Aantal voicemailberichten per toestel tonen (via app_voicemail)
 enabled = yes
