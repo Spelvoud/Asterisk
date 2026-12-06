@@ -7,7 +7,7 @@
 #  Eigen IVR-prompts
 # =====================================================================
 custom/welkom: Welkom bij de familie Huisman.
-custom/hoofdmenu: Kies 1 voor Michiel, 2 voor Berbel, 3 voor Irven, 4 voor Maud, of 5 voor kantoor. Druk op 9 om dit menu te herhalen.
+custom/hoofdmenu: Kies 1 voor Michiel, 2 voor Berbel, 3 voor Irven, 4 voor Maud, 5 voor kantoor, of 6 voor de huiskamer. Druk op 9 om dit menu te herhalen.
 custom/u-wordt-doorverbonden: Een moment alstublieft, u wordt doorverbonden.
 custom/kantoor-gesloten: Het kantoor is op werkdagen bereikbaar van half negen tot vijf uur. Laat na de pieptoon een bericht achter.
 custom/avond: Na acht uur 's avonds verbinden we u door met de huiskamer.
