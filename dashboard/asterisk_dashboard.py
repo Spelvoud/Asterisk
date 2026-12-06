@@ -1899,7 +1899,7 @@ function render(){
         <div class="meta">${avond?'Alle bellers gaan direct naar de huiskamer':'Bellers kiezen zelf wie ze willen spreken'}${iv.mode_until?` · tot ${esc(iv.mode_until)}`:''}</div></div></div>
       <div class="row"><span class="dot ${iv.kantoor_open?'ok':'bad'}"></span>
         <div class="grow"><div><b>Kantoor ${iv.kantoor_open?'open':'gesloten'}</b></div>
-        <div class="meta">${iv.kantoor_open?'Keuze 5 gaat over':'Keuze 5 gaat naar de voicemail'}${iv.kantoor_until?` · ${iv.kantoor_open?'tot':'opent'} ${esc(iv.kantoor_until)}`:''}</div></div></div>
+        <div class="meta">${iv.kantoor_open?'Keuze 6 gaat over':'Keuze 6 gaat naar de voicemail'}${iv.kantoor_until?` · ${iv.kantoor_open?'tot':'opent'} ${esc(iv.kantoor_until)}`:''}</div></div></div>
       <div class="row"><span class="dot ${iv.in_menu?'call':'info'}"></span>
         <div class="grow"><div><b>${iv.in_menu?iv.in_menu+(iv.in_menu===1?' beller':' bellers')+' in het menu':'Niemand in het menu'}</b></div></div></div>`;
   }else{$('ivrsec').style.display='none'}
