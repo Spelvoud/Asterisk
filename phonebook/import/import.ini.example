@@ -1,0 +1,12 @@
+[db]
+host = localhost
+database = phonebook
+user = phonebook_import
+password = wijzig-mij-ook
+
+[import]
+; Groep voor contacten zonder (toegestaan) Google-label
+default_group = Gmail
+; Alleen contacten met een van deze Google-labels importeren (leeg = alles met een nummer)
+; bv: only_labels = Familie, Vrienden, School
+only_labels =

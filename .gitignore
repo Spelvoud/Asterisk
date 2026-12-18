@@ -1,3 +1,9 @@
 ontbrekend.txt
 deepgram.key
 dashboard/dashboard.ini
+
+# Telefoonboek: lokale configuratie en Google-sleutels
+phonebook/config.php
+phonebook/import/import.ini
+phonebook/import/client_secret.json
+phonebook/import/token.json
