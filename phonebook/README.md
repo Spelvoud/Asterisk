@@ -72,6 +72,20 @@ Opties achter de URL:
 
 Met `features.remote_phonebook.enable = 1` toont de Yealink ook de naam bij inkomende gesprekken.
 
+**Gigaset N510 IP PRO (DECT, S650H PRO-handsets)**, in de webinterface van de basis onder
+*Instellingen → Telefoonboeken → Online telefoonboek*, bij een extra provider (XML):
+
+- Servernaam / URL: `http://192.168.0.7/phonebook/phonebook.php` (zonder `?type=`; de basis voegt zelf
+  `?command=get_list&type=pb&ln=…` toe)
+- Gebruikersnaam en wachtwoord leeg laten
+- Telefoonboek activeren, en bij *Weergave naam beller* het online telefoonboek kiezen voor naamweergave
+  bij inkomende gesprekken (de basis vraagt dan `hm=<nummer>&reqsrc=auto`)
+
+Op de handset: lang op de telefoonboektoets (pijl omlaag) → online telefoonboek kiezen. Zoeken op beginletters
+werkt op elk woord van de naam (`H*` vindt "Huisarts" en "Huiskamer", `M*` ook "Huisarts Middelburg").
+Werk komt in `bp`, thuis in `hm`, mobiel in `mb`; heeft een contact alleen een werk- of toestelnummer, dan staat
+dat in `hm`. De gouden gids (`type=yp`) geeft een lege lijst.
+
 Zonder `type=` wordt het merk herkend aan de User-Agent (Yealink, anders Cisco).
 
 ## 4. Import uit Google Contacts

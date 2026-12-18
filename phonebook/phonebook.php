@@ -6,6 +6,8 @@
  *           -> menu met Zoeken / Alle contacten / groepen, paginering per 32
  * Yealink : http://192.168.0.7/phonebook/phonebook.php?type=yealink
  *           optioneel &group=Intern, &q=zoekterm, &format=book (menu per groep)
+ * Gigaset : N510/N720 IP PRO, online directory met server-URL
+ *           http://192.168.0.7/phonebook/phonebook.php (de basis voegt ?command=get_list&... toe)
  * Zonder type= wordt het toestel herkend aan de User-Agent.
  */
 
@@ -15,7 +17,10 @@ $cfg = require __DIR__ . '/common.php';   // config + netwerkcontrole
 
 // ---------- type bepalen ----------
 $type = strtolower($_GET['type'] ?? '');
-if ($type !== 'cisco' && $type !== 'yealink') {
+if (isset($_GET['command'])) {
+    // Gigaset N510/N720 IP PRO: ...?command=get_list&type=pb&ln=B*&first=1&count=16
+    $type = 'gigaset';
+} elseif ($type !== 'cisco' && $type !== 'yealink') {
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
     $type = stripos($ua, 'yealink') !== false ? 'yealink' : 'cisco';
 }
@@ -54,6 +59,10 @@ function send_xml(string $xml, string $type): void {
 function fail(string $msg, string $type): void {
     if ($type === 'cisco') {
         send_xml('<CiscoIPPhoneText><Title>Telefoonboek</Title><Text>' . x($msg) . '</Text></CiscoIPPhoneText>', $type);
+    }
+    if ($type === 'gigaset') {
+        error_log('phonebook (gigaset): ' . $msg);
+        send_xml('<list response="get_list" type="pb" total="0" first="0" last="0"/>', $type);
     }
     send_xml('<YealinkIPPhoneDirectory><Title>Fout</Title><DirectoryEntry><Name>' . x($msg) .
              '</Name><Telephone></Telephone></DirectoryEntry></YealinkIPPhoneDirectory>', $type);
@@ -101,6 +110,84 @@ if ($q === '#SEARCH') $q = null;           // Yealink placeholder zonder invoer
 $action = $_GET['action'] ?? '';
 $title  = $cfg['title'] ?? 'Telefoonboek';
 $rew    = $cfg['rewrite'] ?? [];
+
+// ======================================================================
+// GIGASET (N510 / N720 IP PRO, XML online directory)
+// ======================================================================
+if ($type === 'gigaset') {
+    $gtype = preg_replace('/[^a-z]/', '', strtolower((string)($_GET['type'] ?? 'pb'))) ?: 'pb';
+    $first = max(1, (int)($_GET['first'] ?? 1));
+    $count = max(1, min(100, (int)($_GET['count'] ?? 16)));
+    $empty = '<list response="get_list" type="' . x($gtype) . '" total="0" first="0" last="0"/>';
+    if ($gtype === 'yp') send_xml($empty, $type);      // geen gouden gids
+
+    /** Gigaset-patroon (A*, *, leeg) -> null (= alles) of regex */
+    $pat = function (?string $v): ?string {
+        $v = trim((string)$v);
+        if ($v === '' || trim($v, '*') === '') return null;
+        $parts = array_map(fn($p) => preg_quote($p, '/'), explode('*', $v));
+        return '/^' . implode('.*', $parts) . (str_ends_with($v, '*') ? '' : '$') . '/iu';
+    };
+    $digits = fn(string $n) => preg_replace('/\D/', '', dialable($n, $rew));
+
+    $pLn = $pat($_GET['ln'] ?? null);
+    $pFn = $pat($_GET['fn'] ?? null);
+    $hm  = trim((string)($_GET['hm'] ?? ''), " *");
+    $hmD = $hm !== '' ? $digits($hm) : '';
+
+    $hits = [];
+    foreach (fetch_contacts($pdo, null, null) as $c) {
+        $nums = [];
+        foreach (['office', 'mobile', 'other'] as $k) {
+            if (!empty($c[$k])) $nums[$k] = dialable($c[$k], $rew);
+        }
+        if (!$nums) continue;
+        // namen: elk woord van de naam mag het begin zijn (Oma Huisman matcht op O* en H*)
+        $words = preg_split('/\s+/u', $c['name']);
+        $starts = [];
+        for ($i = 0; $i < count($words); $i++) $starts[] = implode(' ', array_slice($words, $i));
+        $nameOk = function (?string $re) use ($starts) {
+            if ($re === null) return true;
+            foreach ($starts as $s) { if (preg_match($re, $s)) return true; }
+            return false;
+        };
+        if (!$nameOk($pLn) || !$nameOk($pFn)) continue;
+        if ($hmD !== '') {
+            $match = false;
+            foreach ($nums as $n) {
+                $d = $digits($n);
+                // exact, of gelijk op de laatste 9 cijfers (06.. vs 316..)
+                if ($d === $hmD || (strlen($d) >= 9 && strlen($hmD) >= 9 && substr($d, -9) === substr($hmD, -9))) {
+                    $match = true; break;
+                }
+            }
+            if (!$match) continue;
+        }
+        $hits[] = [$c['name'], $nums];
+    }
+    usort($hits, fn($a, $b) => strcasecmp($a[0], $b[0]));
+
+    $total = count($hits);
+    if ($total === 0 || $first > $total) send_xml(str_replace('total="0"', 'total="' . $total . '"', $empty), $type);
+    $page = array_slice($hits, $first - 1, $count);
+    $last = $first + count($page) - 1;
+
+    $xml = '<list response="get_list" type="' . x($gtype) . '" total="' . $total
+         . '" first="' . $first . '" last="' . $last . '" reqid="' . x((string)($_GET['reqid'] ?? '1')) . '">';
+    foreach ($page as [$name, $nums]) {
+        $xml .= '<entry><ln>' . x($name) . '</ln>';
+        // hm = vast/thuis, bp = werk, mb = mobiel; alleen een toestelnummer komt in hm
+        $home = $nums['other'] ?? null;
+        $work = $nums['office'] ?? null;
+        if ($home === null && $work !== null) { $home = $work; $work = null; }
+        if ($home !== null) $xml .= '<hm>' . x($home) . '</hm>';
+        if ($work !== null) $xml .= '<bp>' . x($work) . '</bp>';
+        if (isset($nums['mobile'])) $xml .= '<mb>' . x($nums['mobile']) . '</mb>';
+        $xml .= '</entry>';
+    }
+    $xml .= '</list>';
+    send_xml($xml, $type);
+}
 
 // ======================================================================
 // YEALINK
