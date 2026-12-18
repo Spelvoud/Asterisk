@@ -15,11 +15,19 @@ $cfg = require __DIR__ . '/config.php';
 
 // ---------- toegang ----------
 function ip_in_cidr(string $ip, string $cidr): bool {
-    [$net, $bits] = array_pad(explode('/', $cidr), 2, '32');
-    $ipL = ip2long($ip); $netL = ip2long($net);
-    if ($ipL === false || $netL === false) return false;
-    $mask = $bits === '0' ? 0 : (~0 << (32 - (int)$bits)) & 0xFFFFFFFF;
-    return ($ipL & $mask) === ($netL & $mask);
+    // IPv4-adres in IPv6-notatie (::ffff:192.168.0.10) terugbrengen naar IPv4
+    if (stripos($ip, '::ffff:') === 0 && filter_var(substr($ip, 7), FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+        $ip = substr($ip, 7);
+    }
+    [$net, $bits] = array_pad(explode('/', $cidr, 2), 2, null);
+    $ipB = @inet_pton($ip); $netB = @inet_pton($net);
+    if ($ipB === false || $netB === false || strlen($ipB) !== strlen($netB)) return false;
+    $bits = $bits === null ? strlen($ipB) * 8 : (int)$bits;
+    $full = intdiv($bits, 8); $rest = $bits % 8;
+    if (strncmp($ipB, $netB, $full) !== 0) return false;
+    if ($rest === 0) return true;
+    $mask = chr((0xFF << (8 - $rest)) & 0xFF);
+    return (($ipB[$full] & $mask) === ($netB[$full] & $mask));
 }
 if (!empty($cfg['allow_cidr'])) {
     $remote = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
