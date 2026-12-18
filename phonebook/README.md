@@ -4,6 +4,8 @@
 phonebook/
 ├── schema.sql                 database, tabel, gebruikers, interne toestellen
 ├── phonebook.php              serveert de XML (webroot)
+├── contacts.php               webpagina met alle contacten (webroot)
+├── common.php                 gedeelde config en netwerkcontrole (webroot)
 ├── config.example.php         voorbeeld voor config.php (DB-gegevens, instellingen)
 └── import/                    NIET in de webroot, bv. /opt/phonebook-import
     ├── google_import.py
@@ -29,11 +31,13 @@ INSERT INTO phonebook.contacts (name, grp, mobile) VALUES ('Buurman', 'Overig', 
 ```bash
 sudo apt install php-mysql            # PDO-driver voor MariaDB
 sudo mkdir -p /var/www/html/phonebook
-sudo cp phonebook.php /var/www/html/phonebook/
+sudo cp phonebook.php contacts.php common.php /var/www/html/phonebook/
 sudo cp config.example.php /var/www/html/phonebook/config.php   # wachtwoord invullen
 sudo chmod 640 /var/www/html/phonebook/config.php
 sudo chown root:www-data /var/www/html/phonebook/config.php
 ```
+
+In de browser: `http://192.168.0.7/phonebook/contacts.php` (zoeken op naam of nummer, nummers zijn aanklikbaar).
 
 Test: `curl 'http://192.168.0.7/phonebook/phonebook.php?type=yealink'`
 
