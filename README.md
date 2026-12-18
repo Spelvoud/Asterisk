@@ -34,6 +34,9 @@ Zet `language=nl-sanne` in `[general]` van `sip.conf` (en bij PJSIP-endpoints in
 ## Statusdashboard
 In `dashboard/` staat een live webdashboard (toestellen, gesprekken, trunks, gebeurtenissen) via de Asterisk Manager Interface. Zie `dashboard/README.md`. Je ingevulde `dashboard/dashboard.ini` staat in `.gitignore`.
 
+## Telefoonboek
+In `phonebook/` staat een XML-telefoonboek uit MariaDB voor de Cisco- en Yealink-toestellen, met een import uit Google Contacts. Zie `phonebook/README.md`. `config.php`, `import.ini` en de Google-sleutels staan in `.gitignore`.
+
 ## Stempakketten (Sanne, Bram, ...)
 De geluidsbestanden staan niet in de repo zelf, maar als downloadpakket bij een release.
 
