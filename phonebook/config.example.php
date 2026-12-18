@@ -12,5 +12,5 @@ return [
     'rewrite' => ['/^\+31/' => '0', '/^0031/' => '0'],
 
     // Optioneel: alleen deze netwerken toelaten (leeg = iedereen)
-    'allow_cidr' => ['192.168.0.0/24', '127.0.0.1/32'],
+    'allow_cidr' => ['192.168.0.0/24', '127.0.0.1/32', '::1/128'],
 ];
